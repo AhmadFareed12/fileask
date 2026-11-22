@@ -1,0 +1,374 @@
+# -*- coding: utf-8 -*-
+"""The public half of the corpus. Downloaded into the cache at build time, never committed to the repo.
+Each source's licence is in SOURCES and ends up in manifest/sources.csv."""
+import datetime as dt
+import io
+import json
+import re
+import time
+import urllib.parse
+import urllib.error
+import urllib.request
+import zipfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+UA = 'fileask-lab/1.0 (test corpus builder; contact via github.com/AhmadFareed12)'
+
+SOURCES = {
+    'generated': {'name': 'Generated for this lab: fictional Contoso documents', 'license': 'generated for this lab (no third-party text)'},
+    'cuad': {'name': 'CUAD v1, the Contract Understanding Atticus Dataset', 'license': 'CC BY 4.0',
+             'license_url': 'https://creativecommons.org/licenses/by/4.0/', 'url': 'https://zenodo.org/records/4595826',
+             'attribution': 'The Atticus Project, CUAD v1. Contracts from public SEC EDGAR filings. Restricted copies get a filing note page at the end.'},
+    'ms-sample': {'name': 'Azure-Samples/azure-search-openai-demo sample data (the Contoso and Northwind PDFs, before the Zava rebrand)', 'license': 'MIT',
+                  'license_url': 'https://github.com/Azure-Samples/azure-search-openai-demo/blob/main/LICENSE',
+                  'url': 'https://github.com/Azure-Samples/azure-search-openai-demo/tree/5edb53666b219f3879d87de10032a11b05986b18/data',
+                  'attribution': 'Microsoft. Fictional documents generated with Azure OpenAI for demonstrations.'},
+    'gitlab': {'name': 'GitLab Handbook: Global Travel and Expense Policy; Travel Safety and Security', 'license': 'CC BY-SA 4.0',
+               'license_url': 'https://creativecommons.org/licenses/by-sa/4.0/', 'url': 'https://handbook.gitlab.com/handbook/finance/expenses/',
+               'attribution': 'GitLab Inc. Adapted for the lab: company name replaced with Contoso, converted to PDF. The adapted documents are CC BY-SA 4.0.'},
+    'fatura': {'name': 'FATURA invoice dataset v1 (synthetic invoice images)', 'license': 'CC BY 4.0',
+               'license_url': 'https://creativecommons.org/licenses/by/4.0/', 'url': 'https://zenodo.org/records/8261508',
+               'attribution': 'Limam et al., FATURA (2023). A "received" stamp with an internal reference is drawn on each image.'},
+    'kolzchut': {'name': 'Kol-Zchut articles on employment rights, Hebrew and Arabic', 'license': 'CC BY-NC-SA 2.5 IL',
+                 'license_url': 'https://creativecommons.org/licenses/by-nc-sa/2.5/il/', 'url': 'https://www.kolzchut.org.il',
+                 'attribution': 'Kol-Zchut. Non-commercial use. Fetched from the public article pages (robots.txt disallows the API), 5 seconds apart. Each document carries Kol-Zchut\'s credit line.'},
+}
+
+CUAD_URL = 'https://zenodo.org/records/4595826/files/CUAD_v1.zip?download=1'
+CUAD_BYTES = 105883672
+MS_COMMIT = '5edb53666b219f3879d87de10032a11b05986b18'
+MS_FILES = [('employee_handbook.pdf', 142977, 'Policies\\Employee Handbook.pdf'),
+            ('role_library.pdf', 227141, 'Policies\\Role Library.pdf'),
+            ('Benefit_Options.pdf', 544811, 'Benefits\\Benefit Options.pdf'),
+            ('Northwind_Health_Plus_Benefits_Details.pdf', 582158, 'Benefits\\Northwind Health Plus - Benefits Details.pdf'),
+            ('Northwind_Standard_Benefits_Details.pdf', 567026, 'Benefits\\Northwind Standard - Benefits Details.pdf'),
+            ('PerksPlus.pdf', 115310, 'Benefits\\PerksPlus Program.pdf')]
+GITLAB = [('b12f2a784de2e70d929e666257821e91d0e217d3', 'content/handbook/finance/expenses.md', 'Policies\\Travel and Expense Policy.pdf', 'Travel and expense policy'),
+          ('426e843be807932878d0e4654d08a1ed91a88ed9', 'content/handbook/finance/travel/_index.md', 'Policies\\Travel Safety and Security.pdf', 'Travel safety and security')]
+FATURA_URL = 'https://zenodo.org/records/8261508/files/FATURA.zip?download=1'
+FATURA_PICK = [1, 7, 13, 19, 26, 32, 38, 45]                 # templates; instance 0 of each
+KOLZCHUT_HE = ['דמי הבראה', 'חופשה שנתית', 'דמי מחלה', 'פיצויי פיטורים', 'שעות נוספות', 'שימוע לפני פיטורים',
+               'חופשת לידה', 'החזר הוצאות נסיעה לעבודה', 'ביטוח פנסיוני חובה', 'שכר מינימום', 'תלוש שכר', 'הודעה מוקדמת לפיטורים',
+               'שימוע', 'הפרשות לפנסיה']
+
+
+def get(url, timeout=120):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+# --- CUAD -----------------------------------------------------------------------------------------------------------
+def cuad(C):
+    z = C.fetch(CUAD_URL, 'cuad/CUAD_v1.zip')
+    if z.stat().st_size != CUAD_BYTES:
+        raise RuntimeError(f'{z}: {z.stat().st_size} bytes, expected {CUAD_BYTES}')
+    with zipfile.ZipFile(z) as zf:
+        by_type = {}
+        for n in zf.namelist():
+            m = re.match(r'CUAD_v1/full_contract_pdf/Part_[IV]+/([^/]+)/([^/]+\.pdf)$', n, re.I)
+            if m:
+                by_type.setdefault(cuad_category(m.group(1)), []).append(n)
+        out = C.src / 'cuad' / 'pdf'
+        out.mkdir(parents=True, exist_ok=True)
+        for folder in sorted(by_type):
+            for n in sorted(by_type[folder], key=lambda x: x.rsplit('/', 1)[1].lower())[:3]:
+                name = n.rsplit('/', 1)[1].strip()
+                dst = out / name
+                if not dst.exists():
+                    dst.write_bytes(zf.read(n))
+                C.pdf_copy('Legal', f'Contracts\\{folder}\\{name}', dst, 'cuad', n, C_date(n),
+                           title=name[:-4], note=['Contoso Ltd - Legal - precedent file note',
+                                                  'Precedent contract kept for reference by the Legal department.',
+                                                  'Source: a public SEC EDGAR filing, via CUAD v1 (CC BY 4.0).',
+                                                  'Filed by: Noa Cohen, Legal Counsel.'])
+
+
+def cuad_category(t):
+    """CUAD names a type differently in its three parts ('Affiliate_Agreements', 'Affiliate Agreement'): one folder each."""
+    s = re.sub(r'\s+', ' ', t.replace('_', ' ')).strip()
+    s = re.sub(r'\s*Filing$', '', s).strip()
+    s = re.sub(r'\s+Agreements?$', '', s, flags=re.I).strip()
+    return {'Co Branding': 'Co-Branding', 'Non Compete Non Solicit': 'Non-Compete', 'IP': 'Intellectual Property'}.get(s, s)
+
+
+def C_date(n):
+    m = re.search(r'_(\d{8})_', n)
+    if m:
+        try:
+            d = dt.datetime.strptime(m.group(1), '%Y%m%d')
+            if d.year >= 1990:
+                return d.replace(hour=10)
+        except ValueError:
+            pass
+    return dt.datetime(2024, 1, 15, 10)
+
+
+# --- Microsoft sample PDFs ------------------------------------------------------------------------------------------
+def ms(C):
+    for name, size, path in MS_FILES:
+        f = C.fetch(f'https://raw.githubusercontent.com/Azure-Samples/azure-search-openai-demo/{MS_COMMIT}/data/{name}', f'ms/{name}')
+        if f.stat().st_size != size:
+            raise RuntimeError(f'{f}: {f.stat().st_size} bytes, expected {size}')
+        C.pdf_copy('Public', path, f, 'ms-sample', f'azure-search-openai-demo@{MS_COMMIT[:7]}/data/{name}', dt.datetime(2024, 3, 4, 9), title=path.split('\\')[-1][:-4])
+
+
+# --- GitLab handbook ------------------------------------------------------------------------------------------------
+def md_blocks(md):
+    md = re.sub(r'^---\n.*?\n---\n', '', md, flags=re.S)                      # front matter
+    md = re.sub(r'\{\{[<%].*?[%>]\}\}', '', md)                                 # Hugo shortcodes
+    md = re.sub(r'<[^>]+>', '', md)                                             # HTML
+    md = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', md)                                # images
+    md = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', md)                            # links: keep the text
+    md = re.sub(r'\*\*|__|`', '', md)
+    md = re.sub(r'\bGitLab\b', 'Contoso', md).replace('Gitlab', 'Contoso')
+    blocks, para, items, kind = [], [], [], None
+
+    def flush():
+        nonlocal para, items, kind
+        if para:
+            blocks.append(' '.join(para))
+            para = []
+        if items:
+            blocks.append((kind, items))
+            items, kind = [], None
+    for line in md.splitlines():
+        s = line.strip()
+        if not s:
+            flush()
+            continue
+        if re.match(r'^\|?\s*:?-{3,}', s):
+            continue
+        h = re.match(r'^(#{1,6})\s+(.*)', s)
+        if h:
+            flush()
+            blocks.append(('h' if len(h.group(1)) <= 2 else 'h3', h.group(2).strip()))
+            continue
+        b = re.match(r'^[-*+]\s+(.*)', s)
+        o = re.match(r'^\d+[.)]\s+(.*)', s)
+        if b or o:
+            if para:
+                blocks.append(' '.join(para))
+                para = []
+            k = 'ul' if b else 'ol'
+            if kind and kind != k:
+                blocks.append((kind, items))
+                items = []
+            kind = k
+            items.append((b or o).group(1))
+            continue
+        if s.startswith('|'):
+            flush()
+            blocks.append(' | '.join(c.strip() for c in s.strip('|').split('|')))
+            continue
+        if items:
+            items[-1] += ' ' + s
+        else:
+            para.append(s)
+    flush()
+    return [b for b in blocks if b and (not isinstance(b, str) or b.strip())]
+
+
+def gitlab(C):
+    for commit, path, dst, title in GITLAB:
+        f = C.fetch(f'https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/{commit}/{path}', f'gitlab/{commit[:8]}-{path.rsplit("/", 1)[-1]}')
+        blocks = md_blocks(f.read_text(encoding='utf-8'))
+        notice = (f'Adapted from the GitLab Handbook ({path.replace("content/", "handbook.gitlab.com/").replace("/_index.md", "/").replace(".md", "/")}, '
+                  f'commit {commit[:8]}), licensed CC BY-SA 4.0. Changes: the company name is replaced with Contoso and the page is converted to a document. '
+                  'This adapted document is also licensed CC BY-SA 4.0.')
+        C.docx('Public', dst, title, [notice] + blocks, 'Contoso Finance (adapted from GitLab)', dt.datetime(2026, 1, 5, 9), source='gitlab', origin=f'gitlab-com/content-sites/handbook@{commit[:8]}:{path}')
+
+
+# --- FATURA: single images read out of the remote zip with HTTP range requests (no 364 MB download) ---------------
+class HttpRangeFile(io.RawIOBase):
+    def __init__(self, url):
+        self.url, self.pos, self.buf, self.buf_at = url, 0, b'', -1
+        req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-0'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            self.url = r.geturl()
+            self.size = int(r.headers['Content-Range'].split('/')[-1])
+
+    def readable(self): return True
+    def seekable(self): return True
+    def tell(self): return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = off if whence == 0 else (self.pos + off if whence == 1 else self.size + off)
+        return self.pos
+
+    def readinto(self, b):
+        n = min(len(b), self.size - self.pos)
+        if n <= 0:
+            return 0
+        if not (self.buf_at <= self.pos and self.pos + n <= self.buf_at + len(self.buf)):
+            end = min(self.size, self.pos + max(n, 256 * 1024)) - 1
+            req = urllib.request.Request(self.url, headers={'User-Agent': UA, 'Range': f'bytes={self.pos}-{end}'})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                self.buf, self.buf_at = r.read(), self.pos
+        o = self.pos - self.buf_at
+        b[:n] = self.buf[o:o + n]
+        self.pos += n
+        return n
+
+
+def fatura(C):
+    from PIL import Image, ImageDraw, ImageFont
+    cache = C.src / 'fatura'
+    cache.mkdir(parents=True, exist_ok=True)
+    want = [f'Template{t}_Instance0.jpg' for t in FATURA_PICK]
+    if not all((cache / w).exists() for w in want):
+        print('  reading 8 images out of the FATURA zip (HTTP range requests) ...', flush=True)
+        with zipfile.ZipFile(HttpRangeFile(FATURA_URL)) as zf:
+            names = {n.rsplit('/', 1)[-1]: n for n in zf.namelist() if '/images/' in n}
+            for w in want:
+                (cache / w).write_bytes(zf.read(names[w]))
+    try:
+        font = ImageFont.truetype('arialbd.ttf', 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for k, w in enumerate(want):
+        date = dt.datetime(2026, 2 + k, 3 + 2 * k, 9, 10 + 3 * k)
+        d = C.add('Finance', f'Invoices\\Scans\\Scan_{date:%Y-%m-%d_%H%M}.jpg', 'Scanned invoice', 'Scanner (Finance)', date, 'en', 'fatura', f'FATURA v1 images/{w}')
+        d.where = 'image (red received stamp, OCR only)'
+        im = Image.open(cache / w).convert('RGB')
+        dr = ImageDraw.Draw(im)
+        x, y = im.width - 470, 30
+        dr.rectangle([x, y, x + 440, y + 110], outline=(200, 0, 0), width=4)
+        dr.text((x + 16, y + 10), f'RECEIVED {date:%Y-%m-%d}  CONTOSO AP', fill=(200, 0, 0), font=font)
+        dr.text((x + 16, y + 58), d.canary, fill=(200, 0, 0), font=font)
+        im.save(C.out(d), 'JPEG', quality=88)
+
+
+# --- Kol-Zchut ------------------------------------------------------------------------------------------------------
+class _Article(HTMLParser):
+    """The article text inside MediaWiki's mw-parser-output, without navigation boxes, edit links or tables of contents."""
+    SKIP = ('navbox', 'toc', 'mw-editsection', 'noprint', 'reference', 'mw-empty-elt', 'printfooter', 'catlinks', 'infobox')
+    BLOCK = ('p', 'li', 'h2', 'h3', 'h4', 'dd', 'dt')
+    VOID = {'br', 'img', 'hr', 'meta', 'link', 'input', 'wbr', 'source', 'area', 'col', 'base', 'embed', 'param', 'track'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.inside, self.blocks, self.cur, self.kind = [], False, [], [], None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VOID:
+            return
+        cls = dict(attrs).get('class') or ''
+        if not self.inside:
+            if tag == 'div' and 'mw-parser-output' in cls:
+                self.inside, self.stack = True, [('div', False)]
+            return
+        skip = (self.stack[-1][1] if self.stack else False) or tag in ('style', 'script', 'sup') or any(s in cls for s in self.SKIP)
+        self.stack.append((tag, skip))
+        if not skip and tag in self.BLOCK:
+            self._flush()
+            self.kind = tag
+
+    def handle_endtag(self, tag):
+        if not self.inside or tag in self.VOID:
+            return
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                self.stack = self.stack[:i]
+                break
+        else:
+            return
+        if tag in self.BLOCK:
+            self._flush()
+        if not self.stack:
+            self._flush()
+            self.inside = False
+
+    def handle_data(self, data):
+        if self.inside and self.stack and not self.stack[-1][1]:
+            self.cur.append(data)
+
+    def _flush(self):
+        t = re.sub(r'\s+', ' ', ''.join(self.cur)).strip()
+        if t:
+            self.blocks.append((self.kind or 'p', t))
+        self.cur, self.kind = [], None
+
+def article(html_text):
+    p = _Article()
+    p.feed(html_text)
+    p._flush()
+    title = re.search(r'<h1[^>]*id="firstHeading"[^>]*>(.*?)</h1>', html_text, re.S)
+    title = re.sub(r'<[^>]+>', '', title.group(1)).strip() if title else ''
+    return title, p.blocks
+
+
+def kolzchut(C):
+    cache = C.src / 'kolzchut'
+    cache.mkdir(parents=True, exist_ok=True)
+    meta_f = cache / 'pages.json'
+    meta = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else {}
+    last = [0.0]
+
+    def polite(url):
+        wait = 5 - (time.time() - last[0])
+        if wait > 0:
+            time.sleep(wait)
+        last[0] = time.time()
+        print(f'  fetching {urllib.parse.unquote(url)}', flush=True)
+        return get(url).decode('utf-8')
+
+    for i, t in enumerate(KOLZCHUT_HE):
+        key = f'he{i:02d}'
+        if key not in meta:
+            he_url = 'https://www.kolzchut.org.il/he/' + urllib.parse.quote(t.replace(' ', '_'))
+            try:
+                he_html = polite(he_url)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                print(f'  (no such page, skipped: {t})', flush=True)
+                meta[key] = {'he_url': he_url, 'ar_url': '', 'missing': True, 'fetched': dt.date.today().isoformat()}
+                meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+                continue
+            (cache / f'{key}.html').write_text(he_html, encoding='utf-8')
+            m = re.search(r'href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"[^>]*hreflang="ar"', he_html) or \
+                re.search(r'hreflang="ar"[^>]*href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"', he_html)
+            ar_url = m.group(1) if m else ''
+            if ar_url:
+                (cache / f'ar{i:02d}.html').write_text(polite(ar_url), encoding='utf-8')
+            meta[key] = {'he_url': he_url, 'ar_url': ar_url, 'fetched': dt.date.today().isoformat()}
+            meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+    fmts = ['pdf', 'docx', 'pdf', 'txt', 'docx', 'html', 'pdf', 'docx', 'txt', 'pdf', 'html', 'docx']
+    for lang, folder in (('he', 'זכויות עובדים'), ('ar', 'حقوق العاملين')):
+        for i in range(len(KOLZCHUT_HE)):
+            info = meta[f'he{i:02d}']
+            f = cache / f'{lang}{i:02d}.html'
+            if not f.exists():
+                continue
+            title, blocks = article(f.read_text(encoding='utf-8'))
+            if not title or len(blocks) < 3:
+                continue
+            url = info['he_url'] if lang == 'he' else info['ar_url']
+            date = dt.datetime.fromisoformat(info['fetched']).replace(hour=12)
+            credit = (f'המידע נלקח מהדף "{title}" באתר "כל זכות" ביום {date:%d.%m.%Y}, ברשיון CC-BY-NC-SA-2.5-IL' if lang == 'he' else
+                      f'المعلومات مأخوذة من صفحة "{title}" في موقع "كل زكوت" (كول تسوت) بتاريخ {date:%d.%m.%Y}، بموجب رخصة CC-BY-NC-SA-2.5-IL')
+            safe = re.sub(r'[\\/:*?"<>|]', '-', re.sub(r'\s*\((זכות|حقوق)\)\s*$', '', title))
+            fmt = fmts[(i + (1 if lang == 'ar' else 0)) % len(fmts)]
+            path = f'{folder}\\{safe}.{fmt}'
+            origin = urllib.parse.unquote(url)
+            if fmt in ('pdf', 'docx'):
+                body = [credit] + [(('h' if k in ('h2',) else 'h3'), t) if k in ('h2', 'h3', 'h4') else t for k, t in blocks]
+                C.docx('Public', path, title, body, 'כל זכות' if lang == 'he' else 'كل زكوت', date, lang=lang, source='kolzchut', origin=origin)
+            elif fmt == 'txt':
+                C.text('Public', path, title + '\n\n' + credit + '\n\n' + '\n\n'.join(t for _, t in blocks) + '\n', 'Kol-Zchut', date, lang, 'kolzchut', origin)
+            else:
+                esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                body = ''.join(f'<{k}>{esc(t)}</{k}>\n' if k in ('h2', 'h3', 'h4') else (f'<li>{esc(t)}</li>\n' if k == 'li' else f'<p>{esc(t)}</p>\n') for k, t in blocks)
+                page = (f'<!DOCTYPE html>\n<html lang="{lang}" dir="rtl"><head><meta charset="utf-8"><title>{esc(title)}</title></head>\n'
+                        f'<body><h1>{esc(title)}</h1>\n<p><small>{esc(credit)}</small></p>\n{body}</body></html>\n')
+                C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
+
+
+def add_all(C):
+    cuad(C)
+    ms(C)
+    gitlab(C)
+    fatura(C)
+    kolzchut(C)

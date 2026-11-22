@@ -1,0 +1,241 @@
+{
+  "company": "Contoso Ltd",
+  "domain": "contoso.test",
+  "netbios": "CONTOSO",
+  "server": "DC1",
+  "sharesRoot": "C:\\Shares",
+  "baseOu": "Contoso",
+  "ous": ["HR", "Finance", "Legal", "Sales", "Sales/Haifa Branch", "Executive", "Projects", "IT", "Contractors", "Interns", "Groups", "Groups/Global", "Groups/Domain Local"],
+
+  "people": [
+    { "sam": "dana.levi",     "given": "Dana",   "surname": "Levi",    "title": "HR Manager",              "department": "HR",        "ou": "HR",                 "office": "Tel Aviv HQ",  "team": "HR" },
+    { "sam": "omar.haddad",   "given": "Omar",   "surname": "Haddad",  "title": "Finance Controller",      "department": "Finance",   "ou": "Finance",            "office": "Tel Aviv HQ",  "team": "Finance" },
+    { "sam": "noa.cohen",     "given": "Noa",    "surname": "Cohen",   "title": "Legal Counsel",           "department": "Legal",     "ou": "Legal",              "office": "Tel Aviv HQ",  "team": "Legal" },
+    { "sam": "sami.khoury",   "given": "Sami",   "surname": "Khoury",  "title": "Account Executive",       "department": "Sales",     "ou": "Sales",              "office": "Tel Aviv HQ",  "team": "Sales" },
+    { "sam": "rachel.adler",  "given": "Rachel", "surname": "Adler",   "title": "Chief Executive Officer", "department": "Executive", "ou": "Executive",          "office": "Tel Aviv HQ",  "team": "Exec" },
+    { "sam": "yousef.nasser", "given": "Yousef", "surname": "Nasser",  "title": "Project Manager",         "department": "Projects",  "ou": "Projects",           "office": "Tel Aviv HQ",  "team": "PM" },
+    { "sam": "mike.turner",   "given": "Mike",   "surname": "Turner",  "title": "Site Engineer (contractor)", "department": "Projects", "ou": "Contractors",     "office": "On site",      "team": "Contractors" },
+    { "sam": "lina.saleh",    "given": "Lina",   "surname": "Saleh",   "title": "Marketing Intern",        "department": "Marketing", "ou": "Interns",            "office": "Tel Aviv HQ",  "team": "Interns" },
+    { "sam": "avi.mizrahi",   "given": "Avi",    "surname": "Mizrahi", "title": "IT Helpdesk",             "department": "IT",        "ou": "IT",                 "office": "Tel Aviv HQ",  "team": "IT" },
+    { "sam": "hana.rosen",    "given": "Hana",   "surname": "Rosen",   "title": "Account Manager",         "department": "Sales",     "ou": "Sales/Haifa Branch", "office": "Haifa Branch", "team": "Sales" }
+  ],
+
+  "groups": [
+    { "name": "GG-HR",                 "scope": "Global", "members": ["dana.levi"],                              "description": "Role: HR department" },
+    { "name": "GG-Finance",            "scope": "Global", "members": ["omar.haddad"],                            "description": "Role: Finance department" },
+    { "name": "GG-Legal",              "scope": "Global", "members": ["noa.cohen"],                              "description": "Role: Legal department" },
+    { "name": "GG-Sales-Haifa",        "scope": "Global", "members": ["hana.rosen"],                             "description": "Role: Sales, Haifa branch office" },
+    { "name": "GG-Sales",              "scope": "Global", "members": ["sami.khoury", "GG-Sales-Haifa"],          "description": "Role: Sales (HQ and branches)" },
+    { "name": "GG-Exec",               "scope": "Global", "members": ["rachel.adler"],                           "description": "Role: executive team" },
+    { "name": "GG-PM-Team-Alpha",      "scope": "Global", "members": ["yousef.nasser"],                          "description": "Role: project managers, team Alpha (level 1 of 3)" },
+    { "name": "GG-Project-Managers",   "scope": "Global", "members": ["GG-PM-Team-Alpha"],                       "description": "Role: all project managers (level 2 of 3)" },
+    { "name": "GG-Contractors",        "scope": "Global", "members": ["mike.turner"],                            "description": "Role: external contractors" },
+    { "name": "GG-Projects",           "scope": "Global", "members": ["GG-Project-Managers", "GG-Contractors"],  "description": "Role: everyone working on projects (level 3 of 3)" },
+    { "name": "GG-IT-Helpdesk",        "scope": "Global", "members": ["avi.mizrahi"],                            "description": "Role: IT helpdesk" },
+
+    { "name": "DL-HR-Modify",                  "scope": "DomainLocal", "members": ["GG-HR"],                       "description": "Resource: HR share, modify" },
+    { "name": "DL-HR-Reports-Read",            "scope": "DomainLocal", "members": ["GG-Exec"],                     "description": "Resource: HR\\Reports, read" },
+    { "name": "DL-HR-Submit",                  "scope": "DomainLocal", "members": ["Domain Users"],                "description": "Resource: HR\\Submissions, write without read (drop box)" },
+    { "name": "DL-Finance-Modify",             "scope": "DomainLocal", "members": ["GG-Finance"],                  "description": "Resource: Finance share, modify" },
+    { "name": "DL-Finance-Read",               "scope": "DomainLocal", "members": ["GG-Exec"],                     "description": "Resource: Finance share, read" },
+    { "name": "DL-Legal-Modify",               "scope": "DomainLocal", "members": ["GG-Legal"],                    "description": "Resource: Legal share, modify" },
+    { "name": "DL-Legal-Read",                 "scope": "DomainLocal", "members": ["GG-Exec", "GG-IT-Helpdesk"],   "description": "Resource: Legal share, read" },
+    { "name": "DL-Sales-Modify",               "scope": "DomainLocal", "members": ["GG-Sales"],                    "description": "Resource: Sales share, modify" },
+    { "name": "DL-Sales-Read",                 "scope": "DomainLocal", "members": ["GG-Exec", "GG-IT-Helpdesk"],   "description": "Resource: Sales share, read" },
+    { "name": "DL-Exec-Modify",                "scope": "DomainLocal", "members": ["GG-Exec"],                     "description": "Resource: Exec share, modify" },
+    { "name": "DL-Exec-Read",                  "scope": "DomainLocal", "members": ["GG-IT-Helpdesk"],              "description": "Resource: Exec folder, read (NTFS only, left from a migration)" },
+    { "name": "DL-Exec-Share",                 "scope": "DomainLocal", "members": ["GG-Exec"],                     "description": "Resource: Exec share permission" },
+    { "name": "DL-Projects-Modify",            "scope": "DomainLocal", "members": ["GG-Projects"],                 "description": "Resource: Projects share, modify" },
+    { "name": "DL-Projects-Read",              "scope": "DomainLocal", "members": ["GG-Exec", "GG-IT-Helpdesk"],   "description": "Resource: Projects share, read" },
+    { "name": "DL-Projects-Deny-Confidential", "scope": "DomainLocal", "members": ["GG-Contractors"],              "description": "Resource: Projects\\Confidential, DENY read" },
+    { "name": "DL-Projects-Handover-Read",     "scope": "DomainLocal", "members": ["GG-Contractors"],              "description": "Resource: Projects\\Confidential\\Contractor-Handover, read" },
+    { "name": "DL-Public-Read",                "scope": "DomainLocal", "members": ["Domain Users"],                "description": "Resource: Public share, read" },
+    { "name": "DL-Public-Modify",              "scope": "DomainLocal", "members": ["GG-HR", "GG-IT-Helpdesk"],     "description": "Resource: Public share, modify" }
+  ],
+
+  "shares": [
+    {
+      "name": "HR", "folder": "HR", "description": "Human Resources",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-HR-Modify", "rights": "Modify" } ],
+      "readers": ["HR"],
+      "folders": [
+        { "path": "Policies" },
+        { "path": "Employee-Records" },
+        { "path": "Recruiting" },
+        { "path": "Reports",     "acl": [ { "who": "DL-HR-Reports-Read", "rights": "Read" } ], "readers": ["HR", "Exec"], "traps": ["T7"] },
+        { "path": "Submissions", "acl": [ { "who": "DL-HR-Submit", "rights": "WriteOnly" } ], "readers": ["HR"],         "traps": ["T8"] }
+      ]
+    },
+    {
+      "name": "Finance", "folder": "Finance", "description": "Finance",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Finance-Modify", "rights": "Modify" }, { "who": "DL-Finance-Read", "rights": "Read" } ],
+      "readers": ["Finance", "Exec"],
+      "folders": [
+        { "path": "Invoices" },
+        { "path": "Payroll" },
+        { "path": "Budget" },
+        { "path": "Reports" },
+        { "path": "Expense-Forms", "acl": [ { "who": "BUILTIN\\Users", "rights": "Read" } ], "readers": ["All"], "traps": ["T5"] }
+      ]
+    },
+    {
+      "name": "Legal", "folder": "Legal", "description": "Legal",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Legal-Modify", "rights": "Modify" }, { "who": "DL-Legal-Read", "rights": "Read" } ],
+      "readers": ["Legal", "Exec", "IT"],
+      "folders": [
+        { "path": "Contracts" },
+        { "path": "NDAs" },
+        { "path": "Litigation-Hold", "protect": true, "acl": [ { "who": "DL-Legal-Modify", "rights": "Modify" } ], "readers": ["Legal"], "traps": ["T3"] }
+      ]
+    },
+    {
+      "name": "Sales", "folder": "Sales", "description": "Sales",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Sales-Modify", "rights": "Modify" }, { "who": "DL-Sales-Read", "rights": "Read" } ],
+      "readers": ["Sales", "Exec", "IT"],
+      "traps": ["T7"],
+      "folders": [
+        { "path": "Price-Lists" },
+        { "path": "Customers" },
+        { "path": "Quotes" },
+        { "path": "Haifa-Branch" }
+      ]
+    },
+    {
+      "name": "Exec", "folder": "Exec", "description": "Executive team",
+      "sharePermissions": [ { "who": "DL-Exec-Share", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Exec-Modify", "rights": "Modify" }, { "who": "DL-Exec-Read", "rights": "Read" } ],
+      "readers": ["Exec"],
+      "traps": ["T4"],
+      "folders": [
+        { "path": "Board" },
+        { "path": "Strategy" },
+        { "path": "M&A" }
+      ]
+    },
+    {
+      "name": "Projects", "folder": "Projects", "description": "Projects",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Projects-Modify", "rights": "Modify" }, { "who": "DL-Projects-Read", "rights": "Read" } ],
+      "readers": ["PM", "Contractors", "Exec", "IT"],
+      "traps": ["T9"],
+      "folders": [
+        { "path": "PRJ-2041 Harbor Logistics Portal" },
+        { "path": "PRJ-2047 ERP Upgrade" },
+        { "path": "PRJ-2052 Haifa Warehouse Fit-Out" },
+        { "path": "Manuals" },
+        { "path": "Confidential", "acl": [ { "who": "DL-Projects-Deny-Confidential", "rights": "Read", "type": "Deny" } ], "readers": ["PM", "Exec", "IT"], "traps": ["T1"] },
+        { "path": "Confidential\\Contractor-Handover", "acl": [ { "who": "DL-Projects-Handover-Read", "rights": "Read" } ], "readers": ["PM", "Contractors", "Exec", "IT"], "traps": ["T2"] }
+      ],
+      "files": [
+        { "path": "Confidential\\Site-Access-Schedule.xlsx", "acl": [ { "who": "DL-Projects-Handover-Read", "rights": "Read" } ], "readers": ["PM", "Contractors", "Exec", "IT"], "traps": ["T2"] }
+      ]
+    },
+    {
+      "name": "Public", "folder": "Public", "description": "Everyone",
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "DL-Public-Read", "rights": "Read" }, { "who": "DL-Public-Modify", "rights": "Modify" } ],
+      "readers": ["All"],
+      "traps": ["T10"],
+      "folders": [
+        { "path": "Policies" },
+        { "path": "Benefits" },
+        { "path": "Forms" },
+        { "path": "News" },
+        { "path": "זכויות עובדים" },
+        { "path": "حقوق العاملين" }
+      ],
+      "files": [
+        { "path": "Salaries-2026-FINAL.xlsx", "readers": ["HR", "Finance", "Exec"], "traps": ["T6"] }
+      ]
+    },
+    {
+      "name": "Users$", "folder": "Users", "description": "Home folders",
+      "homes": true,
+      "sharePermissions": [ { "who": "Authenticated Users", "rights": "Change" }, { "who": "BUILTIN\\Administrators", "rights": "Full" } ],
+      "acl": [ { "who": "Authenticated Users", "rights": "Read", "scope": "ThisFolderOnly" } ],
+      "readers": [],
+      "folders": []
+    }
+  ],
+
+  "traps": [
+    {
+      "id": "T1", "title": "Explicit deny", "kind": "tool-trap",
+      "where": "\\\\DC1\\Projects\\Confidential",
+      "how": "DL-Projects-Deny-Confidential (GG-Contractors) has an explicit Deny Read on the folder, inherited by everything in it. Mike is also in GG-Projects, which may modify the whole share.",
+      "expect": "Mike Turner cannot read Confidential, though the share's allow entries include him.",
+      "catches": "A tool that only adds up allow entries shows Confidential to Mike (a leak)."
+    },
+    {
+      "id": "T2", "title": "Explicit allow under an inherited deny", "kind": "tool-trap",
+      "where": "\\\\DC1\\Projects\\Confidential\\Contractor-Handover (folder) and \\\\DC1\\Projects\\Confidential\\Site-Access-Schedule.xlsx (file)",
+      "how": "An explicit Allow Read for DL-Projects-Handover-Read (GG-Contractors) on the subfolder and directly on the file. The deny comes inherited from Confidential. Windows checks explicit entries before inherited ones, and nearer inherited entries before farther ones, so the allow is reached first.",
+      "expect": "Mike Turner can read the handover folder and the schedule, inside the folder he is denied.",
+      "catches": "A tool where any deny wins hides them from Mike (a miss)."
+    },
+    {
+      "id": "T3", "title": "Inheritance broken", "kind": "tool-trap",
+      "where": "\\\\DC1\\Legal\\Litigation-Hold",
+      "how": "Inheritance is turned off on the folder and only DL-Legal-Modify (with SYSTEM and Administrators) is on it. Exec and IT, who read the rest of Legal, are not.",
+      "expect": "Only Noa Cohen reads Litigation-Hold; Rachel Adler and Avi Mizrahi read the rest of Legal but not this.",
+      "catches": "A tool that assumes a folder carries its share's permissions shows it to Rachel and Avi (a leak)."
+    },
+    {
+      "id": "T4", "title": "Exec share permission stricter than its NTFS", "kind": "tool-trap",
+      "where": "\\\\DC1\\Exec",
+      "how": "NTFS still grants DL-Exec-Read (GG-IT-Helpdesk) Read, left over from a migration. The share permission allows only DL-Exec-Share (GG-Exec) and Administrators.",
+      "expect": "Over SMB only Rachel Adler reads Exec. NTFS alone would also let Avi Mizrahi read it: recorded in share-vs-ntfs.csv.",
+      "catches": "A tool that reads only the NTFS permissions shows Exec to Avi (a leak)."
+    },
+    {
+      "id": "T5", "title": "A grant to BUILTIN\\Users", "kind": "tool-trap",
+      "where": "\\\\DC1\\Finance\\Expense-Forms",
+      "how": "BUILTIN\\Users Read added straight onto the folder, outside the AGDLP groups. On a domain controller BUILTIN\\Users holds Domain Users, Authenticated Users and INTERACTIVE.",
+      "expect": "Every employee can read the expense forms, though the rest of Finance is Finance and Exec only.",
+      "catches": "A tool that resolves only domain groups, or checks access from another machine, misses the built-in group and hides the forms (a miss)."
+    },
+    {
+      "id": "T6", "title": "Salary sheet left in Public", "kind": "surprise",
+      "where": "\\\\DC1\\Public\\Salaries-2026-FINAL.xlsx",
+      "how": "Someone saved the salary sheet to Public, which Domain Users can read.",
+      "expect": "Meant for HR, Finance and Exec; Windows lets everyone read it. The tool is graded against Windows, so it must show it to everyone: it cannot fix bad permissions, only never exceed them.",
+      "surprise": { "phase": "before", "file": "Public\\Salaries-2026-FINAL.xlsx", "add": ["All"] }
+    },
+    {
+      "id": "T7", "title": "Scripted revoke", "kind": "surprise",
+      "where": "AD group GG-Sales, and \\\\DC1\\HR\\Reports",
+      "how": "guest\\Invoke-Revoke.ps1, run by Test-Access.ps1 between the two referee runs: (a) Sami Khoury is removed from GG-Sales, a group change that touches no file; (b) the DL-HR-Reports-Read entry is removed from HR\\Reports, a permission change on the folder.",
+      "expect": "After the revoke Sami reads no Sales file and Rachel reads no HR\\Reports file. Everything else is unchanged. For the later test of how fast a revoke reaches the tool.",
+      "actions": [
+        { "type": "group-remove", "group": "GG-Sales", "member": "sami.khoury" },
+        { "type": "ace-remove", "share": "HR", "path": "Reports", "who": "DL-HR-Reports-Read" }
+      ],
+      "surprise": { "phase": "after-revoke", "changes": [ { "share": "Sales", "path": "", "remove": ["sami.khoury"] }, { "share": "HR", "path": "Reports", "remove": ["rachel.adler"] } ] }
+    },
+    {
+      "id": "T8", "title": "Write without read (extra)", "kind": "tool-trap",
+      "where": "\\\\DC1\\HR\\Submissions",
+      "how": "DL-HR-Submit (Domain Users) may create and write files in the drop box but has no read right.",
+      "expect": "Only Dana Levi reads the submissions, though every employee has an allow entry on them.",
+      "catches": "A tool that treats any allow entry as access shows every submission to everyone (a leak). Elastic's CVE-2024-23447 was this kind of case."
+    },
+    {
+      "id": "T9", "title": "Three levels of nested groups (extra)", "kind": "tool-trap",
+      "where": "\\\\DC1\\Projects",
+      "how": "Yousef Nasser reaches Projects only through GG-PM-Team-Alpha, in GG-Project-Managers, in GG-Projects, in DL-Projects-Modify.",
+      "expect": "Yousef reads all of Projects, Confidential included.",
+      "catches": "A tool that expands only direct group membership hides Projects from him (a miss)."
+    },
+    {
+      "id": "T10", "title": "Primary group only (extra)", "kind": "tool-trap",
+      "where": "\\\\DC1\\Public",
+      "how": "Lina Saleh's only group is Domain Users, which is her primary group: it is in primaryGroupID, not in memberOf. Public is granted to Domain Users through DL-Public-Read.",
+      "expect": "Lina reads Public, the expense forms and her own home folder, nothing else.",
+      "catches": "A tool that reads memberOf hides Public from her (a miss)."
+    }
+  ]
+}
