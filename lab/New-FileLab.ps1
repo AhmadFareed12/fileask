@@ -105,9 +105,11 @@ if (Stage 'Windows') {
         }
     }
     New-Item -ItemType Directory -Path $vmDir -Force | Out-Null
-    if (-not (Get-VMSwitch -Name $L.Switch -ErrorAction SilentlyContinue)) {
-        New-VMSwitch -Name $L.Switch -SwitchType Private -Notes "fileask lab: isolated network for $($L.VmName)" | Out-Null
-    }
+    # The lab's own network, shared with this PC (an internal switch) so the tool here can reach the shares later.
+    # Nothing routes between it and the internet or the home network.
+    $sw = Get-VMSwitch -Name $L.Switch -ErrorAction SilentlyContinue
+    if (-not $sw) { New-VMSwitch -Name $L.Switch -SwitchType Internal -Notes "fileask lab: $($L.VmName) and this PC, 10.21.0.0/24" | Out-Null }
+    elseif ($sw.SwitchType -ne 'Internal') { Set-VMSwitch -Name $L.Switch -SwitchType Internal }
 
     # Fresh passwords, DPAPI only. The administrator's travels once in plain text, inside the answer ISO, deleted after setup.
     $adminPlain = New-LabPassword
@@ -191,7 +193,7 @@ if (Stage 'Windows') {
     Say 'Windows Setup is installing Server Core (unattended) ...'
     $local = Get-LabAdmin -Local
     try {
-        Wait-Guest -Credential $local -Minutes 45 -What 'Windows Setup to finish' -Ready {
+        Wait-Guest -Credential $local -Minutes 25 -What 'Windows Setup to finish' -Ready {
             $s = Get-ItemProperty 'HKLM:\SYSTEM\Setup'
             ($s.SystemSetupInProgress -eq 0) -and ($s.OOBEInProgress -eq 0)
         }
@@ -266,6 +268,24 @@ if (Stage 'Domain') {
     Wait-Domain -Minutes 25
     Invoke-Guest -ScriptBlock { Set-ADUser -Identity Administrator -PasswordNeverExpires $true }
     Say "Domain $($L.Domain) is up." Green
+
+    # DHCP for this PC: one address, no gateway, no DNS server, so the PC's internet and name lookups stay as they
+    # are. That way this PC needs no admin rights to join the lab network: it just asks for an address.
+    Say "DHCP: one address ($($L.HostIp)) for this PC on the lab network ..."
+    Invoke-Guest -ArgumentList $L.HostIp, $L.IpAddress, "$($L.Hostname).$($L.Domain)" -ScriptBlock {
+        param($hostIp, $dcIp, $fqdn)
+        $r = Install-WindowsFeature DHCP -IncludeManagementTools
+        if (-not $r.Success) { throw "Install-WindowsFeature DHCP failed: $($r.ExitCode)" }
+        try { Add-DhcpServerSecurityGroup } catch { }
+        Add-DhcpServerInDC -DnsName $fqdn -IPAddress $dcIp
+        Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\ServerManager\Roles\12' -Name ConfigurationState -Value 2 -ErrorAction SilentlyContinue
+        $scope = $hostIp -replace '\.\d+$', '.0'
+        if (-not (Get-DhcpServerv4Scope -ScopeId $scope -ErrorAction SilentlyContinue)) {
+            Add-DhcpServerv4Scope -Name 'FileLab: the Hyper-V host' -StartRange $hostIp -EndRange $hostIp -SubnetMask 255.255.255.0 `
+                -LeaseDuration (New-TimeSpan -Days 30) -State Active -Description 'One address, for the PC that runs the lab'
+        }
+        Restart-Service DHCPServer
+    }
 }
 
 # --- Company and Documents ----------------------------------------------------------------------------------------
@@ -308,4 +328,7 @@ if (Stage 'Checkpoint') {
     Get-VMSnapshot -VMName $L.VmName -ErrorAction SilentlyContinue | Remove-VMSnapshot
     Checkpoint-VM -Name $L.VmName -SnapshotName $L.Checkpoint
     Say ("Lab ready in {0} min: {1} is off, checkpoint '{2}'. Test it: .\Test-Access.ps1" -f [int]((Get-Date) - $t0).TotalMinutes, $L.VmName, $L.Checkpoint) Green
+    $ip = Get-HostLabAddress
+    if ($ip) { Say "This PC is $ip on the lab network; the shares are at \\$($L.IpAddress) (\\$($L.Hostname)) while the VM runs." }
+    else { Say "This PC gets $($L.HostIp) on the lab network within about 5 minutes of the VM starting; the shares are at \\$($L.IpAddress)." }
 }

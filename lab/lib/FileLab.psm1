@@ -10,8 +10,9 @@ $script:Lab = [ordered]@{
     VmRoot     = 'G:\Lab\vm'
     CacheRoot  = 'G:\Lab\cache\fileask'
     CredRoot   = 'C:\Lab\vm\filelab-dc1'          # DPAPI files only, never in the repo
-    Switch     = 'FileLab'                        # private switch: the lab's own isolated network
+    Switch     = 'FileLab'                        # internal switch: the lab's own network, shared only with this PC
     IpAddress  = '10.21.0.10'
+    HostIp     = '10.21.0.2'                      # this PC on the lab network, handed out by DC1's DHCP server
     Prefix     = 24
     IsoPath    = 'G:\Lab\iso\WinServer2025_Eval_en-us.iso'
     IsoBytes   = 8152356864
@@ -177,12 +178,18 @@ public static class FileLabIsoWriter {
     }
 }
 
-# Presses Enter on the VM's keyboard for a while: gets past "Press any key to boot from CD or DVD".
-function Send-BootKeys([int]$Seconds = 12) {
+# Presses the Down arrow on the VM's keyboard for a while: gets past "Press any key to boot from CD or DVD". Not Enter:
+# when Setup starts quickly (the ISO already in the host's cache), a late Enter lands on Setup's Cancel button.
+function Send-BootKeys([int]$Seconds = 10) {
     $cs = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$($script:Lab.VmName)'"
     $kb = Get-CimAssociatedInstance -InputObject $cs -ResultClassName Msvm_Keyboard
-    $n = [int]($Seconds / 0.75)
-    for ($i = 0; $i -lt $n; $i++) { Invoke-CimMethod -InputObject $kb -MethodName TypeKey -Arguments @{ keyCode = [uint32]13 } | Out-Null; Start-Sleep -Milliseconds 750 }
+    for ($i = 0; $i -lt ($Seconds * 2); $i++) { Invoke-CimMethod -InputObject $kb -MethodName TypeKey -Arguments @{ keyCode = [uint32]0x28 } | Out-Null; Start-Sleep -Milliseconds 500 }
+}
+
+# This PC's address on the lab network ('' while it has none: it asks DC1's DHCP server every few minutes).
+function Get-HostLabAddress {
+    $a = Get-NetIPAddress -InterfaceAlias "vEthernet ($($script:Lab.Switch))" -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1
+    if ($a) { $a.IPAddress } else { '' }
 }
 
 function Save-LabScreen([string]$Name) {

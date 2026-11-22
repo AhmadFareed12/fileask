@@ -11,11 +11,12 @@ The ground truth for grading a permission-aware file search. A fictional company
 .\New-FileLab.ps1          # build, or rebuild from scratch: VM, domain, company, documents; ends at checkpoint "ready", VM off
 .\New-FileLab.ps1 -Reset   # back to "ready"
 .\Test-Access.ps1          # the referee: referee\truth.csv, truth-after-revoke.csv, share-vs-ntfs.csv, report.md
+.\tools\Test-FromHost.ps1  # the referee again from this PC, over the network, compared with truth.csv
 ```
 
 Needs Hyper-V Administrators membership (no admin rights), the ISO at `G:\Lab\iso\WinServer2025_Eval_en-us.iso` (size and SHA-256 are checked), Python 3, LibreOffice, and internet on the first build: the public documents are downloaded then and cached in `G:\Lab\cache\fileask`. `-From`/`-To` run a range of stages (Corpus, Windows, Domain, Company, Documents, Checkpoint).
 
-How it builds without admin rights: Windows Setup installs Server Core from `install.wim` onto the VM's disk, driven by an answer file on a second virtual DVD written with IMAPI2. Enter pressed through Hyper-V's virtual keyboard gets past "Press any key to boot from CD". Everything after that goes over PowerShell Direct (VMBus), so no network is needed. If it can, the build activates the evaluation through the Default Switch (180 days) and unplugs it again. If it can't, the server runs for 10 days; then rebuild.
+How it builds without admin rights: Windows Setup installs Server Core from `install.wim` onto the VM's disk, driven by an answer file on a second virtual DVD written with IMAPI2. The Down arrow, pressed through Hyper-V's virtual keyboard, gets past "Press any key to boot from CD". It isn't Enter, because when Setup starts quickly (the ISO already in the host's cache) a late Enter lands on Setup's Cancel button. Everything after that goes over PowerShell Direct (VMBus), so no network is needed. If it can, the build activates the evaluation through the Default Switch (180 days) and unplugs it again. If it can't, the server runs for 10 days; then rebuild.
 
 ## The machine
 
@@ -24,7 +25,7 @@ How it builds without admin rights: Windows Setup installs Server Core from `ins
 | VM | `filelab-dc1` on `G:\Lab\vm`, generation 2, Secure Boot, 2 vCPU, 1-4 GB dynamic memory, 127 GB dynamic VHDX |
 | Windows | Windows Server 2025 Datacenter Evaluation, Server Core, build 26100.32230 |
 | Domain | `contoso.test` (CONTOSO), DC1 is its only domain controller, DNS server and file server |
-| Network | its own private switch `FileLab`, 10.21.0.10/24, isolated. Later, for the tool on the host: an internal or NAT switch |
+| Network | its own internal switch `FileLab`, 10.21.0.0/24, shared only with this PC. DC1 is 10.21.0.10, and the shares are at `\\10.21.0.10\<share>`. This PC gets 10.21.0.2 from DC1's DHCP server about two minutes after the VM starts, with no admin rights. DHCP hands out that one address and no gateway or DNS server, so the PC's internet and name lookups stay as they were. Nothing routes from the lab to the internet or to the home network |
 | Passwords | random at every build, kept only in DPAPI files under `C:\Lab\vm\filelab-dc1\` (`admin.xml`, `dsrm.xml`, `people.xml`). The answer ISO that carried the administrator's password is deleted after setup |
 
 ## The company
@@ -122,7 +123,8 @@ Why not PowerShell Direct as each person, as first planned: it needs the "log on
 - **Share vs NTFS:** they disagree on 15 checks, all of them Avi on Exec (T4).
 - **Browsing:** no file is listed to anyone who can't read it.
 - **Readable but hidden:** 50 files can be read but not seen when browsing, because each sits inside a folder that person may not list (Finance for the expense forms, HR for Rachel's HR\Reports, Confidential for Mike's handover files). They reach those files only by their path, and the tool must still show them.
-- **Repeatable:** two builds in a row gave a byte-identical manifest: the same files, paths and canaries.
+- **Repeatable:** later builds gave a byte-identical manifest and truth: the same files, paths, canaries and answers.
+- **From outside:** this PC opened every file as every person over the network: 3,580 checks, the same answer as the referee every time.
 
 ## Files
 
@@ -139,11 +141,12 @@ Why not PowerShell Direct as each person, as first planned: it needs the "log on
 | `docs\build_corpus.py`, `generate.py`, `sources.py`, `texts.py` | the documents, the canaries and the manifest |
 | `manifest\` | files.csv, traps.csv, people.csv, sources.csv |
 | `referee\` | truth.csv, truth-after-revoke.csv, share-vs-ntfs.csv, report.md |
+| `tools\Test-FromHost.ps1` | the referee from this PC, over the network, compared with truth.csv |
 | `tools\Save-VMScreen.ps1` | the VM's screen as a PNG (from the StillGood lab) |
 
 ## Limits
 
-- **Loopback.** The referee's SMB opens come from the server itself, not from a separate client. Windows still makes the full share and NTFS check on the session's token, but a Windows 11 client VM would prove the same from outside. Add one only if a test needs it.
+- **Inside and outside.** The referee runs inside the server (SMB loopback, Kerberos). `tools\Test-FromHost.ps1` repeats it from this PC over the lab network, with NTLM because the PC is not in the domain. Not a single answer differed. A domain-joined Windows 11 client would add the Kerberos-from-outside case; add one only if a test needs it.
 - **Read means read.** "Can read" is opening the file for reading and reading one byte. Write and delete rights are not tested; only read counts.
 - **Generated text is templated.** The realistic long text comes from CUAD, Microsoft's samples, GitLab and Kol-Zchut. The generated documents are short and consistent (the same salaries in HR, Payroll and the Public salary sheet) rather than rich.
 - **Licences.** Kol-Zchut is non-commercial (CC BY-NC-SA 2.5 IL): fine for this lab, not for a commercial product. The GitLab policies are adapted, so the adapted copies stay CC BY-SA 4.0.

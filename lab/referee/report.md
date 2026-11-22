@@ -1,6 +1,6 @@
 # Referee report
 
-Run 2026-11-23 00:13 on filelab-dc1 (DC1.contoso.test), from checkpoint 'ready'. 10 people x 358 files = 3580 checks before the revoke and 3580 after. Each check is a real SMB open, inside the VM, as that person with their own password.
+Run 2026-11-23 00:52 on filelab-dc1 (DC1.contoso.test), from checkpoint 'ready'. 10 people x 358 files = 3580 checks before the revoke and 3580 after. Each check is a real SMB open, inside the VM, as that person with their own password.
 
 **Result: the truth matches the manifest everywhere except the planned surprises, and each one is explained.**
 
@@ -63,6 +63,6 @@ Each is planned, and the tool must follow Windows, not the intent.
 
 ## The revoke (T7)
 
-- 2026-11-23T00:12:46.9093702+02:00: removed sami.khoury from GG-Sales
-- 2026-11-23T00:12:46.9886318+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports
+- 2026-11-23T00:52:22.9144648+02:00: removed sami.khoury from GG-Sales
+- 2026-11-23T00:52:23.0019433+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports
 
