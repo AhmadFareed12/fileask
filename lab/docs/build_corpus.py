@@ -526,6 +526,9 @@ def main():
     print('Corpus: site photos and scans ...', flush=True)          # last, so the earlier files keep their ids
     S.commons(C)
     G.scans(C)
+    print("Corpus: the frozen test set's own files ...", flush=True)
+    S.commons_test(C)
+    G.test_files(C)
     C.convert_pdfs()
     C.verify()
     C.write_zip()

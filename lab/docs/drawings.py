@@ -84,21 +84,31 @@ SCANNED = [
                'Card readers on the office entrance, the comms room, the charging bay and electrical room E-01.',
                'NVR-1 and ACP-1 in the comms room on UPS. Recordings kept 30 days; export by the security officer only.',
                'All cameras powered over Ethernet from switch SW-2, Cat6 cabling. Door locks release on fire alarm (FAP-1).']},
+    # Added for the frozen test set (eval/test/): never used for tuning.
+    {'number': 'P-201', 'rev': 'A', 'title': 'Sprinkler Riser and Drainage Layout', 'scale': '1:200', 'discipline': 'Fire protection',
+     'symbols': _tags('SPR', _grid(0.05, 0.30, 0.60, 0.95, 5, 3) + _grid(0.66, 0.74, 0.96, 0.95, 2, 1))
+                + _tags('FD', [(0.10, 0.10), (0.30, 0.10), (0.50, 0.10), (0.80, 0.80)]) + [('RSR', 'RSR-1', 0.95, 0.76), ('CV', 'CV-1', 0.89, 0.76)],
+     'legend': [('SPR', 'SPR: ESFR sprinkler head, K25, under the roof'), ('FD', 'FD: floor drain, 100 mm'),
+                ('RSR', 'RSR-1: sprinkler riser with alarm valve, 150 mm'), ('CV', 'CV: monitored control valve')],
+     'notes': ['ESFR sprinklers at 3.0 m spacing over racking aisles A-F; no in-rack sprinklers needed.',
+               'Riser RSR-1 in the charging bay corner, fed from the town main.',
+               'Floor drains at the docks and the charging bay run to the oil separator.',
+               'The alarm valve signals FAP-1 (see F-401).']},
 ]
 
 
 def _symbol(c, kind, x, y):
-    if kind in ('SPK', 'SD', 'HD', 'HB', 'EL'):
+    if kind in ('SPK', 'SD', 'HD', 'HB', 'EL', 'SPR', 'FD'):
         c.circle(x, y, 7)
         c.setFont('Helvetica-Bold', 7)
-        c.drawCentredString(x, y - 2.5, {'SPK': 'S', 'SD': 'SD', 'HD': 'HD', 'HB': 'HB', 'EL': 'E'}[kind])
+        c.drawCentredString(x, y - 2.5, {'SPK': 'S', 'SD': 'SD', 'HD': 'HD', 'HB': 'HB', 'EL': 'E', 'SPR': 'SP', 'FD': 'FD'}[kind])
     elif kind == 'HRN':
         p = c.beginPath(); p.moveTo(x - 8, y - 6); p.lineTo(x + 8, y - 6); p.lineTo(x, y + 8); p.close(); c.drawPath(p)
         c.setFont('Helvetica-Bold', 6); c.drawCentredString(x, y - 4, 'H')
     elif kind in ('SB', 'MCP', 'estop'):
         c.rect(x - 6, y - 6, 12, 12)
         c.setFont('Helvetica-Bold', 6); c.drawCentredString(x, y - 2, {'SB': 'SB', 'MCP': 'M', 'estop': 'ES'}[kind])
-    elif kind in ('AMP', 'FAP', 'board', 'PMS', 'VC', 'FC', 'CAM', 'CR', 'NVR', 'ACP'):
+    elif kind in ('AMP', 'FAP', 'board', 'PMS', 'VC', 'FC', 'CAM', 'CR', 'NVR', 'ACP', 'RSR', 'CV'):
         c.rect(x - 14, y - 7, 28, 14)
         c.setFont('Helvetica-Bold', 6); c.drawCentredString(x, y - 2, {'board': 'DB'}.get(kind, kind))
     elif kind == 'RK':

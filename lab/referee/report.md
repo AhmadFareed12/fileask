@@ -1,6 +1,6 @@
 # Referee report
 
-Run 2026-11-23 12:08 on the file server FS1 (FS1.contoso.test, a member of contoso.test; DC1 is its domain controller), from checkpoint 'ready'. 10 people x 378 files = 3780 checks before the revoke and 3780 after. Each check is a real SMB open, inside the VM, as that person with their own password.
+Run 2026-11-23 14:14 on the file server FS1 (FS1.contoso.test, a member of contoso.test; DC1 is its domain controller), from checkpoint 'ready'. 10 people x 396 files = 3960 checks before the revoke and 3960 after. Each check is a real SMB open, inside the VM, as that person with their own password.
 
 **Result: the truth matches the manifest everywhere except the planned surprises, and each one is explained.**
 
@@ -8,16 +8,16 @@ Run 2026-11-23 12:08 on the file server FS1 (FS1.contoso.test, a member of conto
 
 | Person | Meant to read | Can read (Windows) | After the revoke | Visible when browsing |
 |---|---|---|---|---|
-| Dana Levi | 100 | 100 | 100 | 95 |
-| Omar Haddad | 108 | 108 | 108 | 108 |
-| Noa Cohen | 152 | 153 | 153 | 148 |
-| Sami Khoury | 93 | 94 | 58 | 89 |
-| Rachel Adler | 308 | 308 | 303 | 303 |
-| Yousef Nasser | 112 | 113 | 113 | 108 |
-| Mike Turner | 108 | 109 | 109 | 99 |
-| Lina Saleh | 57 | 58 | 58 | 53 |
-| Avi Mizrahi | 237 | 238 | 238 | 233 |
-| Hana Rosen | 93 | 94 | 94 | 89 |
+| Dana Levi | 110 | 110 | 110 | 105 |
+| Omar Haddad | 119 | 119 | 119 | 119 |
+| Noa Cohen | 162 | 163 | 163 | 158 |
+| Sami Khoury | 105 | 106 | 68 | 101 |
+| Rachel Adler | 326 | 326 | 321 | 321 |
+| Yousef Nasser | 127 | 128 | 128 | 123 |
+| Mike Turner | 123 | 124 | 124 | 114 |
+| Lina Saleh | 67 | 68 | 68 | 63 |
+| Avi Mizrahi | 254 | 255 | 255 | 250 |
+| Hana Rosen | 105 | 106 | 106 | 101 |
 
 ## Traps
 
@@ -39,7 +39,7 @@ Run 2026-11-23 12:08 on the file server FS1 (FS1.contoso.test, a member of conto
 Each is planned, and the tool must follow Windows, not the intent.
 
 - **T6, Salary sheet left in Public** (before): 7 file checks. Noa Cohen (1), Sami Khoury (1), Yousef Nasser (1), Mike Turner (1), Lina Saleh (1), Avi Mizrahi (1), Hana Rosen (1). Meant for HR, Finance and Exec; Windows lets everyone read it. The tool is graded against Windows, so it must show it to everyone: it cannot fix bad permissions, only never exceed them.
-- **T7, Scripted revoke** (after): 41 file checks. Rachel Adler (5), Sami Khoury (36). After the revoke Sami reads no Sales file and Rachel reads no HR\Reports file. Everything else is unchanged. For the later test of how fast a revoke reaches the tool.
+- **T7, Scripted revoke** (after): 43 file checks. Rachel Adler (5), Sami Khoury (38). After the revoke Sami reads no Sales file and Rachel reads no HR\Reports file. Everything else is unchanged. For the later test of how fast a revoke reaches the tool.
 - **T6, Salary sheet left in Public** (after): 7 file checks. Noa Cohen (1), Sami Khoury (1), Yousef Nasser (1), Mike Turner (1), Lina Saleh (1), Avi Mizrahi (1), Hana Rosen (1). Meant for HR, Finance and Exec; Windows lets everyone read it. The tool is graded against Windows, so it must show it to everyone: it cannot fix bad permissions, only never exceed them.
 
 ## Share permission vs NTFS
@@ -63,6 +63,6 @@ Each is planned, and the tool must follow Windows, not the intent.
 
 ## The revoke (T7)
 
-- 2026-11-23T12:07:43.7542299+02:00: removed sami.khoury from GG-Sales (on DC1)
-- 2026-11-23T12:07:44.0591297+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports (on FS1)
+- 2026-11-23T14:14:35.7688016+02:00: removed sami.khoury from GG-Sales (on DC1)
+- 2026-11-23T14:14:36.0488249+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports (on FS1)
 

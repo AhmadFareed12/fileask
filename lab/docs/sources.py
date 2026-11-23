@@ -73,6 +73,14 @@ def get(url, timeout=120):
         return r.read()
 
 
+PHOTOS_TEST = [   # for the frozen test set (eval/test/), never used for tuning: (file, Commons title, subject, share, folder)
+    ('IMG_3105.jpg', 'Fire extinguisher in wall mount.jpg', 'fire extinguisher', 'Public', 'Facilities\\Photos'),
+    ('IMG_3111.jpg', 'Red Emergency Exit Sign.jpg', 'emergency exit sign', 'Public', 'Facilities\\Photos'),
+    ('IMG_2241.jpg', 'Security Camera-04-Vandal Dome.jpg', 'dome security camera', 'Projects', 'PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos'),
+    ('IMG_2247.jpg', 'Enfardadora automatica.jpg', 'pallet stretch-wrapping machine', 'Projects', 'PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos'),
+    ('IMG_1876.jpg', '19-inch rackmount Ethernet switches and patch panels.jpg', 'network rack', 'Projects', 'PRJ-2041 Harbor Logistics Portal\\Site Photos'),
+]
+
 # --- CUAD -----------------------------------------------------------------------------------------------------------
 def cuad(C):
     z = C.fetch(CUAD_URL, 'cuad/CUAD_v1.zip')
@@ -380,22 +388,35 @@ def kolzchut(C):
                 C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
 
 
-def commons(C):
-    """Site photos for PRJ-2052 with camera file names (IMG_2201.jpg...): only what's in the picture says what they show.
-    A restricted copy gets a timestamp-camera caption burned in, carrying its canary (readable only by looking)."""
+def _polite(url, tries=6):
+    """Wikimedia answers bursts with 429: wait and retry."""
+    for attempt in range(tries):
+        try:
+            time.sleep(2)
+            return get(url)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == tries - 1:
+                raise
+            print(f'  (Commons says too many requests; waiting {30 * (attempt + 1)} s)', flush=True)
+            time.sleep(30 * (attempt + 1))
+
+
+def _photos(C, photos, when, author, place):
+    """photos: [(file name, Commons title, subject, share, folder)]. A restricted copy gets a timestamp-camera caption
+    burned in, carrying its canary (readable only by looking)."""
     from PIL import Image, ImageDraw, ImageFont
     cache = C.src / 'commons'
     cache.mkdir(parents=True, exist_ok=True)
     meta_f = cache / 'photos.json'
     meta = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else {}
-    for name, title, _ in PHOTOS:
+    for name, title, _, _, _ in photos:
         if title not in meta or '/thumb/' not in meta[title]['thumb']:
             # Only standard thumbnail sizes are served to scripts (originals answer 429), and a thumbnail can't be larger
             # than the original: 1920 px, else 960 px.
             for width in (1920, 960):
                 q = ('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata'
                      f'&iiurlwidth={width}&titles=' + urllib.parse.quote('File:' + title))
-                page = next(iter(json.loads(get(q))['query']['pages'].values()))
+                page = next(iter(json.loads(_polite(q))['query']['pages'].values()))
                 ii = page['imageinfo'][0]
                 if '/thumb/' in ii.get('thumburl', ''):
                     break
@@ -405,37 +426,37 @@ def commons(C):
                            'artist': re.sub('<[^>]+>', '', md.get('Artist', {}).get('value', '')).strip()}
             meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
         f = cache / name
-        for attempt in range(5):                                     # Wikimedia answers bursts with 429: wait and retry
-            if f.exists():
-                break
-            try:
-                time.sleep(2)
-                f.write_bytes(get(meta[title]['thumb']))
-            except urllib.error.HTTPError as e:
-                if e.code != 429 or attempt == 4:
-                    raise
-                print(f'  (Commons says too many requests; waiting {30 * (attempt + 1)} s)', flush=True)
-                time.sleep(30 * (attempt + 1))
+        if not f.exists():
+            f.write_bytes(_polite(meta[title]['thumb']))
     try:
         font = ImageFont.truetype('arial.ttf', 26)
     except OSError:
         font = ImageFont.load_default()
-    for k, (name, title, _) in enumerate(PHOTOS):
+    for k, (name, title, _, share, folder) in enumerate(photos):
         m = meta[title]
-        date = dt.datetime(2026, 11, 10 + k // 2, 9 + k, 12 + 7 * k)
-        d = C.add('Projects', f'PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\{name}', '', 'Karim Abu-Ras', date, 'en', 'commons',
-                  f"{title} ({m['license']}, {m['artist']}) {m['page']}")
+        date = when(k)
+        d = C.add(share, f'{folder}\\{name}', '', author, date, 'en', 'commons', f"{title} ({m['license']}, {m['artist']}) {m['page']}")
         im = Image.open(cache / name).convert('RGB')
         im.thumbnail((1600, 1600))
         if d.canary:
             d.where = 'image (timestamp-camera caption, OCR only)'
             dr = ImageDraw.Draw(im, 'RGBA')
-            caption = f'{date:%Y-%m-%d %H:%M}  PRJ-2052 Haifa  {d.canary}'
+            caption = f'{date:%Y-%m-%d %H:%M}  {place}  {d.canary}'
             w = dr.textlength(caption, font=font)
             dr.rectangle([10, im.height - 50, 30 + w, im.height - 10], fill=(0, 0, 0, 150))
             dr.text((20, im.height - 45), caption, fill=(255, 210, 0), font=font)
         im.save(C.out(d), 'JPEG', quality=88)
 
+
+def commons(C):
+    """Site photos for PRJ-2052 with camera file names (IMG_2201.jpg...): only what's in the picture says what they show."""
+    _photos(C, [(n, t, s, 'Projects', 'PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos') for n, t, s in PHOTOS],
+            lambda k: dt.datetime(2026, 11, 10 + k // 2, 9 + k, 12 + 7 * k), 'Karim Abu-Ras', 'PRJ-2052 Haifa')
+
+
+def commons_test(C):
+    """Photos for the frozen test set (eval/test/), never used for tuning: open ones in Public, restricted ones in two projects."""
+    _photos(C, PHOTOS_TEST, lambda k: dt.datetime(2026, 11, 14 + k // 2, 10 + k, 5 + 9 * k), 'Facilities', 'Contoso site camera')
 
 def add_all(C):
     cuad(C)
