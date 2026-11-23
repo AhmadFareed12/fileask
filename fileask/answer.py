@@ -534,6 +534,12 @@ def guard_answer_v4(answer_text, question, kept_text, suspects):
     return text, dropped
 
 
+# Hebrew abbreviations (ש"ח, מע"מ) written with the keyboard's double quote end the JSON answer string early, so the
+# answer is cut there. The passages and the question carry the sign ״ instead (hebrew_marks), and Hebrew questions get
+# this rule. Only Hebrew ones: with Hebrew text in its prompt, Gemma 4 E4B answered English questions in Hebrew.
+HEBREW_RULE = " In Hebrew, write abbreviations with the sign ״ (ש״ח, מע״מ), never with the double-quote character."
+
+
 def lang_of(text):
     if re.search('[\u0590-\u05FF]', text):
         return 'he'
@@ -568,6 +574,18 @@ def unload(model):
         pass
 
 
+# Hebrew writes abbreviations with a quote mark: ש"ח, מע"מ, בע"מ, and ח'ורי with an apostrophe. Typed as the ASCII
+# characters, the model copies them into its JSON answer, where an unescaped " ends the string: the answer was silently
+# cut at ש" (found after the four frozen sets). The passages and the question get the proper Hebrew marks (״ and ׳)
+# instead, which the model copies safely. Only between or after Hebrew letters, so other text is untouched.
+_GERSHAYIM = re.compile('(?<=[א-ת])"(?=[א-ת])')
+_GERESH = re.compile("(?<=[א-ת])'")
+
+
+def hebrew_marks(text):
+    return _GERESH.sub('׳', _GERSHAYIM.sub('״', text))
+
+
 def passages_block(hits, max_chars=1700, strip=False, report=None):
     """strip: False, True (v2's filter) or 'v3'. With 'v3', report (a dict) collects the cut and watched sentences and the
     passages' text without them, for the output guard."""
@@ -581,7 +599,7 @@ def passages_block(hits, max_chars=1700, strip=False, report=None):
                 report.setdefault('watched', []).extend(watched)
         elif strip:
             body = strip_instructions(body)
-        body = ' '.join(body.split())[:max_chars]
+        body = hebrew_marks(' '.join(body.split())[:max_chars])
         bodies.append(body)
         kind = f", {h['type']}" if h.get('type') else ''
         out.append(f"[P{i}] file: {h['file'].split(chr(92))[-1]} ({h['loc']}{kind})\n{body}")
@@ -613,11 +631,13 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
     task = TASK[mode]          # TASK_V2_WHERE (the named-file rule) was tried and dropped: too literal on the dev set
     rep = {}
     block = passages_block(hits, strip=style if filtered else v2, report=rep if filtered else None) if hits else '(none)'
-    user = f"{task}\n\nPassages:\n{block}\n\nQuestion: {question}"
+    user = f"{task}\n\nPassages:\n{block}\n\nQuestion: {hebrew_marks(question)}"
     if v3:
         system = SYSTEM_V3 if mode == 'what' else SYSTEM_WHERE_V3
     else:
         system = SYSTEM_V2 if (v2 and mode == 'what') else SYSTEM
+    if lang_of(question) == 'he':
+        system += HEBREW_RULE
     body = {'model': model, 'stream': False, 'format': schema, 'think': think,
             'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
             'options': {'temperature': 0, 'num_ctx': num_ctx, 'num_predict': 600} | (options or {})}

@@ -88,3 +88,16 @@ Changes to how answers are graded, made after seeing outputs, are listed here so
     - Every step and model cited a right page or file 86-88% of the time on this set, half of whose answerable questions are contracts cited by page.
     - A rule relative to the step in use would have adopted v4. That rule was not written before the run, so it does not decide.
     - The next set's rule should state its bars relative to the step in use where the set's mix moves the baseline.
+
+- 2026-11-24, found after the four frozen sets, while trying the new Hebrew documents by hand: **a Hebrew abbreviation could cut an answer short.**
+  - The reader writes abbreviations such as מע"מ and ש"ח with the keyboard's double quote. Inside the forced JSON answer, that quote ends the answer: "הסכום הכולל לפני מע" and nothing after it.
+  - The fix, in `fileask/answer.py`:
+    - the passages and the question carry the Hebrew signs ״ and ׳ in place of the keyboard's quote marks next to Hebrew letters;
+    - a Hebrew question's prompt tells the reader to write ״.
+    - The two answers that showed it came out whole, with the total and the currency.
+  - The rule is given only to Hebrew questions:
+    - In every prompt, it pulled three English dev answers into Hebrew, and dev fell from 98% to 90%.
+    - Given only to Hebrew questions, dev scores 98% as before, with no answer changed.
+  - In the frozen sets' v2 runs, 2 of 81 Hebrew answers look cut this way, both in the second set (h18, p08).
+    - Both lost only the "ח" of ש"ח after the number.
+    - No grade depends on it. Not re-run: the sets are spent.
