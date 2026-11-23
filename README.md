@@ -223,6 +223,15 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 
 ## Try it
 
+**The playground:** `.\play.ps1` opens a web page on this PC.
+- Pick up to three of Contoso's people and ask in English, Hebrew or Arabic. Each person's answer appears side by side.
+- Each answer shows the cited files, with a preview of the page or photo.
+- Choose the reader (Gemma 4 E4B, or Qwen3.6 35B) and switch on "show the pipeline" to see what the search handed the model.
+- `.\play.ps1 -Live` also opens every result over SMB as the person.
+- The preview is permission-checked too.
+
+From the command line:
+
 ```powershell
 .\ask.ps1 "Where is that blueprint that was referring to speakers?" yousef.nasser,lina.saleh
 .\ask.ps1 "Is there a picture of the horn speakers?" mike.turner
