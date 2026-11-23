@@ -14,10 +14,11 @@ from pathlib import Path
 os.environ.setdefault('TRANSFORMERS_VERBOSITY', 'error')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 
-CORPUS = Path(r'G:\Lab\cache\fileask\corpus')
-INDEX = r'G:\Lab\cache\fileask\index-bge-m3'
+CORPUS = Path(rf'{CACHE}\corpus')
+INDEX = rf'{CACHE}\index-bge-m3'
 PICTURES = [CORPUS / 'Projects' / 'PRJ-2052 Haifa Warehouse Fit-Out' / 'Site Photos' / 'IMG_2214.jpg',
             (CORPUS / 'HR' / 'Employee-Records' / 'Scans' / 'Scan_2026-08-17_1102.pdf', 0),
             (CORPUS / 'Projects' / 'PRJ-2052 Haifa Warehouse Fit-Out' / 'Drawings' / 'Scans' / 'Scan_0042.pdf', 0)]

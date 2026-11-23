@@ -8,7 +8,8 @@
     .\play.ps1 -Live      # also opens every result over SMB as the person: starts the lab (~2 min), and puts it back at the end
 #>
 param([switch]$Live, [int]$Port = 8765)
-$py = 'G:\Lab\cache\fileask\venv\Scripts\python.exe'
+$cache = if ($env:FILEASK_CACHE) { $env:FILEASK_CACHE } else { 'G:\Lab\cache\fileask' }
+$py = if ($env:FILEASK_PYTHON) { $env:FILEASK_PYTHON } else { Join-Path $cache 'venv\Scripts\python.exe' }
 $env:PYTHONIOENCODING = 'utf-8'
 $args2 = @('--port', $Port)
 if ($Live) {

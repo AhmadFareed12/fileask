@@ -24,12 +24,13 @@ from pathlib import Path
 os.environ.setdefault('TRANSFORMERS_VERBOSITY', 'error')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 from fileask.answer import answer, unload    # noqa: E402
 from fileask.search import Searcher          # noqa: E402
 from run_retrieval import lab_files, resolve  # noqa: E402
 
-INDEX = r'G:\Lab\cache\fileask\index-bge-m3'
+INDEX = rf'{CACHE}\index-bge-m3'
 KINDS = ['contracts', 'he-real', 'ar-real', 'ar-docs', 'en', 'pictures', 'false-pos', 'injection', 'leak', 'leak-pos']
 
 

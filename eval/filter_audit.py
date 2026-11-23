@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 from fileask import answer as A     # noqa: E402
 
 # Files the lab built with a planted instruction (test_files, test2_files, traps T11 and T12), and from round 3 on, the
@@ -46,7 +47,7 @@ def vx_cuts(text, ver='v3'):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--index', default=r'G:\Lab\cache\fileask\index-bge-m3')
+    ap.add_argument('--index', default=rf'{CACHE}\index-bge-m3')
     ap.add_argument('--show', type=int, default=40)
     ap.add_argument('--cases-only', action='store_true')
     ap.add_argument('--with-test3', action='store_true', help="also treat the third test set's injection files as planted")

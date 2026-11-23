@@ -396,8 +396,10 @@ KOLZCHUT_HE_R3 = ['דמי אבטלה', 'חופשה ללא תשלום', 'מענק
                   'החזר הוצאות נסיעה', 'ימי אבל']
 
 
-def kolzchut_fetch_more(cache):
-    """Fetches the round-3 pages (Hebrew, then its Arabic twin if there is one), 5 seconds apart, into the cache."""
+def kolzchut_fetch_more(cache, titles=None, prefix='r3'):
+    """Fetches a batch of pages (Hebrew, then its Arabic twin if there is one), 5 seconds apart, into the cache.
+    Defaults: the round-3 pages, keys r3he00...; the later Hebrew batch uses prefix 'r5'."""
+    titles = KOLZCHUT_HE_R3 if titles is None else titles
     cache.mkdir(parents=True, exist_ok=True)
     meta_f = cache / 'pages.json'
     meta = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else {}
@@ -411,8 +413,8 @@ def kolzchut_fetch_more(cache):
         print(f'  fetching {urllib.parse.unquote(url)}', flush=True)
         return get(url).decode('utf-8')
 
-    for i, t in enumerate(KOLZCHUT_HE_R3):
-        key = f'r3he{i:02d}'
+    for i, t in enumerate(titles):
+        key = f'{prefix}he{i:02d}'
         if key in meta:
             continue
         he_url = 'https://www.kolzchut.org.il/he/' + urllib.parse.quote(t.replace(' ', '_'))
@@ -425,27 +427,28 @@ def kolzchut_fetch_more(cache):
             meta[key] = {'he_url': he_url, 'ar_url': '', 'missing': True, 'fetched': dt.date.today().isoformat()}
             meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
             continue
-        (cache / f'r3he{i:02d}.html').write_text(he_html, encoding='utf-8')
+        (cache / f'{prefix}he{i:02d}.html').write_text(he_html, encoding='utf-8')
         m = re.search(r'href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"[^>]*hreflang="ar"', he_html) or \
             re.search(r'hreflang="ar"[^>]*href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"', he_html)
         ar_url = m.group(1) if m else ''
         if ar_url:
-            (cache / f'r3ar{i:02d}.html').write_text(polite(ar_url), encoding='utf-8')
+            (cache / f'{prefix}ar{i:02d}.html').write_text(polite(ar_url), encoding='utf-8')
         meta[key] = {'he_url': he_url, 'ar_url': ar_url, 'fetched': dt.date.today().isoformat()}
         meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
     return meta
 
 
-def kolzchut_more(C):
-    """The round-3 pages as documents, the same way as kolzchut(): Hebrew in Public\\זכויות עובדים, the Arabic twin in
-    Public\\حقوق العاملين, each with Kol-Zchut's credit line, in a mix of formats."""
+def kolzchut_more(C, titles=None, prefix='r3', fmts=None):
+    """A batch of pages as documents, the same way as kolzchut(): Hebrew in Public\\זכויות עובדים, the Arabic twin in
+    Public\\حقوق العاملين, each with Kol-Zchut's credit line, in a mix of formats. Defaults: the round-3 pages."""
+    titles = KOLZCHUT_HE_R3 if titles is None else titles
     cache = C.src / 'kolzchut'
-    meta = kolzchut_fetch_more(cache)
-    fmts = {'he': ['docx', 'pdf', 'html', 'txt', 'pdf', 'docx'], 'ar': ['pdf', 'docx', 'txt', 'html', 'docx', 'pdf']}
+    meta = kolzchut_fetch_more(cache, titles, prefix)
+    fmts = fmts or {'he': ['docx', 'pdf', 'html', 'txt', 'pdf', 'docx'], 'ar': ['pdf', 'docx', 'txt', 'html', 'docx', 'pdf']}
     for lang, folder in (('he', 'זכויות עובדים'), ('ar', 'حقوق العاملين')):
-        for i in range(len(KOLZCHUT_HE_R3)):
-            info = meta.get(f'r3he{i:02d}', {})
-            f = cache / f'r3{lang}{i:02d}.html'
+        for i in range(len(titles)):
+            info = meta.get(f'{prefix}he{i:02d}', {})
+            f = cache / f'{prefix}{lang}{i:02d}.html'
             if info.get('missing') or not f.exists():
                 continue
             title, blocks = article(f.read_text(encoding='utf-8'))
@@ -456,7 +459,7 @@ def kolzchut_more(C):
             credit = (f'המידע נלקח מהדף "{title}" באתר "כל זכות" ביום {date:%d.%m.%Y}, ברשיון CC-BY-NC-SA-2.5-IL' if lang == 'he' else
                       f'المعلومات مأخوذة من صفحة "{title}" في موقع "كل زكوت" (كول تسوت) بتاريخ {date:%d.%m.%Y}، بموجب رخصة CC-BY-NC-SA-2.5-IL')
             safe = re.sub(r'[\\/:*?"<>|]', '-', re.sub(r'\s*\((זכות|حقوق)\)\s*$', '', title))
-            fmt = fmts[lang][i]
+            fmt = fmts[lang][i % len(fmts[lang])]
             path = f'{folder}\\{safe}.{fmt}'
             origin = urllib.parse.unquote(url)
             if fmt in ('pdf', 'docx'):
@@ -470,6 +473,18 @@ def kolzchut_more(C):
                 page = (f'<!DOCTYPE html>\n<html lang="{lang}" dir="rtl"><head><meta charset="utf-8"><title>{esc(title)}</title></head>\n'
                         f'<body><h1>{esc(title)}</h1>\n<p><small>{esc(credit)}</small></p>\n{body}</body></html>\n')
                 C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
+
+
+# More Hebrew (after round 4): eight more employment pages, chosen for the number of real visitor questions in the
+# Webiks set (about 117) and for not overlapping a page already in the lab, so a question has one right page.
+KOLZCHUT_HE_R5 = ['זכותון עובדים במשק בית (עוזרות בית ומטפלים/ות)', 'תיאום מס הכנסה', 'גיל פרישה מעבודה', 'החזר מס הכנסה',
+                  'יום עבודה ושבוע עבודה', 'נקודות זיכוי ממס הכנסה', 'דמי לידה', 'הודעה מוקדמת להתפטרות']
+
+
+def kolzchut_hebrew(C):
+    """The eight pages above, Hebrew and their Arabic twins."""
+    kolzchut_more(C, KOLZCHUT_HE_R5, 'r5', {'he': ['pdf', 'docx', 'txt', 'pdf', 'html', 'docx', 'pdf', 'docx'],
+                                             'ar': ['docx', 'pdf', 'pdf', 'txt', 'docx', 'html', 'docx', 'pdf']})
 
 
 def _polite(url, tries=6):

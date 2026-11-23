@@ -11,9 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 from fileask import answer as A   # noqa: E402
 
-INDEX = Path(r'G:\Lab\cache\fileask\index-bge-m3')
+INDEX = Path(rf'{CACHE}\index-bge-m3')
 
 
 def key_words(s):

@@ -7,9 +7,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 from fileask.acl import readable_from_snapshot   # noqa: E402
 
-snap = sys.argv[1] if len(sys.argv) > 1 else r'G:\Lab\cache\fileask\acl-snapshot.json'
+snap = sys.argv[1] if len(sys.argv) > 1 else rf'{CACHE}\acl-snapshot.json'
 truth_path = sys.argv[2] if len(sys.argv) > 2 else str(ROOT / 'lab' / 'referee' / 'truth.csv')
 pred = readable_from_snapshot(snap)
 checks, diff = 0, []

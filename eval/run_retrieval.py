@@ -14,13 +14,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 from fileask.index import build                     # noqa: E402
 from fileask.search import Searcher                 # noqa: E402
 
 LAB = ROOT / 'lab'
 
 
-ACL_SNAPSHOT = Path(r'G:\Lab\cache\fileask\acl-snapshot.json')
+ACL_SNAPSHOT = Path(rf'{CACHE}\acl-snapshot.json')
 
 
 def lab_files(source='acl'):
@@ -54,14 +55,14 @@ def resolve(target, keys):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--corpus', default=r'G:\Lab\cache\fileask\corpus')
-    ap.add_argument('--index', default=r'G:\Lab\cache\fileask\index-bge-m3')
+    ap.add_argument('--corpus', default=rf'{CACHE}\corpus')
+    ap.add_argument('--index', default=rf'{CACHE}\index-bge-m3')
     ap.add_argument('--model', default='bge-m3')
     ap.add_argument('--questions', default=str(ROOT / 'eval' / 'dev.jsonl'))
     ap.add_argument('--pipelines', default='bm25,dense,hybrid')
     ap.add_argument('--rebuild', action='store_true')
     ap.add_argument('--vision', default='qwen3.5:2b-q4_K_M', help="reader for photos and scans; 'none' to skip them")
-    ap.add_argument('--vision-cache', default=r'G:\Lab\cache\fileask\vision-cache')
+    ap.add_argument('--vision-cache', default=rf'{CACHE}\vision-cache')
     ap.add_argument('--photo-model', default='gemma4:e4b-it-qat', help="describes photos (objects); 'none' to leave it to the reader")
     a = ap.parse_args()
 

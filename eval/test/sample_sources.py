@@ -17,10 +17,12 @@ from collections import defaultdict
 from pathlib import Path
 
 from pypdf import PdfReader
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
+from fileask.config import CACHE, ROOT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = Path(r'G:\Lab\cache\fileask\sources')
-CORPUS = Path(r'G:\Lab\cache\fileask\corpus')
+SRC = Path(rf'{CACHE}\sources')
+CORPUS = Path(rf'{CACHE}\corpus')
 SEED = 20261123
 csv.field_size_limit(10 ** 9)
 

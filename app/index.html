@@ -204,7 +204,7 @@ async function init() {
         $('model').innerHTML = '';
         for (const m of info.models) { const o = el('option', null, m.label); o.value = m.id; $('model').append(o); }
       }
-      if (info.ready) { $('status').textContent = info.live ? 'ready · live check on' : 'ready'; return; }
+      if (info.ready) { $('status').textContent = (info.live ? 'ready · live check on' : 'ready') + (info.permissions === 'manifest' ? ' · permissions from the manifest (no lab)' : ' · permissions from FS1'); return; }
     } catch (e) {}
     await new Promise(r => setTimeout(r, 1000));
   }

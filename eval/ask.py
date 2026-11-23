@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 from fileask.search import Searcher       # noqa: E402
 from run_retrieval import lab_files        # noqa: E402
@@ -13,7 +14,7 @@ q, people = sys.argv[1], sys.argv[2].split(',')
 mode = sys.argv[3] if len(sys.argv) > 3 else 'where'
 pipes = (sys.argv[4] if len(sys.argv) > 4 else 'hybrid').split(',')
 _, readable = lab_files()
-s = Searcher(r'G:\Lab\cache\fileask\index-bge-m3', readable)
+s = Searcher(rf'{CACHE}\index-bge-m3', readable)
 for person in people:
     for p in pipes:
         res = s.search(person, q, mode, p, k=3)
