@@ -30,7 +30,7 @@ $pyVer = '3.14.4'
 $wheels = 'numpy==2.5.5', 'pillow==13.0.0', 'pypdfium2==5.15.2'      # the versions in this PC's venv
 $index = Join-Path $L.CacheRoot 'index-bge-m3'
 $snapshot = Join-Path $L.CacheRoot 'acl-snapshot.json'
-$keyFile = 'C:\Lab\vm\fileask-agent\worker-key.xml'
+$keyFile = Join-Path $L.SecretRoot 'fileask-agent\worker-key.xml'
 $t0 = Get-Date
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 

@@ -71,7 +71,7 @@ Once: the lab (`lab\New-FileLab.ps1`), then CLIENT1 (`lab\New-Client.ps1`, about
 | `dana.levi` | HR manager | "איפה אישור ההעסקה של חנה רוזן?" (a scanned Hebrew letter) |
 | `hana.rosen` | account manager, Sales | "كم جهاز X200 طلبت الجليل للمنتجات الطازجة؟" (a scanned Arabic purchase order) |
 
-The other five people (dana, omar, noa, sami, rachel, avi) are listed in [lab/README.md](../lab/README.md).
+The other five people (omar, noa, sami, rachel, avi) are listed in [lab/README.md](../lab/README.md).
 
 **Passwords** are random at every lab build and live only in a DPAPI file (`C:\Lab\vm\filelab-dc1\people.xml`).
 - `-SignIn` types them through Hyper-V's virtual keyboard without showing them.

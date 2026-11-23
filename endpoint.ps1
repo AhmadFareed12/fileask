@@ -26,7 +26,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'lab\lib\FileLab.psm1') -Force -DisableNameChecking
 $L = Get-LabConfig
-$py = Join-Path $L.CacheRoot 'venv\Scripts\python.exe'
+$py = if ($env:FILEASK_PYTHON) { $env:FILEASK_PYTHON } else { Join-Path $L.CacheRoot 'venv\Scripts\python.exe' }
 $pidFile = Join-Path $L.CacheRoot 'worker.pid'
 $workerLog = Join-Path $L.CacheRoot 'worker.log'
 $agentUrl = "http://$($L.Vms.FS.Ip):8080"

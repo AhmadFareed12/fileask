@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from fileask.acl import readable_from_snapshot   # noqa: E402
 
-SNAP = r'G:\Lab\cache\fileask\acl-snapshot.json'
+from fileask.config import ACL_SNAPSHOT        # noqa: E402
+
+SNAP = str(ACL_SNAPSHOT)
 
 
 def main():

@@ -1,15 +1,16 @@
 <#
 .SYNOPSIS
     Starts the lab from "ready", runs guest\Export-Acls.ps1 inside FS1 (each file's DACL, each share's permission, and
-    each person's real token SIDs as FS1 builds them), saves it to G:\Lab\cache\fileask\acl-snapshot.json, and puts the
+    each person's real token SIDs as FS1 builds them), saves it to acl-snapshot.json in the cache, and puts the
     lab back. The SIDs change with every build, so the snapshot lives in the cache, not in the repo.
 #>
 [CmdletBinding()]
-param([string]$Out = 'G:\Lab\cache\fileask\acl-snapshot.json', [switch]$KeepRunning)
+param([string]$Out, [switch]$KeepRunning)
 $ErrorActionPreference = 'Stop'
 $labDir = Split-Path -Parent $PSScriptRoot
 Import-Module (Join-Path $labDir 'lib\FileLab.psm1') -Force -DisableNameChecking
 $L = Get-LabConfig
+if (-not $Out) { $Out = Join-Path $L.CacheRoot 'acl-snapshot.json' }
 $started = $false
 if ((Get-LabVm DC).State -ne 'Running' -or (Get-LabVm FS).State -ne 'Running') { Restore-Lab; Start-Lab; $started = $true }
 try {

@@ -6,29 +6,33 @@ There are three ways in. Each one builds on the one before.
 
 | | What you get | Needs | Time |
 |---|---|---|---|
-| **A. Quick** | The test company's ~500 documents, the search and the answers, in a web page. Ask as any of its 10 people. Permissions come from the manifest (who each file was meant for). | Windows 10/11, Python 3.11+, Ollama, LibreOffice, ~20 GB of disk. An NVIDIA GPU with 8 GB is recommended. | 30–60 min, mostly downloads |
+| **A. Quick** | The test company's ~500 documents, the search and the answers, in a web page. Ask as any of its 10 people. Permissions come from the manifest (who each file was meant for). | Windows 10/11, Git, Python 3.11+, Ollama, LibreOffice, ~25 GB of disk. An NVIDIA GPU with 8 GB is recommended. | 30–60 min, mostly downloads |
 | **B. The lab** | Plus a real Windows domain: a domain controller, a file server and the shares with their permissions and traps. Windows itself proves who can open what, and the playground switches to FS1's real permissions. | Plus Hyper-V, your account in Hyper-V Administrators (no admin rights needed), the Windows Server 2025 evaluation ISO, 32 GB of RAM | Plus about 45 min, one command |
-| **C. The endpoint** | Plus an employee PC in the domain, and the "Ask Contoso" app signed in with the person's own Windows account. The search agent runs on the file server and checks access as that person. | Plus about 4 GB more RAM | See `docs/ENDPOINT.md` |
+| **C. The endpoint** | Plus an employee PC in the domain, and the "Ask Contoso" app signed in with the person's own Windows account. The search agent runs on the file server and checks access as that person. | Plus about 4 GB more RAM | Plus about 15 min to build the PC once, then one command |
 
 ## A. Quick, no VMs
 
-1. **Install** these three, with their defaults:
+1. **Install** these four, with their defaults:
+   - [Git](https://git-scm.com/download/win);
    - [Python](https://www.python.org/downloads/): tick "Add to PATH";
    - [Ollama](https://ollama.com/download): start it once;
    - [LibreOffice](https://www.libreoffice.org/download/).
-2. **Get the code:**
+2. **Get the code,** in PowerShell:
    ```powershell
    git clone https://github.com/AhmadFareed12/fileask.git
    cd fileask
    ```
 3. **Set everything up:**
    ```powershell
-   .\setup.ps1 -Cache D:\fileask-data
+   .\setup.ps1
    ```
-   It checks what you have. Then it makes a Python environment, downloads the local models (bge-m3, Gemma 4 E4B, Qwen3.5 2B), builds Contoso's documents from public sources and its own generated files, and builds the search index. Add `-Big` for the better reader, Qwen3.6 35B (18 GB).
+   - It checks what you have, makes a Python environment and downloads the local models (bge-m3, Gemma 4 E4B, Qwen3.5 2B).
+   - Then it builds Contoso's documents, from public sources plus its own generated files, and the search index.
+   - Everything goes into the `data` folder inside the repo. To put it elsewhere, use `.\setup.ps1 -Cache D:\fileask-data` and set `FILEASK_CACHE` to that folder before the other commands (`setx FILEASK_CACHE D:\fileask-data` once, for good).
+   - Add `-Big` for the better reader, Qwen3.6 35B (18 GB).
+   - **If Windows says "running scripts is disabled on this system",** allow scripts for your account once, then run it again: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 4. **Play:**
    ```powershell
-   $env:FILEASK_CACHE = 'D:\fileask-data'      # or once, for good: setx FILEASK_CACHE D:\fileask-data
    .\play.ps1
    ```
 
@@ -44,7 +48,11 @@ Your browser opens the playground:
 
 ## B. The lab: Windows proves the permissions
 
+First, download the [Windows Server 2025 evaluation](https://www.microsoft.com/evalcenter/download-windows-server-2025) ISO (English, 64-bit), and tell the lab where it is and where the VMs go. Both VMs together take about 40 GB.
+
 ```powershell
+$env:FILELAB_ISO  = 'D:\iso\Windows_Server_2025_eval.iso'   # your download (its size and hash are not checked)
+$env:FILELAB_ROOT = 'D:\fileask-lab'                        # the VMs' disks go in its vm folder (default C:\fileask-lab)
 cd lab
 .\New-FileLab.ps1                 # builds DC1 and FS1 from the ISO, the company, the shares, the documents; ends switched off at "ready"
 .\Test-Access.ps1                 # the referee: every person opens every file over SMB; writes referee\truth.csv
@@ -53,7 +61,30 @@ cd ..
 .\play.ps1 -Live                  # the playground now uses FS1's permissions, and opens each result over SMB as the person
 ```
 
-[`lab/README.md`](lab/README.md) has the details: the ISO path, the traps, and how it builds without admin rights.
+- The lab's passwords are random at every build and stay in DPAPI files under `C:\Lab\vm` (or `FILELAB_SECRETS`), readable only by your Windows account.
+- [`lab/README.md`](lab/README.md) has the details: the people, the traps, and how it builds without admin rights.
+
+## C. The endpoint: the app on an employee's PC
+
+This is the real setup, in miniature:
+- **The employee's PC** (CLIENT1, in the domain) runs only the "Ask Contoso" app.
+- **The file server** (FS1) runs the search agent as a Windows service. It knows who is asking from their Windows sign-in, with no password typed, and opens each result as that person.
+- **This PC plays the GPU box.** It connects out to the agent to run the models. Nothing listens on it.
+
+```powershell
+.\lab\New-Client.ps1                  # once: builds CLIENT1, about 15 minutes
+.\endpoint.ps1                        # starts all three VMs and the agent, about 3.5 minutes; CLIENT1's screen opens
+.\endpoint.ps1 -SignIn yousef.nasser  # in a second window: signs Yousef in on CLIENT1 and opens "Ask Contoso"
+```
+
+- **Ask away** in CLIENT1's window. Then press Enter in the first window: everything goes back to "ready".
+- **Try Yousef, then Lina,** with the same question. Lina is the intern: she gets "I couldn't find that in the files you can open".
+- **To sign in by hand,** get a password in your own window, then paste it into CLIENT1's window (Clipboard, Type clipboard text):
+  ```powershell
+  Import-Module .\lab\lib\FileLab.psm1 -DisableNameChecking
+  (Get-LabPeople | Where-Object UserName -eq 'CONTOSO\lina.saleh').GetNetworkCredential().Password
+  ```
+- [`docs/ENDPOINT.md`](docs/ENDPOINT.md) has how it works, the tests, the timings and the screenshots.
 
 ## Use it from your own code
 
@@ -90,10 +121,23 @@ python -m fileask.oversharing $env:FILEASK_CACHE\acl-snapshot.json $env:FILEASK_
 |---|---|
 | `fileask/` | The engine: extraction, picture reading, the index, search, permissions, answers |
 | `app/` and `play.ps1` | The playground |
+| `agent/` and `endpoint.ps1` | The endpoint: the file agent, the Windows sign-in, the GPU worker, the app |
 | `lab/` | The test company and the referee |
 | `eval/` | The experiment: dev questions, four frozen test sets, model comparisons |
 | `docs/DEPLOY.md` | Putting it on a real company's file server |
-| `FILEASK_CACHE` | The data: documents, index, downloads, picture readings, the Python environment |
+| `data/` | The data: documents, index, downloads, picture readings, the Python environment. Never committed. |
+
+**Settings,** all optional, as environment variables:
+
+| Variable | What | Default |
+|---|---|---|
+| `FILEASK_CACHE` | Where the data goes | `data` in the repo |
+| `FILEASK_OLLAMA` | The Ollama server, for example a GPU box on the network | `http://localhost:11434` |
+| `FILEASK_PYTHON` | The Python that runs the tools | the one `setup.ps1` made |
+| `FILEASK_SOFFICE` | LibreOffice's `soffice.exe` | its usual install folder |
+| `FILELAB_ISO` | The Windows Server 2025 evaluation ISO | in the lab folder's `iso` folder |
+| `FILELAB_ROOT` | The lab's VMs | `C:\fileask-lab` |
+| `FILELAB_SECRETS` | The lab's password files (DPAPI) | `C:\Lab\vm` |
 
 ## When something goes wrong
 

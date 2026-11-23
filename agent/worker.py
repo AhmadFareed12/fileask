@@ -107,7 +107,7 @@ def say(msg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--agent', default='http://10.21.0.11:8080')
-    ap.add_argument('--key', default=r'C:\Lab\vm\fileask-agent\worker-key.xml')
+    ap.add_argument('--key', default=os.path.join(os.environ.get('FILELAB_SECRETS', r'C:\Lab\vm'), 'fileask-agent', 'worker-key.xml'))
     ap.add_argument('--model', default='gemma4:e4b-it-qat', help='warmed up at start')
     a = ap.parse_args()
     agent = Agent(a.agent, dpapi_secret(a.key))

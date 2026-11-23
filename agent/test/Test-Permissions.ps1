@@ -54,4 +54,5 @@ foreach ($p in Get-LabPeople) {
 }
 [IO.File]::WriteAllText($out, ($res | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
 $env:PYTHONIOENCODING = 'utf-8'
-& 'G:\Lab\cache\fileask\venv\Scripts\python.exe' (Join-Path $PSScriptRoot 'check_permissions.py') $out
+$py = if ($env:FILEASK_PYTHON) { $env:FILEASK_PYTHON } else { Join-Path $L.CacheRoot 'venv\Scripts\python.exe' }
+& $py (Join-Path $PSScriptRoot 'check_permissions.py') $out

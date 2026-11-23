@@ -5,18 +5,30 @@
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
+# Where things live. Set these before importing to put them elsewhere; the defaults fit the author's PC, or a fresh one.
+#   FILELAB_ROOT     the VMs' disks (vm\) and the ISO (iso\)        default G:\Lab if it exists, else C:\fileask-lab
+#   FILELAB_SECRETS  the DPAPI password files, one folder per VM      default C:\Lab\vm
+#   FILELAB_ISO      the Windows Server 2025 evaluation ISO            default <FILELAB_ROOT>\iso\WinServer2025_Eval_en-us.iso
+#   FILEASK_CACHE    the documents, index and ACL snapshot (as fileask\config.py)
+$script:LabRoot = if ($env:FILELAB_ROOT) { $env:FILELAB_ROOT } elseif (Test-Path 'G:\Lab') { 'G:\Lab' } else { 'C:\fileask-lab' }
+$script:SecretRoot = if ($env:FILELAB_SECRETS) { $env:FILELAB_SECRETS } else { 'C:\Lab\vm' }
+$script:CacheDir = if ($env:FILEASK_CACHE) { $env:FILEASK_CACHE } elseif (Test-Path 'G:\Lab\cache\fileask') { 'G:\Lab\cache\fileask' } else { [IO.Path]::Combine((Split-Path -Parent (Split-Path -Parent $PSScriptRoot)), 'data') }
+$script:OwnIso = [bool]$env:FILELAB_ISO          # your own ISO: its size and hash are not checked
+$script:VmDir = [IO.Path]::Combine($script:LabRoot, 'vm')
+if ($script:VmDir.TrimEnd('\') -ieq $script:SecretRoot.TrimEnd('\')) { throw "FILELAB_SECRETS must not be the VMs' folder ($script:VmDir): rebuilding a VM deletes its folder." }
 $script:Lab = [ordered]@{
     Domain     = 'contoso.test'
     NetBios    = 'CONTOSO'
-    VmRoot     = 'G:\Lab\vm'
-    CacheRoot  = 'G:\Lab\cache\fileask'
-    CredRoot   = 'C:\Lab\vm\filelab-dc1'          # DPAPI files only, never in the repo (domain: admin, dsrm, people)
+    VmRoot     = $script:VmDir
+    CacheRoot  = $script:CacheDir
+    SecretRoot = $script:SecretRoot
+    CredRoot   = [IO.Path]::Combine($script:SecretRoot, 'filelab-dc1')   # DPAPI files only, never in the repo (domain: admin, dsrm, people)
     Switch     = 'FileLab'                        # internal switch: the lab's own network, shared only with this PC
     Prefix     = 24
     HostIp     = '10.21.0.2'                      # this PC on the lab network, handed out by DC1's DHCP server
-    IsoPath    = 'G:\Lab\iso\WinServer2025_Eval_en-us.iso'
-    IsoBytes   = 8152356864
-    IsoSha256  = '7B052573BA7894C9924E3E87BA732CCD354D18CB75A883EFA9B900EA125BFD51'
+    IsoPath    = $(if ($env:FILELAB_ISO) { $env:FILELAB_ISO } else { [IO.Path]::Combine($script:LabRoot, 'iso\WinServer2025_Eval_en-us.iso') })
+    IsoBytes   = $(if ($script:OwnIso) { 0 } else { 8152356864 })
+    IsoSha256  = $(if ($script:OwnIso) { '' } else { '7B052573BA7894C9924E3E87BA732CCD354D18CB75A883EFA9B900EA125BFD51' })
     Edition    = 'ServerDatacenterEval'           # with InstallationType 'Server Core'
     Marker     = 'fileask-lab'                    # in a VM's Notes; only a VM carrying it is ever deleted
     Checkpoint = 'ready'
@@ -56,9 +68,9 @@ function New-LabCredential([string]$UserName) {
 }
 
 function Get-CredFile([string]$Name) {
-    if ($Name -eq 'fs-local') { return Join-Path "C:\Lab\vm\$($script:Lab.Vms.FS.Name)" 'local-admin.xml' }
-    if ($Name -eq 'cl-local') { return Join-Path "C:\Lab\vm\$($script:Lab.Vms.CL.Name)" 'local-admin.xml' }
-    if ($Name -eq 'cl-machine') { return Join-Path "C:\Lab\vm\$($script:Lab.Vms.CL.Name)" 'machine-account.xml' }   # CLIENT1's fixed machine password
+    if ($Name -eq 'fs-local') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.FS.Name) 'local-admin.xml' }
+    if ($Name -eq 'cl-local') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.CL.Name) 'local-admin.xml' }
+    if ($Name -eq 'cl-machine') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.CL.Name) 'machine-account.xml' }   # CLIENT1's fixed machine password
     Join-Path $script:Lab.CredRoot "$Name.xml"
 }
 

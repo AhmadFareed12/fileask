@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Where fileask keeps its data, in one place.
 
-Everything defaults to the lab PC's layout. To run it anywhere, set FILEASK_CACHE to a folder of your own (setup.ps1
-does it for you):
+The data goes to FILEASK_CACHE if set, else to the lab PC's folder if it exists, else to the repo's data folder, so a
+fresh clone works with no settings:
     FILEASK_CACHE    the documents, the index, the downloads, the picture readings, the Python environment
     FILEASK_OLLAMA   the Ollama server (default http://localhost:11434), e.g. a GPU box on the network
     FILEASK_PYTHON   the Python to run the tools with (default: the venv inside FILEASK_CACHE)"""
@@ -10,7 +10,8 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = Path(os.environ.get('FILEASK_CACHE', r'G:\Lab\cache\fileask'))
+_LAB_PC = Path(r'G:\Lab\cache\fileask')
+CACHE = Path(os.environ.get('FILEASK_CACHE') or (_LAB_PC if _LAB_PC.exists() else ROOT / 'data'))
 CORPUS = CACHE / 'corpus'
 INDEX = CACHE / 'index-bge-m3'
 ACL_SNAPSHOT = CACHE / 'acl-snapshot.json'

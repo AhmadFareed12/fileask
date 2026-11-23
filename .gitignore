@@ -1,4 +1,5 @@
-# The documents are downloaded and generated at build time into G:\Lab\cache\fileask, never committed.
+# The documents are downloaded and generated at build time into FILEASK_CACHE (data/ by default), never committed.
+data/
 # Passwords live only in DPAPI files under C:\Lab\vm\filelab-dc1\, never here.
 __pycache__/
 *.pyc

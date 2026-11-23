@@ -134,9 +134,9 @@ function New-AnswerIso([string]$Role, [string]$AdminPlain, [int]$Index) {
 if (Stage 'Windows') {
     Say 'Stage Windows: checking the ISO ...' Cyan
     $iso = Get-Item -LiteralPath $L.IsoPath
-    if ($iso.Length -ne $L.IsoBytes) { throw "$($L.IsoPath) is $($iso.Length) bytes, expected $($L.IsoBytes)." }
+    if ($L.IsoBytes -and $iso.Length -ne $L.IsoBytes) { throw "$($L.IsoPath) is $($iso.Length) bytes, expected $($L.IsoBytes)." }
     $hash = (Get-FileHash -LiteralPath $L.IsoPath -Algorithm SHA256).Hash
-    if ($hash -ne $L.IsoSha256) { throw "$($L.IsoPath) has SHA-256 $hash, expected $($L.IsoSha256)." }
+    if ($L.IsoSha256 -and $hash -ne $L.IsoSha256) { throw "$($L.IsoPath) has SHA-256 $hash, expected $($L.IsoSha256)." }
     $mount = Mount-DiskImage -ImagePath $L.IsoPath -PassThru
     try {
         $drive = ($mount | Get-Volume).DriveLetter
@@ -152,7 +152,7 @@ if (Stage 'Windows') {
         if ($vm) { Assert-OurVm $vm; Say "Deleting the old $($spec.Name) ..."; Stop-LabVm $r -TurnOff; Remove-VM -Name $spec.Name -Force }
         $dir = Join-Path $L.VmRoot $spec.Name
         if (Test-Path -LiteralPath $dir) {
-            if ($dir -notlike 'G:\Lab\vm\filelab-*') { throw "Refusing to delete $dir." }
+            if ($dir -notlike (Join-Path $L.VmRoot 'filelab-*')) { throw "Refusing to delete $dir." }
             for ($i = 1; ; $i++) {   # Hyper-V can hold the old disk for a few seconds after the VM is removed
                 try { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop; break }
                 catch { if ($i -ge 6) { throw }; Start-Sleep -Seconds 5 }
@@ -182,7 +182,7 @@ if (Stage 'Windows') {
         $answer[$r] = New-AnswerIso -Role $r -AdminPlain $plain[$r] -Index $image.Index
         New-VM -Name $spec.Name -Generation 2 -MemoryStartupBytes 2GB -NewVHDPath (Join-Path $vmDir "$($spec.Name).vhdx") -NewVHDSizeBytes 127GB -Path $L.VmRoot -SwitchName $L.Switch | Out-Null
         Set-VM -Name $spec.Name -AutomaticCheckpointsEnabled $false -CheckpointType Standard -AutomaticStartAction Nothing -AutomaticStopAction ShutDown `
-            -Notes "$($L.Marker): Contoso test company, $($spec.Hostname) ($($spec.Role)), $($spec.Ip). Built $(Get-Date -Format 'yyyy-MM-dd HH:mm') by C:\Products\fileask\lab\New-FileLab.ps1. Passwords: DPAPI files in C:\Lab\vm."
+            -Notes "$($L.Marker): Contoso test company, $($spec.Hostname) ($($spec.Role)), $($spec.Ip). Built $(Get-Date -Format 'yyyy-MM-dd HH:mm') by $(Join-Path $PSScriptRoot 'New-FileLab.ps1'). Passwords: DPAPI files in $($L.SecretRoot)."
         Set-VMMemory -VMName $spec.Name -DynamicMemoryEnabled $true -MinimumBytes 1GB -StartupBytes 2GB -MaximumBytes $spec.MemMax
         Set-VMProcessor -VMName $spec.Name -Count $spec.Cpu
         Set-VMFirmware -VMName $spec.Name -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows

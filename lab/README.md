@@ -15,7 +15,13 @@ The ground truth for grading a permission-aware file search. A fictional company
 .\tools\Test-FromHost.ps1  # the referee again from this PC, over the network, compared with truth.csv
 ```
 
-Needs Hyper-V Administrators membership (no admin rights), the ISO at `G:\Lab\iso\WinServer2025_Eval_en-us.iso` (size and SHA-256 are checked), Python 3, LibreOffice, and internet on the first build: the public documents are downloaded then and cached in `G:\Lab\cache\fileask`. `-From`/`-To` run a range of stages (Corpus, Windows, Domain, Company, Documents, Checkpoint).
+Needs:
+- Hyper-V Administrators membership (no admin rights);
+- the Windows Server 2025 evaluation ISO: set `FILELAB_ISO` to it, or put it at `<FILELAB_ROOT>\iso\WinServer2025_Eval_en-us.iso` (that one's size and SHA-256 are checked);
+- Python 3 and LibreOffice;
+- internet on the first build: the public documents are downloaded then and cached in `FILEASK_CACHE`.
+
+The VMs go in `<FILELAB_ROOT>\vm`, and the passwords in DPAPI files under `FILELAB_SECRETS`. `lib\FileLab.psm1` lists the defaults (on the author's PC: `G:\Lab\vm`, `C:\Lab\vm`, `G:\Lab\cache\fileask`; the tables below use them). `-From`/`-To` run a range of stages (Corpus, Windows, Domain, Company, Documents, Checkpoint).
 
 How it builds without admin rights: Windows Setup installs Server Core from `install.wim` onto each VM's disk (both install side by side), driven by an answer file on a second virtual DVD written with IMAPI2. The Down arrow, pressed through Hyper-V's virtual keyboard, gets past "Press any key to boot from CD". It isn't Enter, because when Setup starts quickly (the ISO already in the host's cache) a late Enter lands on Setup's Cancel button. Everything after that goes over PowerShell Direct (VMBus), so no network is needed. If it can, the build activates the evaluation through the Default Switch (180 days) and unplugs it again. If it can't, the server runs for 10 days; then rebuild.
 

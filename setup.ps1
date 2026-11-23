@@ -5,17 +5,18 @@
     search index. Then run .\play.ps1. Permissions come from the manifest until you build the lab (QUICKSTART.md).
 
 .EXAMPLE
-    .\setup.ps1                              # data in G:\Lab\cache\fileask
+    .\setup.ps1                              # data in data\ inside the repo (or FILEASK_CACHE if set)
     .\setup.ps1 -Cache D:\fileask-data       # anywhere; then set FILEASK_CACHE=D:\fileask-data before play.ps1
     .\setup.ps1 -Big                         # also the better reader, Qwen3.6 35B (18 GB)
 #>
 param(
-    [string]$Cache = $(if ($env:FILEASK_CACHE) { $env:FILEASK_CACHE } else { 'G:\Lab\cache\fileask' }),
+    [string]$Cache = $(if ($env:FILEASK_CACHE) { $env:FILEASK_CACHE } elseif (Test-Path 'G:\Lab\cache\fileask') { 'G:\Lab\cache\fileask' } else { Join-Path $PSScriptRoot 'data' }),
     [switch]$Big,
     [switch]$SkipIndex
 )
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
+$auto = $(if (Test-Path 'G:\Lab\cache\fileask') { 'G:\Lab\cache\fileask' } else { Join-Path $PSScriptRoot 'data' })   # where play.ps1 looks without FILEASK_CACHE
 function Step([string]$t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Fail([string]$t) { Write-Host $t -ForegroundColor Red; exit 1 }
 $t0 = Get-Date
@@ -70,5 +71,5 @@ if (-not $SkipIndex) {
 }
 
 Step ("Done in {0:N0} minutes" -f ((Get-Date) - $t0).TotalMinutes)
-if ($Cache -ne 'G:\Lab\cache\fileask') { Write-Host "Before each run, in this window or for good:`n  `$env:FILEASK_CACHE = '$Cache'`n  setx FILEASK_CACHE `"$Cache`"" }
+if ($Cache -ne $auto) { Write-Host "Before each run, in this window or for good:`n  `$env:FILEASK_CACHE = '$Cache'`n  setx FILEASK_CACHE `"$Cache`"" }
 Write-Host 'Now: .\play.ps1   (opens the playground in your browser)'

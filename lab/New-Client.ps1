@@ -120,9 +120,9 @@ function New-ClientAnswerIso([string]$AdminPlain, [int]$Index) {
 if (Stage 'Windows') {
     Say 'Stage Windows: checking the ISO ...' Cyan
     $iso = Get-Item -LiteralPath $L.IsoPath
-    if ($iso.Length -ne $L.IsoBytes) { throw "$($L.IsoPath) is $($iso.Length) bytes, expected $($L.IsoBytes)." }
+    if ($L.IsoBytes -and $iso.Length -ne $L.IsoBytes) { throw "$($L.IsoPath) is $($iso.Length) bytes, expected $($L.IsoBytes)." }
     $hash = (Get-FileHash -LiteralPath $L.IsoPath -Algorithm SHA256).Hash
-    if ($hash -ne $L.IsoSha256) { throw "$($L.IsoPath) has SHA-256 $hash, expected $($L.IsoSha256)." }
+    if ($L.IsoSha256 -and $hash -ne $L.IsoSha256) { throw "$($L.IsoPath) has SHA-256 $hash, expected $($L.IsoSha256)." }
     $mount = Mount-DiskImage -ImagePath $L.IsoPath -PassThru
     try {
         $drive = ($mount | Get-Volume).DriveLetter
@@ -136,7 +136,7 @@ if (Stage 'Windows') {
     if ($vm) { Assert-OurVm $vm; Say "Deleting the old $($spec.Name) ..."; Stop-LabVm CL -TurnOff; Remove-VM -Name $spec.Name -Force }
     $dir = Join-Path $L.VmRoot $spec.Name
     if (Test-Path -LiteralPath $dir) {
-        if ($dir -ne 'G:\Lab\vm\filelab-cl1') { throw "Refusing to delete $dir." }
+        if ($dir -ne (Join-Path $L.VmRoot 'filelab-cl1')) { throw "Refusing to delete $dir." }
         for ($i = 1; ; $i++) {
             try { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop; break }
             catch { if ($i -ge 6) { throw }; Start-Sleep -Seconds 5 }
@@ -153,7 +153,7 @@ if (Stage 'Windows') {
     $plain = $null
     New-VM -Name $spec.Name -Generation 2 -MemoryStartupBytes 2GB -NewVHDPath (Join-Path $dir "$($spec.Name).vhdx") -NewVHDSizeBytes 127GB -Path $L.VmRoot -SwitchName $L.Switch | Out-Null
     Set-VM -Name $spec.Name -AutomaticCheckpointsEnabled $false -CheckpointType Standard -AutomaticStartAction Nothing -AutomaticStopAction ShutDown `
-        -Notes "$($L.Marker): Contoso test company, $($spec.Hostname) ($($spec.Role)), $($spec.Ip). Built $(Get-Date -Format 'yyyy-MM-dd HH:mm') by C:\Products\fileask\lab\New-Client.ps1. Passwords: DPAPI files in C:\Lab\vm."
+        -Notes "$($L.Marker): Contoso test company, $($spec.Hostname) ($($spec.Role)), $($spec.Ip). Built $(Get-Date -Format 'yyyy-MM-dd HH:mm') by $(Join-Path $PSScriptRoot 'New-Client.ps1'). Passwords: DPAPI files in $($L.SecretRoot)."
     Set-VMMemory -VMName $spec.Name -DynamicMemoryEnabled $true -MinimumBytes 1GB -StartupBytes 2GB -MaximumBytes $spec.MemMax
     Set-VMProcessor -VMName $spec.Name -Count $spec.Cpu
     Set-VMFirmware -VMName $spec.Name -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows
