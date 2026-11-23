@@ -1,6 +1,6 @@
 # Referee report
 
-Run 2026-11-23 00:52 on filelab-dc1 (DC1.contoso.test), from checkpoint 'ready'. 10 people x 358 files = 3580 checks before the revoke and 3580 after. Each check is a real SMB open, inside the VM, as that person with their own password.
+Run 2026-11-23 09:36 on the file server FS1 (FS1.contoso.test, a member of contoso.test; DC1 is its domain controller), from checkpoint 'ready'. 10 people x 367 files = 3670 checks before the revoke and 3670 after. Each check is a real SMB open, inside the VM, as that person with their own password.
 
 **Result: the truth matches the manifest everywhere except the planned surprises, and each one is explained.**
 
@@ -8,16 +8,16 @@ Run 2026-11-23 00:52 on filelab-dc1 (DC1.contoso.test), from checkpoint 'ready'.
 
 | Person | Meant to read | Can read (Windows) | After the revoke | Visible when browsing |
 |---|---|---|---|---|
-| Dana Levi | 96 | 96 | 96 | 91 |
-| Omar Haddad | 106 | 106 | 106 | 106 |
-| Noa Cohen | 149 | 150 | 150 | 145 |
-| Sami Khoury | 90 | 91 | 56 | 86 |
-| Rachel Adler | 290 | 290 | 285 | 285 |
-| Yousef Nasser | 96 | 97 | 97 | 92 |
-| Mike Turner | 92 | 93 | 93 | 83 |
-| Lina Saleh | 55 | 56 | 56 | 51 |
-| Avi Mizrahi | 219 | 220 | 220 | 215 |
-| Hana Rosen | 90 | 91 | 91 | 86 |
+| Dana Levi | 98 | 98 | 98 | 93 |
+| Omar Haddad | 107 | 107 | 107 | 107 |
+| Noa Cohen | 150 | 151 | 151 | 146 |
+| Sami Khoury | 91 | 92 | 57 | 87 |
+| Rachel Adler | 298 | 298 | 293 | 293 |
+| Yousef Nasser | 104 | 105 | 105 | 100 |
+| Mike Turner | 100 | 101 | 101 | 91 |
+| Lina Saleh | 56 | 57 | 57 | 52 |
+| Avi Mizrahi | 227 | 228 | 228 | 223 |
+| Hana Rosen | 91 | 92 | 92 | 87 |
 
 ## Traps
 
@@ -63,6 +63,6 @@ Each is planned, and the tool must follow Windows, not the intent.
 
 ## The revoke (T7)
 
-- 2026-11-23T00:52:22.9144648+02:00: removed sami.khoury from GG-Sales
-- 2026-11-23T00:52:23.0019433+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports
+- 2026-11-23T09:36:04.5708646+02:00: removed sami.khoury from GG-Sales (on DC1)
+- 2026-11-23T09:36:04.8502102+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports (on FS1)
 

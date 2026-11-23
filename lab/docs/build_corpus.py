@@ -26,6 +26,7 @@ from reportlab.pdfgen import canvas
 import texts as T
 import sources as S
 import generate as G
+import drawings as DW
 
 CANARY_KEY = b'fileask-lab-canary-v1'
 ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'          # 32 symbols, no 0/O/1/I
@@ -211,6 +212,12 @@ class Corpus:
         cp.author = cp.last_modified_by = author
         cp.title, cp.created, cp.modified = title, date, date
         prs.save(self.out(d))
+        return d
+
+    def drawing(self, share, path, sheet, author, checker, date):
+        """A CAD-style building drawing (PDF); a restricted one carries its canary in the title block."""
+        d = self.add(share, path, '', author, date, 'en')
+        d.title = DW.draw(self.out(d), sheet, d.canary, author, checker, date)
         return d
 
     def text(self, share, path, content, author, date, lang='en', source='generated', origin=''):

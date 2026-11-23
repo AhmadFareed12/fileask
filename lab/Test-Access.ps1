@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-    The referee: every person opens every file over SMB, inside the lab VM, with their own password. Windows' answer
+    The referee: every person opens every file over SMB, inside the file server, with their own password. Windows' answer
     is the truth the tool is graded against later.
 
 .DESCRIPTION
-    1. Reverts the VM to "ready" and starts it.
-    2. Runs guest\Invoke-Referee.ps1: for each person and file, can_read (over SMB), ntfs_read (NTFS alone) and listed
+    1. Reverts DC1 and FS1 to "ready" and starts them.
+    2. Runs guest\Invoke-Referee.ps1 inside FS1, the file server: for each person and file, can_read (over SMB), ntfs_read (NTFS alone) and listed
        (visible when browsing, with access-based enumeration). Writes referee\truth.csv.
     3. Runs the scripted revoke (trap T7) and the referee again: referee\truth-after-revoke.csv.
     4. Writes referee\share-vs-ntfs.csv (where the share permission and NTFS disagree) and referee\report.md, which
        checks the truth against the manifest: every difference must be a planned trap, and every trap must fire.
-    5. Switches the VM off and puts it back at "ready".
+    5. Switches both VMs off and puts them back at "ready".
     Exit code 0 when everything is explained, 1 when anything is not.
 
 .EXAMPLE
@@ -26,39 +26,40 @@ $outDir = Join-Path $labDir 'referee'
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 $t0 = Get-Date
 
-$vm = Get-LabVm; if (-not $vm) { throw "No lab VM. Build it: .\New-FileLab.ps1" }
-Assert-OurVm $vm
-Stop-LabVm -TurnOff
-Restore-VMSnapshot -VMName $L.VmName -Name $L.Checkpoint -Confirm:$false
-Say "Reverted $($L.VmName) to '$($L.Checkpoint)'. Starting ..." Cyan
-Start-LabVm
-Wait-Domain -Minutes 15
+Restore-Lab
+Say "Reverted DC1 and FS1 to '$($L.Checkpoint)'. Starting DC1, then FS1 ..." Cyan
+Start-Lab
 
 $people = @(Get-LabPeople | ForEach-Object { [pscustomobject]@{ Sam = ($_.UserName -split '\\')[-1]; Password = $_.GetNetworkCredential().Password } })
-$s = New-PSSession -VMName $L.VmName -Credential (Get-LabAdmin)
+$server = Get-FileServer
+$sFS = New-PSSession -VMName $L.Vms.FS.Name -Credential (Get-LabAdmin)
+$sDC = New-PSSession -VMName $L.Vms.DC.Name -Credential (Get-LabAdmin)
 try {
-    Invoke-Command -Session $s -ArgumentList $L.GuestDir -ScriptBlock { param($d) New-Item -ItemType Directory -Path $d -Force | Out-Null }
-    Copy-Item -LiteralPath (Join-Path $labDir 'company.json') -Destination $L.GuestDir -ToSession $s -Force
-    Copy-Item -Path (Join-Path $labDir 'guest\*') -Destination $L.GuestDir -ToSession $s -Recurse -Force
-    $referee = { param($d, $people) & (Join-Path $d 'Invoke-Referee.ps1') -People $people }
+    foreach ($s in $sFS, $sDC) {
+        Invoke-Command -Session $s -ArgumentList $L.GuestDir -ScriptBlock { param($d) New-Item -ItemType Directory -Path $d -Force | Out-Null }
+        Copy-Item -LiteralPath (Join-Path $labDir 'company.json') -Destination $L.GuestDir -ToSession $s -Force
+        Copy-Item -Path (Join-Path $labDir 'guest\*') -Destination $L.GuestDir -ToSession $s -Recurse -Force
+    }
+    $referee = { param($d, $people, $server) & (Join-Path $d 'Invoke-Referee.ps1') -People $people -Server $server }
+    $revoke = { param($d, $part) & (Join-Path $d 'Invoke-Revoke.ps1') -Part $part -Design (Join-Path $d 'company.json') }
 
-    Say "Referee: $($people.Count) people, every file, over SMB ..."
-    $before = @(Invoke-Command -Session $s -ArgumentList $L.GuestDir, $people -ScriptBlock $referee | Select-Object person, share, path, can_read, smb_error, ntfs_read, listed, hidden_by)
+    Say "Referee on FS1: $($people.Count) people, every file, over SMB ..."
+    $before = @(Invoke-Command -Session $sFS -ArgumentList $L.GuestDir, $people, $server -ScriptBlock $referee | Select-Object person, share, path, can_read, smb_error, ntfs_read, listed, hidden_by)
     Say "  $($before.Count) checks."
-    Say 'Scripted revoke (T7) ...'
-    $revoke = @(Invoke-Command -Session $s -ArgumentList $L.GuestDir -ScriptBlock { param($d) & (Join-Path $d 'Invoke-Revoke.ps1') -Design (Join-Path $d 'company.json') })
-    $revoke | ForEach-Object { Say "  $($_.at): $($_.action)" }
+    Say 'Scripted revoke (T7): the group change on DC1, the permission change on FS1 ...'
+    $revoked = @(Invoke-Command -Session $sDC -ArgumentList $L.GuestDir, 'Directory' -ScriptBlock $revoke) + @(Invoke-Command -Session $sFS -ArgumentList $L.GuestDir, 'Files' -ScriptBlock $revoke)
+    $revoked | ForEach-Object { Say "  $($_.at): $($_.action)" }
     Say 'Referee again, after the revoke ...'
-    $after = @(Invoke-Command -Session $s -ArgumentList $L.GuestDir, $people -ScriptBlock $referee | Select-Object person, share, path, can_read, smb_error, ntfs_read, listed, hidden_by)
+    $after = @(Invoke-Command -Session $sFS -ArgumentList $L.GuestDir, $people, $server -ScriptBlock $referee | Select-Object person, share, path, can_read, smb_error, ntfs_read, listed, hidden_by)
     Say "  $($after.Count) checks."
 } finally {
-    Remove-PSSession $s
+    Remove-PSSession $sFS, $sDC -ErrorAction SilentlyContinue
     if (-not $KeepRunning) {
-        Stop-LabVm -TurnOff
-        Restore-VMSnapshot -VMName $L.VmName -Name $L.Checkpoint -Confirm:$false
-        Say "$($L.VmName) switched off and back at '$($L.Checkpoint)'."
+        Restore-Lab
+        Say "DC1 and FS1 switched off and back at '$($L.Checkpoint)'."
     }
 }
+$revoke = $revoked
 
 # --- Write the truth -----------------------------------------------------------------------------------------------
 $design = Get-Content -LiteralPath (Join-Path $labDir 'company.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -151,7 +152,7 @@ $md = New-Object System.Text.StringBuilder
 function W([string]$line = '') { [void]$md.AppendLine($line) }
 W "# Referee report"
 W
-W "Run $(Get-Date -Format 'yyyy-MM-dd HH:mm') on $($L.VmName) ($($L.Hostname).$($L.Domain)), from checkpoint '$($L.Checkpoint)'. $($order.Count) people x $nFiles files = $($before.Count) checks before the revoke and $($after.Count) after. Each check is a real SMB open, inside the VM, as that person with their own password."
+W "Run $(Get-Date -Format 'yyyy-MM-dd HH:mm') on the file server FS1 ($server, a member of $($L.Domain); DC1 is its domain controller), from checkpoint '$($L.Checkpoint)'. $($order.Count) people x $nFiles files = $($before.Count) checks before the revoke and $($after.Count) after. Each check is a real SMB open, inside the VM, as that person with their own password."
 W
 W "**Result: $(if ($problems.Count) { "$($problems.Count) unexplained difference(s)" } else { 'the truth matches the manifest everywhere except the planned surprises, and each one is explained' }).**"
 W

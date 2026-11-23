@@ -7,3 +7,6 @@ __pycache__/
 *.avhdx
 *.zip
 lab/docs/.venv/
+
+# Experiment outputs that are rebuilt (keep the summaries)
+eval/results/*.json

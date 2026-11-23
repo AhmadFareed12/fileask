@@ -1,32 +1,36 @@
 # Shared host-side helpers for the fileask lab. Needs Hyper-V Administrators membership, no admin rights.
+# Two VMs: DC1, the domain controller (and the lab network's DHCP), and FS1, the member file server with the shares.
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
 $script:Lab = [ordered]@{
-    VmName     = 'filelab-dc1'
-    Hostname   = 'DC1'
     Domain     = 'contoso.test'
     NetBios    = 'CONTOSO'
     VmRoot     = 'G:\Lab\vm'
     CacheRoot  = 'G:\Lab\cache\fileask'
-    CredRoot   = 'C:\Lab\vm\filelab-dc1'          # DPAPI files only, never in the repo
+    CredRoot   = 'C:\Lab\vm\filelab-dc1'          # DPAPI files only, never in the repo (domain: admin, dsrm, people)
     Switch     = 'FileLab'                        # internal switch: the lab's own network, shared only with this PC
-    IpAddress  = '10.21.0.10'
-    HostIp     = '10.21.0.2'                      # this PC on the lab network, handed out by DC1's DHCP server
     Prefix     = 24
+    HostIp     = '10.21.0.2'                      # this PC on the lab network, handed out by DC1's DHCP server
     IsoPath    = 'G:\Lab\iso\WinServer2025_Eval_en-us.iso'
     IsoBytes   = 8152356864
     IsoSha256  = '7B052573BA7894C9924E3E87BA732CCD354D18CB75A883EFA9B900EA125BFD51'
     Edition    = 'ServerDatacenterEval'           # with InstallationType 'Server Core'
-    Marker     = 'fileask-lab'                    # in the VM's Notes; only a VM carrying it is ever deleted
+    Marker     = 'fileask-lab'                    # in a VM's Notes; only a VM carrying it is ever deleted
     Checkpoint = 'ready'
-    GuestDir   = 'C:\FileLab'                     # scripts and design copied into the VM
+    GuestDir   = 'C:\FileLab'                     # scripts and design copied into the VMs
     SharesRoot = 'C:\Shares'
+    Vms        = [ordered]@{
+        DC = [ordered]@{ Name = 'filelab-dc1'; Hostname = 'DC1'; Ip = '10.21.0.10'; Cpu = 2; MemMax = 4GB; Role = 'domain controller, DNS and DHCP' }
+        FS = [ordered]@{ Name = 'filelab-fs1'; Hostname = 'FS1'; Ip = '10.21.0.11'; Cpu = 4; MemMax = 8GB; Role = 'member file server with the shares' }
+    }
 }
 $script:LabDir = Split-Path -Parent $PSScriptRoot
 
 function Get-LabConfig { $script:Lab }
 function Get-LabDir { $script:LabDir }
+function Get-LabVmSpec([ValidateSet('DC', 'FS')][string]$Role) { $script:Lab.Vms[$Role] }
+function Get-FileServer { "$($script:Lab.Vms.FS.Hostname).$($script:Lab.Domain)" }
 
 function Say([string]$Message, [ConsoleColor]$Color = [ConsoleColor]::Gray) {
     Write-Host ("{0:HH:mm:ss} {1}" -f (Get-Date), $Message) -ForegroundColor $Color
@@ -48,29 +52,38 @@ function New-LabCredential([string]$UserName) {
     New-Object System.Management.Automation.PSCredential($UserName, (ConvertTo-SecureString (New-LabPassword) -AsPlainText -Force))
 }
 
+function Get-CredFile([string]$Name) {
+    if ($Name -eq 'fs-local') { return Join-Path "C:\Lab\vm\$($script:Lab.Vms.FS.Name)" 'local-admin.xml' }
+    Join-Path $script:Lab.CredRoot "$Name.xml"
+}
+
 function Save-LabCredential([string]$Name, $Credential) {
-    New-Item -ItemType Directory -Path $script:Lab.CredRoot -Force | Out-Null
-    $Credential | Export-Clixml -LiteralPath (Join-Path $script:Lab.CredRoot "$Name.xml") -Depth 3
+    $f = Get-CredFile $Name
+    New-Item -ItemType Directory -Path (Split-Path -Parent $f) -Force | Out-Null
+    $Credential | Export-Clixml -LiteralPath $f -Depth 3
 }
 
 function Get-LabCredential([string]$Name) {
-    $f = Join-Path $script:Lab.CredRoot "$Name.xml"
+    $f = Get-CredFile $Name
     if (-not (Test-Path -LiteralPath $f)) { throw "No lab credential '$Name' at $f. Build the lab first: lab\New-FileLab.ps1" }
     Import-Clixml -LiteralPath $f
 }
 
-# The local Administrator before the promotion becomes CONTOSO\Administrator after it, same password.
-function Get-LabAdmin([switch]$Local) {
-    $c = Get-LabCredential 'admin'
-    if ($Local) { return New-Object System.Management.Automation.PSCredential('Administrator', $c.Password) }
-    $c
+# CONTOSO\Administrator (the DC's local Administrator before the promotion, same password). -Local: the VM's own
+# local Administrator, before it is a DC or joins the domain.
+function Get-LabAdmin([switch]$Local, [ValidateSet('DC', 'FS')][string]$Role = 'DC') {
+    if ($Local) {
+        $c = if ($Role -eq 'FS') { Get-LabCredential 'fs-local' } else { Get-LabCredential 'admin' }
+        return New-Object System.Management.Automation.PSCredential('Administrator', $c.Password)
+    }
+    Get-LabCredential 'admin'
 }
 
 function Get-LabPeople { @(Get-LabCredential 'people') }
 
-# --- The VM ------------------------------------------------------------------------------------------------------
+# --- The VMs -----------------------------------------------------------------------------------------------------
 
-function Get-LabVm { Get-VM -Name $script:Lab.VmName -ErrorAction SilentlyContinue }
+function Get-LabVm([ValidateSet('DC', 'FS')][string]$Role = 'DC') { Get-VM -Name $script:Lab.Vms[$Role].Name -ErrorAction SilentlyContinue }
 
 function Assert-OurVm($Vm) {
     if ($Vm -and ($Vm.Notes -notlike "*$($script:Lab.Marker)*")) {
@@ -78,33 +91,34 @@ function Assert-OurVm($Vm) {
     }
 }
 
-# Runs a script block in the VM over PowerShell Direct (VMBus: no network needed).
+# Runs a script block in a VM over PowerShell Direct (VMBus: no network needed).
 function Invoke-Guest {
-    param([Parameter(Mandatory = $true)][scriptblock]$ScriptBlock, [object[]]$ArgumentList = @(), $Credential, $Session)
-    if ($Session) { return Invoke-Command -Session $Session -ScriptBlock $ScriptBlock -ArgumentList $ArgumentList }
+    param([Parameter(Mandatory = $true)][scriptblock]$ScriptBlock, [object[]]$ArgumentList = @(), $Credential,
+          [ValidateSet('DC', 'FS')][string]$Role = 'DC')
     if (-not $Credential) { $Credential = Get-LabAdmin }
-    Invoke-Command -VMName $script:Lab.VmName -Credential $Credential -ScriptBlock $ScriptBlock -ArgumentList $ArgumentList
+    Invoke-Command -VMName $script:Lab.Vms[$Role].Name -Credential $Credential -ScriptBlock $ScriptBlock -ArgumentList $ArgumentList
 }
 
 # Waits until PowerShell Direct answers with this credential and $Ready returns true inside the VM.
 function Wait-Guest {
-    param($Credential, [scriptblock]$Ready = { $true }, [int]$Minutes = 20, [string]$What = 'the VM')
+    param($Credential, [scriptblock]$Ready = { $true }, [int]$Minutes = 20, [string]$What = 'the VM', [ValidateSet('DC', 'FS')][string]$Role = 'DC')
     if (-not $Credential) { $Credential = Get-LabAdmin }
+    $name = $script:Lab.Vms[$Role].Name
     $deadline = (Get-Date).AddMinutes($Minutes); $last = ''
     while ((Get-Date) -lt $deadline) {
         try {
-            $ok = Invoke-Command -VMName $script:Lab.VmName -Credential $Credential -ScriptBlock $Ready -ErrorAction Stop
+            $ok = Invoke-Command -VMName $name -Credential $Credential -ScriptBlock $Ready -ErrorAction Stop
             if ($ok) { return }
             $last = 'not ready yet'
         } catch { $last = $_.Exception.Message }
         Start-Sleep -Seconds 10
     }
-    throw "Timed out after $Minutes minutes waiting for $What (last: $last). Look at it: vmconnect localhost $($script:Lab.VmName)"
+    throw "Timed out after $Minutes minutes waiting for $What on $name (last: $last). Look at it: vmconnect localhost $name"
 }
 
 # The domain is usable: AD web services answer, SYSVOL is shared, the DC finds itself.
 function Wait-Domain([int]$Minutes = 20) {
-    Wait-Guest -Minutes $Minutes -What 'Active Directory' -Ready {
+    Wait-Guest -Role DC -Minutes $Minutes -What 'Active Directory' -Ready {
         try {
             $null = Get-ADDomain -ErrorAction Stop
             $s = Get-SmbShare -Name SYSVOL, NETLOGON -ErrorAction Stop
@@ -113,18 +127,51 @@ function Wait-Domain([int]$Minutes = 20) {
     }
 }
 
-function Start-LabVm {
-    $vm = Get-LabVm
-    if (-not $vm) { throw "No VM $($script:Lab.VmName). Build it: lab\New-FileLab.ps1" }
-    if ($vm.State -ne 'Running') { Start-VM -Name $script:Lab.VmName }
+# The file server is in the domain, its secure channel to DC1 works, and (once built) its shares are up. If FS1 booted
+# before its network was ready, its first try at the secure channel failed and Windows waits a long time before trying
+# again: re-establish it (no credentials needed while the machine password is valid).
+function Wait-FileServer([int]$Minutes = 15, [switch]$Shares) {
+    $sb = {
+        param($shares)
+        try {
+            $ok = Test-ComputerSecureChannel
+            if (-not $ok) { nltest /sc_reset:contoso.test | Out-Null; $ok = Test-ComputerSecureChannel }
+            $ok -and (-not $shares -or @(Get-SmbShare -Name Public -ErrorAction Stop).Count -eq 1)
+        } catch { $false }
+    }
+    $deadline = (Get-Date).AddMinutes($Minutes); $last = ''
+    while ((Get-Date) -lt $deadline) {
+        try { if (Invoke-Command -VMName $script:Lab.Vms.FS.Name -Credential (Get-LabAdmin) -ScriptBlock $sb -ArgumentList ([bool]$Shares) -ErrorAction Stop) { return } ; $last = 'not ready yet' }
+        catch { $last = $_.Exception.Message }
+        Start-Sleep -Seconds 10
+    }
+    throw "Timed out after $Minutes minutes waiting for the file server (last: $last). Look at it: vmconnect localhost $($script:Lab.Vms.FS.Name)"
 }
 
-function Stop-LabVm([switch]$TurnOff) {
-    $vm = Get-LabVm
+function Start-LabVm([ValidateSet('DC', 'FS')][string]$Role = 'DC') {
+    $vm = Get-LabVm $Role
+    if (-not $vm) { throw "No VM $($script:Lab.Vms[$Role].Name). Build it: lab\New-FileLab.ps1" }
+    if ($vm.State -ne 'Running') { Start-VM -Name $vm.Name }
+}
+
+function Stop-LabVm([ValidateSet('DC', 'FS')][string]$Role = 'DC', [switch]$TurnOff) {
+    $vm = Get-LabVm $Role
     if (-not $vm -or $vm.State -eq 'Off') { return }
-    if ($TurnOff) { Stop-VM -Name $script:Lab.VmName -TurnOff -Force; return }
-    try { Stop-VM -Name $script:Lab.VmName -Force -ErrorAction Stop }   # guest shutdown through the integration service
-    catch { Say "Clean shutdown failed ($($_.Exception.Message)); turning off." Yellow; Stop-VM -Name $script:Lab.VmName -TurnOff -Force }
+    if ($TurnOff) { Stop-VM -Name $vm.Name -TurnOff -Force; return }
+    try { Stop-VM -Name $vm.Name -Force -ErrorAction Stop }   # guest shutdown through the integration service
+    catch { Say "Clean shutdown of $($vm.Name) failed ($($_.Exception.Message)); turning off." Yellow; Stop-VM -Name $vm.Name -TurnOff -Force }
+}
+
+# The whole lab: DC1 first (FS1 needs it at boot), FS1 last; the other way round when stopping.
+function Start-Lab { Start-LabVm DC; Wait-Domain -Minutes 15; Start-LabVm FS; Wait-FileServer -Shares -Minutes 15 }
+function Stop-Lab([switch]$TurnOff) { Stop-LabVm FS -TurnOff:$TurnOff; Stop-LabVm DC -TurnOff:$TurnOff }
+function Restore-Lab {
+    foreach ($r in 'FS', 'DC') {
+        $vm = Get-LabVm $r; if (-not $vm) { throw "No VM $($script:Lab.Vms[$r].Name). Build it: lab\New-FileLab.ps1" }
+        Assert-OurVm $vm
+        Stop-LabVm $r -TurnOff
+        Restore-VMSnapshot -VMName $vm.Name -Name $script:Lab.Checkpoint -Confirm:$false
+    }
 }
 
 # --- Media -------------------------------------------------------------------------------------------------------
@@ -150,7 +197,7 @@ function Get-WimImages([string]$WimPath) {
     }
 }
 
-# Writes a folder into an ISO file with IMAPI2 (built into Windows, no admin rights). UDF, so no 4 GB file limit.
+# Writes a folder into an ISO file with IMAPI2 (built into Windows, no admin rights).
 function New-IsoFromFolder([string]$Folder, [string]$Path, [string]$Label) {
     if (-not ('FileLabIsoWriter' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -178,10 +225,10 @@ public static class FileLabIsoWriter {
     }
 }
 
-# Presses the Down arrow on the VM's keyboard for a while: gets past "Press any key to boot from CD or DVD". Not Enter:
+# Presses the Down arrow on a VM's keyboard for a while: gets past "Press any key to boot from CD or DVD". Not Enter:
 # when Setup starts quickly (the ISO already in the host's cache), a late Enter lands on Setup's Cancel button.
-function Send-BootKeys([int]$Seconds = 10) {
-    $cs = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$($script:Lab.VmName)'"
+function Send-BootKeys([ValidateSet('DC', 'FS')][string]$Role = 'DC', [int]$Seconds = 10) {
+    $cs = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$($script:Lab.Vms[$Role].Name)'"
     $kb = Get-CimAssociatedInstance -InputObject $cs -ResultClassName Msvm_Keyboard
     for ($i = 0; $i -lt ($Seconds * 2); $i++) { Invoke-CimMethod -InputObject $kb -MethodName TypeKey -Arguments @{ keyCode = [uint32]0x28 } | Out-Null; Start-Sleep -Milliseconds 500 }
 }
@@ -192,10 +239,10 @@ function Get-HostLabAddress {
     if ($a) { $a.IPAddress } else { '' }
 }
 
-function Save-LabScreen([string]$Name) {
+function Save-LabScreen([ValidateSet('DC', 'FS')][string]$Role, [string]$Name) {
     $dir = Join-Path $script:Lab.CacheRoot 'screens'
     $path = Join-Path $dir ("{0:yyyyMMdd-HHmmss}-{1}.png" -f (Get-Date), $Name)
-    try { & (Join-Path $script:LabDir 'tools\Save-VMScreen.ps1') -Vm $script:Lab.VmName -Path $path; $path } catch { $null }
+    try { & (Join-Path $script:LabDir 'tools\Save-VMScreen.ps1') -Vm $script:Lab.Vms[$Role].Name -Path $path; $path } catch { $null }
 }
 
 Export-ModuleMember -Function * -Variable @()

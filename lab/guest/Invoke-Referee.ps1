@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    The referee, inside DC1. For every person and every file in the shares, Windows decides whether that person can
+    The referee, inside FS1 (the file server). For every person and every file in the shares, Windows decides whether that person can
     read it: the person is logged on with their own password (a network logon, the kind a file server gives a remote
-    user) and opens the file over SMB, \\DC1.contoso.test\<share>\<path>, and reads its first byte.
+    user) and opens the file over SMB, \\FS1.contoso.test\<share>\<path>, and reads its first byte.
 
     As the same person it also records:
       listed  whether the file shows up when browsing the share (access-based enumeration hides what you can't read)
@@ -12,7 +12,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)][object[]]$People,      # { Sam, Password }
-    [string]$Server = 'DC1.contoso.test',
+    [string]$Server = 'FS1.contoso.test',
     [string]$Domain = 'CONTOSO',
     [string]$Root = 'C:\Shares'
 )

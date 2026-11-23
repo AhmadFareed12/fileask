@@ -6,7 +6,7 @@
 .DESCRIPTION
     Starts the VM from "ready" if it is off, waits for this PC's address on the lab network, then for each person
     makes a logon that only carries their credentials to the network (LOGON32_LOGON_NEW_CREDENTIALS, like
-    "runas /netonly": no rights needed on this PC) and opens \\10.21.0.10\<share>\<path> for each file in the manifest.
+    "runas /netonly": no rights needed on this PC) and opens \\10.21.0.11\<share>\<path> (FS1) for each file in the manifest.
     The connection is a real SMB session over the virtual network, authenticated with NTLM because this PC is not
     in the domain. A wrong password shows up as a logon error, never as "cannot read". Switches the VM off and back
     to "ready" at the end unless -KeepRunning.
@@ -19,20 +19,19 @@ Import-Module (Join-Path $labDir 'lib\FileLab.psm1') -Force -DisableNameChecking
 $L = Get-LabConfig
 
 $started = $false
-if ((Get-LabVm).State -ne 'Running') {
-    Stop-LabVm -TurnOff
-    Restore-VMSnapshot -VMName $L.VmName -Name $L.Checkpoint -Confirm:$false
-    Start-LabVm; $started = $true
-    Say "Started $($L.VmName) from '$($L.Checkpoint)'."
+if ((Get-LabVm DC).State -ne 'Running' -or (Get-LabVm FS).State -ne 'Running') {
+    Restore-Lab
+    Start-Lab; $started = $true
+    Say "Started DC1 and FS1 from '$($L.Checkpoint)'."
 }
+$fsIp = $L.Vms.FS.Ip
 try {
-    Wait-Domain -Minutes 15
     $deadline = (Get-Date).AddMinutes(7)
     while (-not ($ip = Get-HostLabAddress) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 10 }
     if (-not $ip) { throw "This PC got no address on the lab network (vEthernet ($($L.Switch))) within 7 minutes." }
-    $tcp = Test-NetConnection -ComputerName $L.IpAddress -Port 445 -WarningAction SilentlyContinue
-    if (-not $tcp.TcpTestSucceeded) { throw "This PC ($ip) cannot reach SMB on $($L.IpAddress):445." }
-    Say "This PC is $ip on the lab network; SMB on $($L.IpAddress) answers."
+    $tcp = Test-NetConnection -ComputerName $fsIp -Port 445 -WarningAction SilentlyContinue
+    if (-not $tcp.TcpTestSucceeded) { throw "This PC ($ip) cannot reach SMB on $($fsIp):445." }
+    Say "This PC is $ip on the lab network; SMB on FS1 ($fsIp) answers."
 
     if (-not ('FileLabHostProbe' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -57,7 +56,7 @@ public static class FileLabHostProbe {
 '@
     }
     $files = @(Import-Csv -LiteralPath (Join-Path $labDir 'manifest\files.csv') -Encoding UTF8)
-    $paths = [string[]]@($files | ForEach-Object { "\\$($L.IpAddress)\$($_.share)\$($_.path)" })
+    $paths = [string[]]@($files | ForEach-Object { "\\$fsIp\$($_.share)\$($_.path)" })
     $truth = @{}
     foreach ($t in (Import-Csv -LiteralPath (Join-Path $labDir 'referee\truth.csv') -Encoding UTF8)) { $truth["$($t.person)|$($t.share)|$($t.path)"] = [int]$t.can_read }
 
@@ -82,9 +81,8 @@ public static class FileLabHostProbe {
     if ($diff.Count) { exit 1 }
 } finally {
     if ($started -and -not $KeepRunning) {
-        Stop-LabVm -TurnOff
-        Restore-VMSnapshot -VMName $L.VmName -Name $L.Checkpoint -Confirm:$false
-        Say "$($L.VmName) switched off and back at '$($L.Checkpoint)'."
+        Restore-Lab
+        Say "DC1 and FS1 switched off and back at '$($L.Checkpoint)'."
     }
 }
 exit 0

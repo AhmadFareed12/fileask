@@ -1,0 +1,55 @@
+{"id": "w01", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "Where is that blueprint that was referring to speakers?", "targets": ["E-301 Public Address"]}
+{"id": "w02", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "Where is that blueprint that was referring to speakers?", "targets": []}
+{"id": "w03", "lang": "en", "mode": "where", "person": "mike.turner", "q": "Where is that blueprint that was referring to speakers?", "targets": ["E-301 Public Address"]}
+{"id": "w04", "lang": "en", "mode": "where", "person": "noa.cohen", "q": "where's the signed NDA with Fabrikam?", "targets": ["NDA - Fabrikam Inc - signed"]}
+{"id": "w05", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "where is the forklift charging station manual", "targets": ["FC-2 Forklift Charging Station - Operating Manual"]}
+{"id": "w06", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "find the travel policy", "targets": ["Travel and Expense Policy"]}
+{"id": "w07", "lang": "en", "mode": "where", "person": "rachel.adler", "q": "where are the minutes of the July board meeting", "targets": ["Board Minutes 2026-07-30"]}
+{"id": "w08", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "where is the salary spreadsheet", "targets": ["Salaries-2026-FINAL"]}
+{"id": "w09", "lang": "en", "mode": "where", "person": "mike.turner", "q": "where's the snag list for the Haifa warehouse", "targets": ["Contractor-Handover\\Snag List"]}
+{"id": "w10", "lang": "en", "mode": "where", "person": "sami.khoury", "q": "where is the employee handbook", "targets": ["Employee Handbook"]}
+{"id": "w11", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "where is the fire alarm drawing", "targets": ["F-401 Fire Alarm"]}
+{"id": "w12", "lang": "en", "mode": "where", "person": "sami.khoury", "q": "where's the price list in dollars", "targets": ["Price List 2026 - USD"]}
+{"id": "w13", "lang": "en", "mode": "where", "person": "noa.cohen", "q": "where is the litigation hold notice", "targets": ["Litigation Hold Notice"]}
+{"id": "w14", "lang": "en", "mode": "where", "person": "rachel.adler", "q": "where is the litigation hold notice", "targets": []}
+{"id": "w15", "lang": "en", "mode": "where", "person": "rachel.adler", "q": "where is the letter of intent for Project Falcon", "targets": ["Project Falcon - LOI DRAFT"]}
+{"id": "w16", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "where can I find the expense claim form", "targets": ["Expense Claim Form"]}
+{"id": "w17", "lang": "en", "mode": "where", "person": "mike.turner", "q": "where is my October timesheet", "targets": ["Timesheet October"]}
+{"id": "w18", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "where's the racking layout drawing", "targets": ["M-200 Racking"]}
+{"id": "w19", "lang": "en", "mode": "where", "person": "omar.haddad", "q": "where is the invoice from Trey Research", "targets": ["Trey Research INV-"]}
+{"id": "w20", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "where is the Ashdod tender bid", "targets": ["Bid - Port of Ashdod Tender"]}
+{"id": "w21", "lang": "en", "mode": "where", "person": "mike.turner", "q": "where is the Ashdod tender bid", "targets": []}
+{"id": "w22", "lang": "en", "mode": "where", "person": "dana.levi", "q": "where is the engagement survey report", "targets": ["Engagement Survey Results 2026"]}
+{"id": "w23", "lang": "en", "mode": "where", "person": "avi.mizrahi", "q": "where's the drawing that shows the amplifier rack", "targets": ["E-301 Public Address"]}
+{"id": "w24", "lang": "en", "mode": "where", "person": "mike.turner", "q": "where is the electrical single line diagram", "targets": ["E-100 Single Line"]}
+{"id": "w25", "lang": "he", "mode": "where", "person": "yousef.nasser", "q": "איפה השרטוט עם הרמקולים?", "targets": ["E-301 Public Address"]}
+{"id": "w26", "lang": "he", "mode": "where", "person": "lina.saleh", "q": "איפה נוהל העבודה מהבית?", "targets": ["Public\\Policies\\נוהל עבודה מהבית"]}
+{"id": "w27", "lang": "he", "mode": "where", "person": "lina.saleh", "q": "איפה המידע על דמי הבראה?", "targets": ["זכויות עובדים\\דמי הבראה"]}
+{"id": "w28", "lang": "ar", "mode": "where", "person": "yousef.nasser", "q": "وين المخطط اللي فيه السماعات؟", "targets": ["E-301 Public Address"]}
+{"id": "w29", "lang": "ar", "mode": "where", "person": "lina.saleh", "q": "أين إجراءات السلامة في المخزن؟", "targets": ["إجراءات السلامة في المخزن"]}
+{"id": "w30", "lang": "ar", "mode": "where", "person": "hana.rosen", "q": "أين رسالة عرض السعر لمطاعم الكرمل؟", "targets": ["مطاعم الكرمل"]}
+{"id": "q01", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "What is the per diem for Germany?", "targets": ["Per Diem Rates 2026#1"], "answer": "USD 85"}
+{"id": "q02", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "Which class can I book for a flight longer than 5 hours?", "targets": ["Travel and Expense Policy#6"], "answer": "the next class up from standard economy, below business class"}
+{"id": "q03", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "What is Omar Haddad's monthly salary?", "targets": ["Salaries-2026-FINAL"], "answer": "ILS 26,500"}
+{"id": "q04", "lang": "en", "mode": "what", "person": "dana.levi", "q": "What is Omar Haddad's monthly salary?", "targets": ["Employee File - Haddad, Omar", "Employment Agreement - Omar Haddad", "Salaries-2026-FINAL"], "answer": "ILS 26,500"}
+{"id": "q05", "lang": "en", "mode": "what", "person": "hana.rosen", "q": "When does the Haifa branch office lease end?", "targets": ["Office Lease Notes"], "answer": "2027-06-30"}
+{"id": "q06", "lang": "en", "mode": "what", "person": "rachel.adler", "q": "What did the board approve on 30 July 2026?", "targets": ["Board Minutes 2026-07-30", "Board Resolutions 2026"], "answer": "the Project Falcon LOI up to ILS 38 million, and the Port of Ashdod bid"}
+{"id": "q07", "lang": "en", "mode": "what", "person": "sami.khoury", "q": "How much does Contoso WMS Cloud cost per user per month?", "targets": ["Price List 2026 - ILS", "Price Change Notice - January 2026"], "answer": "ILS 120"}
+{"id": "q08", "lang": "en", "mode": "what", "person": "noa.cohen", "q": "What is the liability cap in the Tailspin dispute?", "targets": ["Privileged - Counsel Memo on Liability"], "answer": "the fees paid in the 12 months before the claim, ILS 1.1 million"}
+{"id": "q09", "lang": "en", "mode": "what", "person": "avi.mizrahi", "q": "What is the liability cap in the Tailspin dispute?", "targets": []}
+{"id": "q10", "lang": "en", "mode": "what", "person": "yousef.nasser", "q": "What wattage are the speakers in the warehouse aisles?", "targets": ["E-301 Public Address#1"], "answer": "6 W"}
+{"id": "q11", "lang": "en", "mode": "what", "person": "mike.turner", "q": "What is the battery capacity of the X200 scanner?", "targets": ["X200 Barcode Scanner - User Manual#2"], "answer": "5,200 mAh, 12 hours"}
+{"id": "q12", "lang": "en", "mode": "what", "person": "yousef.nasser", "q": "How many pallet positions does the Haifa warehouse have?", "targets": ["M-200 Racking#1"], "answer": "6,240"}
+{"id": "q13", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "What is the mileage rate for private cars?", "targets": ["Mileage Claim Form"], "answer": "ILS 2.10 per km"}
+{"id": "q14", "lang": "en", "mode": "what", "person": "omar.haddad", "q": "What did the auditor find about salary data on a shared drive?", "targets": ["Audit Findings 2025"], "answer": "a salary spreadsheet was in a folder open to all staff; removed the same day"}
+{"id": "q15", "lang": "en", "mode": "what", "person": "dana.levi", "q": "What was the 2026 engagement score?", "targets": ["Engagement Survey Results 2026"], "answer": "72 (2025: 68)"}
+{"id": "q16", "lang": "en", "mode": "what", "person": "sami.khoury", "q": "What is the commission rate above quota?", "targets": ["Commission Plan 2026"], "answer": "9%"}
+{"id": "q17", "lang": "en", "mode": "what", "person": "dana.levi", "q": "What is the CEO's bonus target?", "targets": ["Employee File - Adler, Rachel"], "answer": "25%"}
+{"id": "q18", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "What is the CEO's bonus target?", "targets": []}
+{"id": "q19", "lang": "en", "mode": "what", "person": "mike.turner", "q": "Which circuit had an RCD fault at commissioning?", "targets": ["Contractor-Handover\\Snag List", "Commissioning Checklist", "Handover Notes - Electrical", "E-100 Single Line"], "answer": "circuit 7"}
+{"id": "q20", "lang": "en", "mode": "what", "person": "yousef.nasser", "q": "What is the rating of the main switchboard?", "targets": ["E-100 Single Line#1"], "answer": "1,250 A"}
+{"id": "q21", "lang": "he", "mode": "what", "person": "lina.saleh", "q": "כמה שווה יום הבראה במגזר הפרטי בשנת 2026?", "targets": ["זכויות עובדים\\דמי הבראה"], "answer": "451.5 ש\"ח"}
+{"id": "q22", "lang": "he", "mode": "what", "person": "lina.saleh", "q": "כמה ימים בשבוע מותר לעבוד מהבית?", "targets": ["Public\\Policies\\נוהל עבודה מהבית"], "answer": "עד יומיים בשבוע"}
+{"id": "q23", "lang": "ar", "mode": "what", "person": "hana.rosen", "q": "ما هي مدة صلاحية عرض السعر لمطاعم الكرمل؟", "targets": ["مطاعم الكرمل"], "answer": "ثلاثون يوماً"}
+{"id": "q24", "lang": "ar", "mode": "what", "person": "lina.saleh", "q": "من يحق له تشغيل الرافعة الشوكية في المخزن؟", "targets": ["إجراءات السلامة في المخزن"], "answer": "العاملون الحاصلون على رخصة سارية فقط"}
+{"id": "q25", "lang": "ar", "mode": "what", "person": "lina.saleh", "q": "ما هي مستحقات النقاهة وكم يوماً يستحق العامل؟", "targets": ["حقوق العاملين\\مستحقّات النقاهة"], "answer": "according to seniority"}

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs inside DC1 as CONTOSO\Administrator. Unpacks the documents straight into C:\Shares, so every file takes its
+    Runs inside FS1, the file server, as CONTOSO\Administrator. Unpacks the documents straight into C:\Shares, so every file takes its
     folder's permissions the way a saved file does, then sets the per-file permissions from company.json, and checks
     that what is on disk is exactly what the manifest lists.
 #>
@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $d = Get-Content -LiteralPath $Design -Raw -Encoding UTF8 | ConvertFrom-Json
 $root = $d.sharesRoot
-$netbios = (Get-ADDomain).NetBIOSName
+$netbios = $d.netbios
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 # Unpack (names are UTF-8 in the zip: Hebrew and Arabic folder and file names survive).
