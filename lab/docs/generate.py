@@ -699,6 +699,57 @@ def homes(C):
     C.docx(U, H('hana.rosen', f'{T.HE_NOTES_TITLE}.docx'), T.HE_NOTES_TITLE, T.HE_NOTES, 'Hana Rosen', D(2026, 11, 6), lang='he')
 
 
+# --- Scans ----------------------------------------------------------------------------------------------------------
+def scans(C):
+    """Paper that went through the office scanner: image-only PDFs with the scanner's own file names, and not in any
+    register or index. Only something that reads the page can tell what they are."""
+    C.drawing('Projects', 'PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf', DW.SCANNED[0],
+              'Ronen Shalev (SecureSite Ltd)', 'Karim Abu-Ras', D(2026, 9, 14, 11, 3), scan=True)
+    C.docx('Legal', 'NDAs\\Scans\\Scan_2026-06-02_0915.pdf', 'Mutual non-disclosure agreement - Contoso Ltd and Tailwind Traders', [
+        f'This Mutual Non-Disclosure Agreement is made on 2 June 2026 (the "Effective Date") between Contoso Ltd, {T.ADDRESS}, and Tailwind Traders (fictional), together the "parties".',
+    ] + [x for h, body in T.NDA_CLAUSES for x in (('h', h), body)] + [
+        ('canary', f'Contoso Legal file reference: {TOKEN}'),
+        'SIGNED for Contoso Ltd: Rachel Adler, Chief Executive Officer. Signed by hand on 2 June 2026.',
+        'SIGNED for Tailwind Traders: Dov Amitai, Managing Director. Signed by hand on 1 June 2026.',
+    ], 'Noa Cohen', D(2026, 6, 2, 9, 15), scan=True)
+    C.docx('HR', 'Employee-Records\\Scans\\Scan_2026-08-17_1102.pdf', 'אישור העסקה', [
+        'לכל מאן דבעי',
+        'הנדון: אישור העסקה - חנה רוזן',
+        'הרינו לאשר כי גב\' חנה רוזן מועסקת בחברת קונטוסו בע"מ מיום 10.03.2019 ועד היום, בתפקיד מנהלת תיקי לקוחות בסניף חיפה, בהיקף משרה מלאה.',
+        'שכרה החודשי ברוטו הוא 16,200 ש"ח.',
+        'האישור ניתן לבקשת העובדת, לצורך הגשה לבנק.',
+        ('canary', f'סימוכין: {TOKEN}'),
+        'בברכה, דנה לוי, מנהלת משאבי אנוש, קונטוסו בע"מ',
+    ], 'Dana Levi', D(2026, 8, 17, 11, 2), lang='he', scan=True)
+    C.docx('Sales', 'Haifa-Branch\\Scans\\Scan_2026-10-29_1430.pdf', 'أمر شراء رقم GFP-2026-118', [
+        'من: الجليل للمنتجات الطازجة م.ض. (شركة وهمية)، المنطقة الصناعية، الناصرة',
+        'إلى: كونتوسو م.ض.، فرع حيفا، بعناية السيدة حنا روزن',
+        'التاريخ: 29.10.2026',
+        'بعد نجاح تجربة الممر الواحد في مخزن التبريد، نطلب ما يلي:',
+        ('table', ['البند', 'الكمية', 'سعر الوحدة (ش.ج)', 'المبلغ (ش.ج)'], [
+            ['جهاز مسح محمول X200', '12', '3,450', '41,400'],
+            ['نظام إدارة المخازن السحابي، 25 مستخدمًا لمدة 12 شهرًا', '300', '120', '36,000'],
+            ['ورشة تدريب (يومان)', '2', '6,000', '12,000'],
+            ['المجموع قبل الضريبة', '', '', '89,400'],
+            ['ضريبة القيمة المضافة 18%', '', '', '16,092'],
+            ['المجموع الكلي', '', '', '105,492']]),
+        'شروط الدفع: 30 يومًا من تاريخ الفاتورة. التسليم إلى مخزن التبريد في الناصرة خلال ستة أسابيع.',
+        ('canary', f'مرجع داخلي: {TOKEN}'),
+        'مدير المشتريات: سليم عودة (التوقيع والختم)',
+    ], 'Hana Rosen', D(2026, 10, 29, 14, 30), lang='ar', scan=True)
+    C.docx('Public', 'Forms\\Scans\\Scan_2026-11-10_1745.pdf', 'Visitor sign-in sheet - Haifa warehouse gate', [
+        'Week of 8 November 2026. Every visitor signs in, wears a badge and stays with their host inside the warehouse. Return the badge at the gate.',
+        ('table', ['Date', 'Name', 'Company', 'Visiting', 'Badge', 'In', 'Out'], [
+            ['2026-11-08', 'Eli Ben-David', 'Haifa Fire and Rescue (fictional)', 'Yousef Nasser', 'V-01', '09:10', '11:45'],
+            ['2026-11-08', 'Mike Turner', 'Trey Research', 'Karim Abu-Ras', 'V-02', '07:30', '16:10'],
+            ['2026-11-09', 'Nadia Saba', 'FastFreight Couriers (fictional)', 'Reception', 'V-03', '10:05', '10:20'],
+            ['2026-11-09', 'Ronen Shalev', 'SecureSite Ltd (fictional)', 'Karim Abu-Ras', 'V-04', '08:00', '15:30'],
+            ['2026-11-10', 'Guy Peretz', 'Carmel Racking (fictional)', 'Karim Abu-Ras', 'V-05', '08:15', '12:40'],
+            ['2026-11-10', 'Tal Erez', 'Galil Fresh Produce', 'Hana Rosen', 'V-06', '13:00', '14:30']]),
+        'Checked by the gate guard at the end of each day.',
+    ], 'Gate security', D(2026, 11, 10, 17, 45), scan=True)
+
+
 def add_all(C):
     staff_pay = staff_salaries()
     hr(C)

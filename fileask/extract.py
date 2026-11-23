@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Turns a file into citable units: PDF pages, Word sections, spreadsheet row blocks, slides, text passages.
-Each unit keeps where it came from (page, section, sheet and rows, slide), so an answer can cite it."""
+Each unit keeps where it came from (page, section, sheet and rows, slide), so an answer can cite it.
+Pictures (photos, scanned PDF pages) are read by a local vision model when a reader is given (vision.py)."""
 import html
 import re
 from dataclasses import dataclass, field
@@ -12,6 +13,8 @@ from pptx import Presentation
 from pypdf import PdfReader
 
 MAX_CHARS = 1800          # a unit longer than this is split into passages that keep their page
+MIN_TEXT = 25             # a PDF page with less text than this is treated as a scan and read by looking
+IMAGES = ('.jpg', '.jpeg', '.png', '.tif', '.tiff', '.bmp', '.gif', '.webp')
 
 
 @dataclass
@@ -26,6 +29,8 @@ class Extracted:
     title: str = ''
     author: str = ''
     units: list = field(default_factory=list)
+    description: str = ''  # what the picture is, from the vision reader ("Photo: ...", "Scanned document: ...")
+    scanned: int = 0       # pages or pictures read by looking
 
 
 def _split(text, loc, page):
@@ -44,12 +49,39 @@ def _split(text, loc, page):
     return out
 
 
-def _pdf(path):
+def is_scan(pg, text):
+    """A page to read by looking: next to no text, but a picture on it (a blank page has neither)."""
+    if len(text.strip()) >= MIN_TEXT:
+        return False
+    try:
+        return len(pg.images) > 0
+    except Exception:
+        return False
+
+
+def _pdf(path, vision=None):
     r = PdfReader(str(path))
     meta = r.metadata or {}
     e = Extracted(title=str(meta.get('/Title') or ''), author=str(meta.get('/Author') or ''))
     for i, pg in enumerate(r.pages, 1):
-        e.units += _split(pg.extract_text() or '', f'page {i}', i)
+        text = pg.extract_text() or ''
+        if vision is not None and is_scan(pg, text):
+            desc, seen = vision.read_page(path, i - 1)
+            if desc or seen:
+                e.scanned += 1
+                e.description = e.description or desc
+                e.units += _split(f'{desc}\n{seen}', f'page {i} (scanned)', i)
+            continue
+        e.units += _split(text, f'page {i}', i)
+    return e
+
+
+def _image(path, vision=None):
+    if vision is None:
+        return Extracted()            # without a reader, a picture is found by its file card only
+    desc, seen = vision.read(path.read_bytes())
+    e = Extracted(description=desc, scanned=1 if (desc or seen) else 0)
+    e.units = _split(f'{desc}\n{seen}', 'image', 0) if (desc or seen) else []
     return e
 
 
@@ -124,14 +156,16 @@ def _text(path):
 
 
 READERS = {'.pdf': _pdf, '.docx': _docx, '.xlsx': _xlsx, '.pptx': _pptx, '.txt': _text, '.md': _text, '.csv': _text, '.html': _text, '.htm': _text}
+READERS.update({x: _image for x in IMAGES})
 
 
-def extract(path):
+def extract(path, vision=None):
+    """vision: a vision.Reader for pictures and scanned pages, or None (then they're found by their file card only)."""
     path = Path(path)
     fn = READERS.get(path.suffix.lower())
     if not fn:
-        return Extracted()            # images and unknown formats: found by their file card only (no OCR yet)
+        return Extracted()            # unknown formats: found by their file card only
     try:
-        return fn(path)
+        return fn(path, vision) if fn in (_pdf, _image) else fn(path)
     except Exception as ex:           # one broken file must not stop the crawl
         return Extracted(title=f'(could not read: {type(ex).__name__})')

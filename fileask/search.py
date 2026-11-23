@@ -86,8 +86,8 @@ class Searcher:
             return self._reranked(person, query, mode, which, k, min_score, fuse=(kind == 'rerankfuse' or (mode == 'where' and kind == 'rerankauto')))
         if mode == 'what':
             hits = self.rank(person, query, pipeline, {'unit'})[:k]
-            return [dict(file=self.chunks[i]['file'], loc=self.chunks[i]['loc'], page=self.chunks[i]['page'], score=round(s, 4),
-                         text=self.chunks[i]['text']) for i, s in hits]
+            return [dict(file=self.chunks[i]['file'], loc=self.chunks[i]['loc'], page=self.chunks[i]['page'], type=self.chunks[i].get('type', ''),
+                         score=round(s, 4), text=self.chunks[i]['text']) for i, s in hits]
         best, evidence = {}, {}
         for i, s in self.rank(person, query, pipeline, {'unit', 'card'}):
             f = self.chunks[i]['file']
@@ -99,7 +99,7 @@ class Searcher:
         for f, s in sorted(best.items(), key=lambda x: -x[1])[:k]:
             ev = self.chunks[evidence[f]] if f in evidence else None
             out.append(dict(file=f, score=round(s, 4), loc=ev['loc'] if ev else 'file', page=ev['page'] if ev else 0,
-                            text=ev['text'] if ev else ''))
+                            type=ev.get('type', '') if ev else '', text=ev['text'] if ev else ''))
         return out
 
 
@@ -136,7 +136,7 @@ class Searcher:
                 if c['file'] in seen:
                     continue
                 seen.add(c['file'])
-            out.append(dict(file=c['file'], loc=c['loc'], page=c['page'], score=round(float(s), 4), text=focus(c['text'], query)))
+            out.append(dict(file=c['file'], loc=c['loc'], page=c['page'], type=c.get('type', ''), score=round(float(s), 4), text=focus(c['text'], query)))
             if len(out) == k:
                 break
         return out
@@ -147,12 +147,17 @@ RERANKER_MODELS = {'bge': 'BAAI/bge-reranker-v2-m3', 'qwen': 'tomaarsen/Qwen3-Re
 
 
 def rerank_scores(which, query, texts):
-    """Relevance 0-1 for each (query, passage) pair from a multilingual cross-encoder (on the GPU when there is one)."""
+    """Relevance 0-1 for each (query, passage) pair from a multilingual cross-encoder (on the GPU when there is one).
+    FILEASK_DEVICE=cpu and FILEASK_THREADS=n force the CPU, to measure a server without a GPU."""
     if which not in _RERANKERS:
+        import os
         import torch
         from sentence_transformers import CrossEncoder
-        _RERANKERS[which] = CrossEncoder(RERANKER_MODELS[which], max_length=1024 if which == 'qwen' else 512, device='cuda' if torch.cuda.is_available() else 'cpu',
-                                         model_kwargs={'torch_dtype': torch.float16} if torch.cuda.is_available() else {})
+        device = os.environ.get('FILEASK_DEVICE') or ('cuda' if torch.cuda.is_available() else 'cpu')
+        if device == 'cpu' and os.environ.get('FILEASK_THREADS'):
+            torch.set_num_threads(int(os.environ['FILEASK_THREADS']))
+        _RERANKERS[which] = CrossEncoder(RERANKER_MODELS[which], max_length=1024 if which == 'qwen' else 512, device=device,
+                                         model_kwargs={'torch_dtype': torch.float16} if device == 'cuda' else {})
     m = _RERANKERS[which]
     import torch
     if which == 'qwen':     # Qwen3-Reranker only works in its own chat template (from its model card)

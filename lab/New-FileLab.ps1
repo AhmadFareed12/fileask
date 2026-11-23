@@ -337,6 +337,7 @@ if (Stage 'Documents') {
     Say 'Stage Documents: copying the documents into the shares on FS1 ...' Cyan
     $zip = Join-Path $L.CacheRoot 'corpus.zip'
     if (-not (Test-Path -LiteralPath $zip)) { throw "No $zip. Run the Corpus stage first." }
+    if ($From -eq 'Documents') { Restore-Lab; Start-Lab }        # a documents refresh: from 'ready', both running
     $s = New-PSSession -VMName $L.Vms.FS.Name -Credential (Get-LabAdmin)
     try {
         Copy-GuestFiles $s

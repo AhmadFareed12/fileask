@@ -72,6 +72,20 @@ SHEETS = [
      'notes': ['300 lux average in aisles, 500 lux in the office.', 'Daylight dimming on the roof-light rows.']},
 ]
 
+# Paper drawings that only exist as scans (an image-only PDF named by the scanner): only reading the page says what they are.
+# Not in SHEETS, so not in the as-built drawings index either.
+SCANNED = [
+    {'number': 'S-501', 'rev': 'B', 'title': 'CCTV and Access Control Layout', 'scale': '1:200', 'discipline': 'Security',
+     'symbols': _tags('CAM', _grid(0.05, 0.32, 0.60, 0.92, 3, 2) + _grid(0.05, 0.06, 0.60, 0.18, 4, 1) + [(0.70, 0.86), (0.92, 0.86), (0.70, 0.50), (0.76, 0.30)])
+                + _tags('CR', [(0.66, 0.55), (0.85, 0.30), (0.66, 0.78), (0.67, 0.12)]) + [('NVR', 'NVR-1', 0.91, 0.35), ('ACP', 'ACP-1', 0.93, 0.28)],
+     'legend': [('CAM', 'CAM: IP dome camera, 4 MP, infrared 30 m, PoE'), ('CR', 'CR: proximity card reader with PIN pad'),
+                ('NVR', 'NVR: network video recorder, 32 channels'), ('ACP', 'ACP: access control panel, 8 doors')],
+     'notes': ['Cameras cover every dock door, the warehouse aisles, the charging bay and the office entrance.',
+               'Card readers on the office entrance, the comms room, the charging bay and electrical room E-01.',
+               'NVR-1 and ACP-1 in the comms room on UPS. Recordings kept 30 days; export by the security officer only.',
+               'All cameras powered over Ethernet from switch SW-2, Cat6 cabling. Door locks release on fire alarm (FAP-1).']},
+]
+
 
 def _symbol(c, kind, x, y):
     if kind in ('SPK', 'SD', 'HD', 'HB', 'EL'):
@@ -84,7 +98,7 @@ def _symbol(c, kind, x, y):
     elif kind in ('SB', 'MCP', 'estop'):
         c.rect(x - 6, y - 6, 12, 12)
         c.setFont('Helvetica-Bold', 6); c.drawCentredString(x, y - 2, {'SB': 'SB', 'MCP': 'M', 'estop': 'ES'}[kind])
-    elif kind in ('AMP', 'FAP', 'board', 'PMS', 'VC', 'FC'):
+    elif kind in ('AMP', 'FAP', 'board', 'PMS', 'VC', 'FC', 'CAM', 'CR', 'NVR', 'ACP'):
         c.rect(x - 14, y - 7, 28, 14)
         c.setFont('Helvetica-Bold', 6); c.drawCentredString(x, y - 2, {'board': 'DB'}.get(kind, kind))
     elif kind == 'RK':

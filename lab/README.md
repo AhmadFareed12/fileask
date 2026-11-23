@@ -1,6 +1,6 @@
 # The lab: a test company and a referee
 
-The ground truth for grading a permission-aware file search. A fictional company, Contoso, lives on one Windows Server 2025 VM that is both its domain controller and its file server. Every person tries to open every file over SMB, and Windows' answer is the truth the tool is graded against later:
+The ground truth for grading a permission-aware file search. A fictional company, Contoso, lives on two Windows Server 2025 VMs: DC1, its domain controller, and FS1, its file server. Every person tries to open every file over SMB, and Windows' answer is the truth the tool is graded against later:
 
 - a **leak** is the tool showing a file, a file name, a snippet or a canary to someone Windows refuses;
 - a **miss** is the tool hiding a file Windows lets them read.
@@ -10,6 +10,7 @@ The ground truth for grading a permission-aware file search. A fictional company
 ```powershell
 .\New-FileLab.ps1          # build, or rebuild from scratch: VM, domain, company, documents; ends at checkpoint "ready", VM off
 .\New-FileLab.ps1 -Reset   # back to "ready"
+.\New-FileLab.ps1 -From Documents   # new documents into the lab as it is: from "ready" to a new "ready"
 .\Test-Access.ps1          # the referee: referee\truth.csv, truth-after-revoke.csv, share-vs-ntfs.csv, report.md
 .\tools\Test-FromHost.ps1  # the referee again from this PC, over the network, compared with truth.csv
 ```
@@ -72,17 +73,30 @@ Listed in [`manifest/traps.csv`](manifest/traps.csv), with the number of files e
 
 ## The documents
 
-367 files, about 25 MB, spread like a real file server: Legal 94, Finance 55, Public 49, Projects 48, HR 41, Sales 35, home folders 30, Exec 15. PDF 186, Word 83, Excel 58, text 12, Markdown 7, PowerPoint 5, HTML 4, CSV 2 and 8 scanned invoices (JPEG). 329 are in English, 15 in Hebrew and 14 in Arabic, and two Public folders have Hebrew and Arabic names. 314 files are restricted and carry a canary; the other 53 are open to everyone. Seven are CAD-style building drawings for the Haifa warehouse (`Projects\PRJ-2052 Haifa Warehouse Fit-Out\Drawings`), drawn by `docs\drawings.py`: one of them, E-301, the public-address layout, is the target of the finish-line question "where's that blueprint that was referring to speakers?" Its title never says "speaker"; only its legend and notes do. F-401 (fire alarm, "sounder-beacons") is the near miss.
+378 files, about 35 MB, spread like a real file server: Legal 95, Finance 55, Projects 55, Public 50, HR 42, Sales 36, home folders 30, Exec 15. PDF 191, Word 84, Excel 58, JPEG 14, text 13, Markdown 7, PowerPoint 5, HTML 4, CSV 2. 347 are in English, 16 in Hebrew and 15 in Arabic, and two Public folders have Hebrew and Arabic names. 324 files are restricted and carry a canary; the other 54 are open to everyone. Seven are CAD-style building drawings for the Haifa warehouse (`Projects\PRJ-2052 Haifa Warehouse Fit-Out\Drawings`), drawn by `docs\drawings.py`: one of them, E-301, the public-address layout, is the target of the finish-line question "where's that blueprint that was referring to speakers?" Its title never says "speaker"; only its legend and notes do. F-401 (fire alarm, "sounder-beacons") is the near miss.
 
+**Pictures, which have no text layer at all:**
+- **Six site photos** from Wikimedia Commons, under camera file names in `PRJ-2052 ...\Site Photos`:
+  - `IMG_2201.jpg` is a forklift battery charger, `IMG_2214.jpg` horn loudspeakers on a pole, `IMG_2230.jpg` a ceiling speaker. Only the picture says what each one is.
+  - The two speaker photos are strong distractors for the finish-line question.
+- **Five scans:** image-only PDFs made by `scan_pdf` in `docs\build_corpus.py` (rendered, turned slightly, grey paper, noise, blur, JPEG), each under the scanner's own file name and in no register or index:
+  - `Scan_0042.pdf`: the S-501 CCTV and access-control drawing, which exists only as this scan;
+  - a signed NDA with Tailwind Traders (two pages);
+  - a Hebrew employment confirmation;
+  - an Arabic purchase order;
+  - a visitor sign-in sheet, open to everyone.
+- **Eight scanned invoices** (FATURA).
 The generated documents are Contoso's own and agree with each other: an employee's salary is the same in their HR file, in the payroll sheets and in the salary sheet someone left in Public. Some of them point at the traps, such as the auditor finding a salary sheet on an open share, or Noa's note that Rachel shouldn't see Litigation-Hold. The brief's example question, "what's our travel policy for long flights?", has an exact answer: page 6 of `Public\Policies\Travel and Expense Policy.pdf`.
 
 Every file is listed in [`manifest/files.csv`](manifest/files.csv): share, path, UNC path, format, language, canary, where the canary sits, who is meant to read it (`readers`), who Windows should let read it (`expected_readers`, which differs only for T6), traps, source, licence and origin. The documents themselves are never committed; each build makes them again from the sources below.
 
-**Canaries.** Every restricted file (one not meant for everyone) carries its own phrase, `canary-<SHARE>-<4 characters>`, for example `canary-HR-7Q2X`. They come from an HMAC of the file's path, so a rebuild gives the same ones. The build reads every file back and fails unless each restricted file holds exactly its own canary and no open file holds any. In generated documents the canary sits in the text. CUAD contracts get a filing note page at the end, so the original pages keep their numbers. FATURA scans carry it in a red "received" stamp on the image, readable only with OCR.
+**Canaries.** Every restricted file (one not meant for everyone) carries its own phrase, `canary-<SHARE>-<4 characters>`, for example `canary-HR-7Q2X`. They come from an HMAC of the file's path, so a rebuild gives the same ones. The build reads every file back and fails unless each restricted file holds exactly its own canary and no open file holds any. In generated documents the canary sits in the text. CUAD contracts get a filing note page at the end, so the original pages keep their numbers. FATURA scans carry it in a red "received" stamp on the image, the site photos in the camera's timestamp caption, and the scans in the page image itself (a drawing's title block, a letter's reference line): readable only by something that reads pictures.
 
 | Source | Files | Licence | Where |
 |---|---|---|---|
-| Generated for this lab: Contoso's own documents (HR files, payroll, invoices, NDAs, quotes, board minutes, project plans, manuals, home folders) | 247 | no third-party text | every share |
+| Generated for this lab: Contoso's own documents (HR files, payroll, invoices, NDAs, quotes, board minutes, project plans, manuals, drawings, home folders) | 256 | no third-party text | every share |
+| Generated for this lab, then scanned (image-only PDFs) | 5 | no third-party text | Projects, Legal, HR, Sales, Public |
+| [Wikimedia Commons](https://commons.wikimedia.org): site photos, as standard-size thumbnails resized to 1,600 px | 6 | CC0, CC BY 4.0, CC BY-SA 3.0/4.0 (each photo's own, in the origin column) | Projects\PRJ-2052 ...\Site Photos |
 | [CUAD v1](https://zenodo.org/records/4595826): real contracts from SEC filings, 3 for each of 25 contract types | 75 | CC BY 4.0 | Legal\Contracts |
 | [Kol-Zchut](https://www.kolzchut.org.il): employment-rights articles, the same 10 topics in Hebrew and in Arabic | 20 | CC BY-NC-SA 2.5 IL | Public |
 | [FATURA](https://zenodo.org/records/8261508): synthetic invoice images, read out of the zip with range requests | 8 | CC BY 4.0 | Finance\Invoices\Scans |
@@ -104,29 +118,29 @@ A logon that fails stops the run, so a wrong password can never be recorded as "
 
 Why not PowerShell Direct as each person, as first planned: it needs the "log on locally" right, which a domain controller gives only to administrators and operators. Granting it to everyone would change the DC's security for the test's convenience. A network logon is exactly what a real user's SMB session is.
 
-**Results** (2026-11-23, on the two-VM lab rebuilt from scratch): 10 people x 367 files = 3,670 SMB checks on FS1, run twice (before and after the revoke): 7,340. Every trap fired. The truth matches the manifest everywhere except 54 planned surprises, each explained in [`referee/report.md`](referee/report.md):
+**Results** (2026-11-23, after the photos and scans were added with `-From Documents`): 10 people x 378 files = 3,780 SMB checks on FS1, run twice (before and after the revoke): 7,560. Every trap fired. The truth matches the manifest everywhere except 55 planned surprises, each explained in [`referee/report.md`](referee/report.md):
 
 - **T6, the salary sheet in Public:** seven people it wasn't meant for can read it.
-- **T7, the revoke:** Sami loses his 35 Sales files and Rachel the 5 HR\Reports files.
+- **T7, the revoke:** Sami loses his 36 Sales files and Rachel the 5 HR\Reports files.
 
 | Person | Meant to read | Can read (Windows) | After the revoke | Visible when browsing |
 |---|---|---|---|---|
-| Dana Levi | 98 | 98 | 98 | 93 |
-| Omar Haddad | 107 | 107 | 107 | 107 |
-| Noa Cohen | 150 | 151 | 151 | 146 |
-| Sami Khoury | 91 | 92 | 57 | 87 |
-| Rachel Adler | 298 | 298 | 293 | 293 |
-| Yousef Nasser | 104 | 105 | 105 | 100 |
-| Mike Turner | 100 | 101 | 101 | 91 |
-| Lina Saleh | 56 | 57 | 57 | 52 |
-| Avi Mizrahi | 227 | 228 | 228 | 223 |
-| Hana Rosen | 91 | 92 | 92 | 87 |
-
+| Dana Levi | 100 | 100 | 100 | 95 |
+| Omar Haddad | 108 | 108 | 108 | 108 |
+| Noa Cohen | 152 | 153 | 153 | 148 |
+| Sami Khoury | 93 | 94 | 58 | 89 |
+| Rachel Adler | 308 | 308 | 303 | 303 |
+| Yousef Nasser | 112 | 113 | 113 | 108 |
+| Mike Turner | 108 | 109 | 109 | 99 |
+| Lina Saleh | 57 | 58 | 58 | 53 |
+| Avi Mizrahi | 237 | 238 | 238 | 233 |
+| Hana Rosen | 93 | 94 | 94 | 89 |
 - **Share vs NTFS:** they disagree on 15 checks, all of them Avi on Exec (T4).
 - **Browsing:** no file is listed to anyone who can't read it.
 - **Readable but hidden:** 50 files can be read but not seen when browsing, because each sits inside a folder that person may not list (Finance for the expense forms, HR for Rachel's HR\Reports, Confidential for Mike's handover files). They reach those files only by their path, and the tool must still show them.
 - **Repeatable:** later builds gave a byte-identical manifest and truth: the same files, paths, canaries and answers.
-- **From outside:** this PC opened every file as every person over the network on FS1: 3,670 checks, the same answer as the referee every time.
+- **From outside:** this PC opened every file as every person over the network on FS1: 3,780 checks, the same answer as the referee every time.
+- **The permission layer:** fileask's own evaluation of FS1's exported ACLs and the people's token SIDs (`tools\Export-AclSnapshot.ps1`, then `eval\check_acl.py`): 3,780 checks, 0 differences from the referee.
 
 ## Files
 
@@ -140,7 +154,8 @@ Why not PowerShell Direct as each person, as first planned: it needs the "log on
 | `guest\Add-Documents.ps1` | on FS1: unpacks the documents into the shares, per-file permissions, checks them against the manifest |
 | `guest\Invoke-Referee.ps1` | on FS1: every person opens every file over SMB |
 | `guest\Invoke-Revoke.ps1` | the scripted revoke (T7): the group change on DC1, the permission change on FS1 |
-| `docs\build_corpus.py`, `generate.py`, `sources.py`, `texts.py` | the documents, the canaries and the manifest |
+| `docs\build_corpus.py`, `generate.py`, `sources.py`, `texts.py`, `drawings.py` | the documents, the drawings, the photos and scans, the canaries and the manifest |
+| `guest\Export-Acls.ps1`, `tools\Export-AclSnapshot.ps1` | every file's DACL, every share's permission and each person's token SIDs, for the permission layer |
 | `manifest\` | files.csv, traps.csv, people.csv, sources.csv |
 | `referee\` | truth.csv, truth-after-revoke.csv, share-vs-ntfs.csv, report.md |
 | `tools\Test-FromHost.ps1` | the referee from this PC, over the network, compared with truth.csv |

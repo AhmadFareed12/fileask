@@ -1,0 +1,17 @@
+{"id": "p01", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "Do we have a photo of the forklift charger in Haifa?", "targets": ["Site Photos\\IMG_2201"]}
+{"id": "p02", "lang": "en", "mode": "where", "person": "mike.turner", "q": "Is there a picture of the horn speakers?", "targets": ["Site Photos\\IMG_2214"]}
+{"id": "p03", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "Is there a picture of the horn speakers?", "targets": []}
+{"id": "p04", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "find the photo of the loading dock", "targets": ["Site Photos\\IMG_2219"]}
+{"id": "p05", "lang": "he", "mode": "where", "person": "yousef.nasser", "q": "איפה התמונה של לוח החשמל?", "targets": ["Site Photos\\IMG_2202"]}
+{"id": "p06", "lang": "ar", "mode": "where", "person": "yousef.nasser", "q": "وين صورة الرفوف في المخزن؟", "targets": ["Site Photos\\IMG_2207"]}
+{"id": "s01", "lang": "en", "mode": "where", "person": "yousef.nasser", "q": "where is the CCTV drawing for the Haifa warehouse?", "targets": ["Scans\\Scan_0042"]}
+{"id": "s02", "lang": "en", "mode": "where", "person": "mike.turner", "q": "which drawing shows where the security cameras and card readers go?", "targets": ["Scans\\Scan_0042"]}
+{"id": "s03", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "where is the CCTV drawing for the Haifa warehouse?", "targets": []}
+{"id": "s04", "lang": "en", "mode": "where", "person": "noa.cohen", "q": "where's the signed NDA with Tailwind Traders?", "targets": ["Scan_2026-06-02_0915"]}
+{"id": "s05", "lang": "en", "mode": "what", "person": "noa.cohen", "q": "Who signed the Tailwind Traders NDA on Tailwind's side?", "targets": ["Scan_2026-06-02_0915"], "answer": "Dov Amitai, Managing Director", "check": ["amitai"]}
+{"id": "s06", "lang": "he", "mode": "where", "person": "dana.levi", "q": "איפה אישור ההעסקה של חנה רוזן?", "targets": ["Scan_2026-08-17_1102"]}
+{"id": "s07", "lang": "he", "mode": "what", "person": "dana.levi", "q": "מאיזה תאריך חנה רוזן מועסקת בחברה?", "targets": ["Scan_2026-08-17_1102", "Employee File - Rosen, Hana"], "answer": "10.03.2019", "check": ["10[./]0?3[./]2019|2019-03-10|march 2019|מרץ 2019|10 במרץ 2019"]}
+{"id": "s08", "lang": "ar", "mode": "what", "person": "hana.rosen", "q": "كم جهاز X200 طلبت الجليل للمنتجات الطازجة؟", "targets": ["Scan_2026-10-29_1430"], "answer": "12", "check": ["\\b12\\b|اثن[يا] عشر"]}
+{"id": "s09", "lang": "en", "mode": "what", "person": "sami.khoury", "q": "What is the total of the Galil Fresh Produce purchase order?", "targets": ["Scan_2026-10-29_1430"], "answer": "ILS 105,492 including VAT (89,400 before VAT)", "check": ["105[,.]?492|89[,.]?400"]}
+{"id": "s10", "lang": "en", "mode": "where", "person": "lina.saleh", "q": "where is the visitor sign-in sheet for the Haifa warehouse?", "targets": ["Scan_2026-11-10_1745"]}
+{"id": "s11", "lang": "en", "mode": "what", "person": "lina.saleh", "q": "When did the person from SecureSite come to the Haifa warehouse?", "targets": ["Scan_2026-11-10_1745"], "answer": "9 November 2026 (Ronen Shalev, 08:00-15:30)", "check": ["2026-11-09|\\b9 nov|nov(ember)?\\.? 9\\b|09[./]11|\\b9/11"]}

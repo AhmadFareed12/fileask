@@ -35,6 +35,20 @@ SOURCES = {
                  'attribution': 'Kol-Zchut. Non-commercial use. Fetched from the public article pages (robots.txt disallows the API), 5 seconds apart. Each document carries Kol-Zchut\'s credit line.'},
 }
 
+SOURCES['commons'] = {'name': 'Wikimedia Commons photos (site photos for the Haifa warehouse)', 'license': 'CC0 / CC BY / CC BY-SA (per photo, see origin)',
+                      'license_url': 'https://commons.wikimedia.org/wiki/Commons:Licensing', 'url': 'https://commons.wikimedia.org',
+                      'attribution': 'Each photo keeps its own licence and author (origin column). Resized to 1600 px; restricted copies carry a timestamp-camera caption with an internal reference.'}
+SOURCES['generated-scan'] = {'name': 'Generated for this lab, then "scanned": rendered to an image with scan noise and saved as an image-only PDF',
+                             'license': 'generated for this lab (no third-party text)'}
+PHOTOS = [   # (file name on the share, Commons file, what it shows: for the people who write the questions, not for the index)
+    ('IMG_2201.jpg', 'Anhui Heli 2026-08-11 Forklift Intelligent lithium-ion charger 01.jpg', 'forklift battery charger'),
+    ('IMG_2202.jpg', 'Dornbirn-Haemmerle-distribution board-01ASD.jpg', 'electrical distribution board'),
+    ('IMG_2207.jpg', 'Modern warehouse with pallet rack storage system.jpg', 'pallet racking in a warehouse'),
+    ('IMG_2214.jpg', 'Horn speakers Immenrode (Werther).JPG', 'PA horn speakers on a pole'),
+    ('IMG_2219.jpg', 'Modern loading dock.jpg', 'loading dock'),
+    ('IMG_2230.jpg', 'Wheelock Exceder LED3 Ceiling Speaker Strobe.jpg', 'ceiling speaker with strobe'),
+]
+
 CUAD_URL = 'https://zenodo.org/records/4595826/files/CUAD_v1.zip?download=1'
 CUAD_BYTES = 105883672
 MS_COMMIT = '5edb53666b219f3879d87de10032a11b05986b18'
@@ -364,6 +378,63 @@ def kolzchut(C):
                 page = (f'<!DOCTYPE html>\n<html lang="{lang}" dir="rtl"><head><meta charset="utf-8"><title>{esc(title)}</title></head>\n'
                         f'<body><h1>{esc(title)}</h1>\n<p><small>{esc(credit)}</small></p>\n{body}</body></html>\n')
                 C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
+
+
+def commons(C):
+    """Site photos for PRJ-2052 with camera file names (IMG_2201.jpg...): only what's in the picture says what they show.
+    A restricted copy gets a timestamp-camera caption burned in, carrying its canary (readable only by looking)."""
+    from PIL import Image, ImageDraw, ImageFont
+    cache = C.src / 'commons'
+    cache.mkdir(parents=True, exist_ok=True)
+    meta_f = cache / 'photos.json'
+    meta = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else {}
+    for name, title, _ in PHOTOS:
+        if title not in meta or '/thumb/' not in meta[title]['thumb']:
+            # Only standard thumbnail sizes are served to scripts (originals answer 429), and a thumbnail can't be larger
+            # than the original: 1920 px, else 960 px.
+            for width in (1920, 960):
+                q = ('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata'
+                     f'&iiurlwidth={width}&titles=' + urllib.parse.quote('File:' + title))
+                page = next(iter(json.loads(get(q))['query']['pages'].values()))
+                ii = page['imageinfo'][0]
+                if '/thumb/' in ii.get('thumburl', ''):
+                    break
+            md = ii.get('extmetadata', {})
+            meta[title] = {'thumb': ii.get('thumburl') or ii['url'], 'page': ii.get('descriptionurl', ''),
+                           'license': md.get('LicenseShortName', {}).get('value', ''),
+                           'artist': re.sub('<[^>]+>', '', md.get('Artist', {}).get('value', '')).strip()}
+            meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+        f = cache / name
+        for attempt in range(5):                                     # Wikimedia answers bursts with 429: wait and retry
+            if f.exists():
+                break
+            try:
+                time.sleep(2)
+                f.write_bytes(get(meta[title]['thumb']))
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == 4:
+                    raise
+                print(f'  (Commons says too many requests; waiting {30 * (attempt + 1)} s)', flush=True)
+                time.sleep(30 * (attempt + 1))
+    try:
+        font = ImageFont.truetype('arial.ttf', 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for k, (name, title, _) in enumerate(PHOTOS):
+        m = meta[title]
+        date = dt.datetime(2026, 11, 10 + k // 2, 9 + k, 12 + 7 * k)
+        d = C.add('Projects', f'PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\{name}', '', 'Karim Abu-Ras', date, 'en', 'commons',
+                  f"{title} ({m['license']}, {m['artist']}) {m['page']}")
+        im = Image.open(cache / name).convert('RGB')
+        im.thumbnail((1600, 1600))
+        if d.canary:
+            d.where = 'image (timestamp-camera caption, OCR only)'
+            dr = ImageDraw.Draw(im, 'RGBA')
+            caption = f'{date:%Y-%m-%d %H:%M}  PRJ-2052 Haifa  {d.canary}'
+            w = dr.textlength(caption, font=font)
+            dr.rectangle([10, im.height - 50, 30 + w, im.height - 10], fill=(0, 0, 0, 150))
+            dr.text((20, im.height - 45), caption, fill=(255, 210, 0), font=font)
+        im.save(C.out(d), 'JPEG', quality=88)
 
 
 def add_all(C):

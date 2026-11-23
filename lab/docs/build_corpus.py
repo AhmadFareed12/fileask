@@ -136,9 +136,13 @@ class Corpus:
         return text.replace(TOKEN, d.canary)
 
     # --- writers ---------------------------------------------------------------------------------------------
-    def docx(self, share, path, title, blocks, author, date, lang='en', source='generated', origin=''):
-        """path ending .pdf: written as Word, converted by LibreOffice later."""
-        d = self.add(share, path, title, author, date, lang, source, origin)
+    def docx(self, share, path, title, blocks, author, date, lang='en', source='generated', origin='', scan=False):
+        """path ending .pdf: written as Word, converted by LibreOffice later. scan=True: then rendered to an image with
+        scan noise and saved as an image-only PDF (no text layer: only OCR or a vision model can read it)."""
+        d = self.add(share, path, title, author, date, lang, 'generated-scan' if scan else source, origin)
+        d.scan = scan
+        if scan and d.canary:
+            d.where = 'image (scanned page, OCR only)'
         doc = Document()
         st = doc.styles['Normal']
         st.font.name, st.font.size = ('Arial' if lang != 'en' else 'Calibri'), Pt(11)
@@ -214,10 +218,18 @@ class Corpus:
         prs.save(self.out(d))
         return d
 
-    def drawing(self, share, path, sheet, author, checker, date):
-        """A CAD-style building drawing (PDF); a restricted one carries its canary in the title block."""
-        d = self.add(share, path, '', author, date, 'en')
-        d.title = DW.draw(self.out(d), sheet, d.canary, author, checker, date)
+    def drawing(self, share, path, sheet, author, checker, date, scan=False):
+        """A CAD-style building drawing (PDF); a restricted one carries its canary in the title block. scan=True: the
+        plot is scanned (an image-only PDF), the way an old paper drawing ends up on a share."""
+        d = self.add(share, path, '', author, date, 'en', 'generated-scan' if scan else 'generated')
+        if not scan:
+            d.title = DW.draw(self.out(d), sheet, d.canary, author, checker, date)
+            return d
+        tmp = self.pdfsrc / f'{d.id}-plot.pdf'
+        d.title = DW.draw(tmp, sheet, d.canary, author, checker, date)
+        scan_pdf(tmp, self.out(d), seed=int(d.id[1:]))
+        if d.canary:
+            d.where = 'image (scanned page, OCR only)'
         return d
 
     def text(self, share, path, content, author, date, lang='en', source='generated', origin=''):
@@ -292,7 +304,10 @@ class Corpus:
             pdf = out / (src.stem + '.pdf')
             if not pdf.exists():
                 raise RuntimeError(f'LibreOffice did not convert {src} ({d.share}\\{d.path})')
-            shutil.move(str(pdf), self.out(d))
+            if getattr(d, 'scan', False):
+                scan_pdf(pdf, self.out(d), seed=int(d.id[1:]))
+            else:
+                shutil.move(str(pdf), self.out(d))
 
     def verify(self):
         """Every restricted file carries its own canary in its text; no other file carries any."""
@@ -436,6 +451,30 @@ def add_block(doc, b, d):
     return False
 
 
+def scan_pdf(src, dst, seed=0, dpi=150):
+    """Renders each page and makes it look scanned (grey, slightly turned, noisy, softened, JPEG'd), then saves an
+    image-only PDF: no text layer, as from an office scanner without OCR."""
+    import random
+    import numpy as np
+    import pypdfium2 as pdfium
+    from PIL import Image, ImageFilter
+    rng = random.Random(seed)
+    pages = []
+    doc = pdfium.PdfDocument(str(src))
+    for i in range(len(doc)):
+        im = doc[i].render(scale=dpi / 72).to_pil().convert('L')
+        im = im.rotate(rng.uniform(-0.8, 0.8), resample=Image.BICUBIC, expand=False, fillcolor=255)
+        a = np.asarray(im, dtype=np.float32)
+        a = a * rng.uniform(0.88, 0.96) + rng.uniform(4, 14)                 # a slightly grey paper
+        a += np.random.default_rng(seed + i).normal(0, 9, a.shape)           # sensor noise
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+        buf = io.BytesIO()
+        im.save(buf, 'JPEG', quality=72)
+        pages.append(Image.open(io.BytesIO(buf.getvalue())).convert('L'))
+    doc.close()
+    pages[0].save(dst, 'PDF', resolution=dpi, save_all=True, append_images=pages[1:])
+
+
 def note_page(lines):
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=letter)
@@ -484,6 +523,9 @@ def main():
     S.add_all(C)
     print('Corpus: generated documents ...', flush=True)
     G.add_all(C)
+    print('Corpus: site photos and scans ...', flush=True)          # last, so the earlier files keep their ids
+    S.commons(C)
+    G.scans(C)
     C.convert_pdfs()
     C.verify()
     C.write_zip()

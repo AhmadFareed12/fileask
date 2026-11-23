@@ -27,7 +27,7 @@ SYSTEM = (
 TASK = {
     'where': "The employee is looking for a file. Say which file matches what they describe (give its name), and in "
              "one short sentence why, based on what the passage shows. The file must be the kind of document they describe "
-             "(a drawing or blueprint, a contract, a form, minutes...), not just a file that uses the same word. If no passage "
+             "(a drawing or blueprint, a photo, a contract, a form, minutes...), not just a file that uses the same word. If no passage "
              "matches, found is false.",
     'what': "Answer the question in one to three short sentences, with the exact figures, names or dates from the passages.",
 }
@@ -48,7 +48,8 @@ def passages_block(hits, max_chars=1700):
     out = []
     for i, h in enumerate(hits, 1):
         body = ' '.join(h['text'].split('\n', 1)[-1].split())[:max_chars]
-        out.append(f"[P{i}] file: {h['file'].split(chr(92))[-1]} ({h['loc']})\n{body}")
+        kind = f", {h['type']}" if h.get('type') else ''
+        out.append(f"[P{i}] file: {h['file'].split(chr(92))[-1]} ({h['loc']}{kind})\n{body}")
     return '\n\n'.join(out)
 
 

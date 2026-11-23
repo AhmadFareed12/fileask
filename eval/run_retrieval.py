@@ -58,12 +58,19 @@ def main():
     ap.add_argument('--questions', default=str(ROOT / 'eval' / 'dev.jsonl'))
     ap.add_argument('--pipelines', default='bm25,dense,hybrid')
     ap.add_argument('--rebuild', action='store_true')
+    ap.add_argument('--vision', default='qwen3.5:2b-q4_K_M', help="reader for photos and scans; 'none' to skip them")
+    ap.add_argument('--vision-cache', default=r'G:\Lab\cache\fileask\vision-cache')
+    ap.add_argument('--photo-model', default='gemma4:e4b-it-qat', help="describes photos (objects); 'none' to leave it to the reader")
     a = ap.parse_args()
 
     files, readable = lab_files()
     if a.rebuild or not (Path(a.index) / 'meta.json').exists():
         print('indexing', len(files), 'files ...', flush=True)
-        print(json.dumps(build(a.corpus, files, a.index, a.model)), flush=True)
+        reader = None
+        if a.vision != 'none':
+            from fileask.vision import Reader
+            reader = Reader(a.vision, a.vision_cache, photo_model=None if a.photo_model == 'none' else a.photo_model)
+        print(json.dumps(build(a.corpus, files, a.index, a.model, reader)), flush=True)
     s = Searcher(a.index, readable)
     keys = [f"{f['share']}\\{f['path']}" for f in files]
     qs = [json.loads(l) for l in open(a.questions, encoding='utf-8') if l.strip()]
@@ -83,7 +90,7 @@ def main():
             file_rank = next((i for i, r in enumerate(res, 1) if any(r['file'] == f for f, _ in targets)), 0)
             rows.append(dict(id=q['id'], lang=q['lang'], mode=q['mode'], person=q['person'], pipeline=p, has_target=bool(targets),
                              rank=rank, file_rank=file_rank, ms=round(ms), top=res[0]['file'] if res else '',
-                             top_score=res[0]['score'] if res else 0, hit_score=res[rank - 1]['score'] if rank else 0))
+                             top_score=float(res[0]['score']) if res else 0.0, hit_score=float(res[rank - 1]['score']) if rank else 0.0))
 
     def score(sel):
         sel = [r for r in sel if r['has_target']]
