@@ -529,6 +529,7 @@ def main():
     print("Corpus: the frozen test set's own files ...", flush=True)
     S.commons_test(C)
     G.test_files(C)
+    G.test2_files(C)
     C.convert_pdfs()
     C.verify()
     C.write_zip()

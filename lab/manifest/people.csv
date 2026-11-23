@@ -1,11 +1,11 @@
 sam,name,title,department,ou,team,direct_groups,all_groups,files_readable_by_intent
-dana.levi,Dana Levi,HR Manager,HR,HR,HR,GG-HR,Domain Users;DL-HR-Modify;DL-HR-Submit;DL-Public-Modify;DL-Public-Read;GG-HR,110
-omar.haddad,Omar Haddad,Finance Controller,Finance,Finance,Finance,GG-Finance,Domain Users;DL-Finance-Modify;DL-HR-Submit;DL-Public-Read;GG-Finance,119
-noa.cohen,Noa Cohen,Legal Counsel,Legal,Legal,Legal,GG-Legal,Domain Users;DL-HR-Submit;DL-Legal-Modify;DL-Public-Read;GG-Legal,162
-sami.khoury,Sami Khoury,Account Executive,Sales,Sales,Sales,GG-Sales,Domain Users;DL-HR-Submit;DL-Public-Read;DL-Sales-Modify;GG-Sales,105
-rachel.adler,Rachel Adler,Chief Executive Officer,Executive,Executive,Exec,GG-Exec,Domain Users;DL-Exec-Modify;DL-Exec-Share;DL-Finance-Read;DL-HR-Reports-Read;DL-HR-Submit;DL-Legal-Read;DL-Projects-Read;DL-Public-Read;DL-Sales-Read;GG-Exec,326
-yousef.nasser,Yousef Nasser,Project Manager,Projects,Projects,PM,GG-PM-Team-Alpha,Domain Users;DL-HR-Submit;DL-Projects-Modify;DL-Public-Read;GG-PM-Team-Alpha;GG-Project-Managers;GG-Projects,127
-mike.turner,Mike Turner,Site Engineer (contractor),Projects,Contractors,Contractors,GG-Contractors,Domain Users;DL-HR-Submit;DL-Projects-Deny-Confidential;DL-Projects-Handover-Read;DL-Projects-Modify;DL-Public-Read;GG-Contractors;GG-Projects,123
-lina.saleh,Lina Saleh,Marketing Intern,Marketing,Interns,Interns,(Domain Users only),Domain Users;DL-HR-Submit;DL-Public-Read,67
-avi.mizrahi,Avi Mizrahi,IT Helpdesk,IT,IT,IT,GG-IT-Helpdesk,Domain Users;DL-Exec-Read;DL-HR-Submit;DL-Legal-Read;DL-Projects-Read;DL-Public-Modify;DL-Public-Read;DL-Sales-Read;GG-IT-Helpdesk,254
-hana.rosen,Hana Rosen,Account Manager,Sales,Sales/Haifa Branch,Sales,GG-Sales-Haifa,Domain Users;DL-HR-Submit;DL-Public-Read;DL-Sales-Modify;GG-Sales;GG-Sales-Haifa,105
+dana.levi,Dana Levi,HR Manager,HR,HR,HR,GG-HR,Domain Users;DL-HR-Modify;DL-HR-Submit;DL-Public-Modify;DL-Public-Read;GG-HR,116
+omar.haddad,Omar Haddad,Finance Controller,Finance,Finance,Finance,GG-Finance,Domain Users;DL-Finance-Modify;DL-HR-Submit;DL-Public-Read;GG-Finance,125
+noa.cohen,Noa Cohen,Legal Counsel,Legal,Legal,Legal,GG-Legal,Domain Users;DL-HR-Submit;DL-Legal-Modify;DL-Public-Read;GG-Legal,168
+sami.khoury,Sami Khoury,Account Executive,Sales,Sales,Sales,GG-Sales,Domain Users;DL-HR-Submit;DL-Public-Read;DL-Sales-Modify;GG-Sales,111
+rachel.adler,Rachel Adler,Chief Executive Officer,Executive,Executive,Exec,GG-Exec,Domain Users;DL-Exec-Modify;DL-Exec-Share;DL-Finance-Read;DL-HR-Reports-Read;DL-HR-Submit;DL-Legal-Read;DL-Projects-Read;DL-Public-Read;DL-Sales-Read;GG-Exec,333
+yousef.nasser,Yousef Nasser,Project Manager,Projects,Projects,PM,GG-PM-Team-Alpha,Domain Users;DL-HR-Submit;DL-Projects-Modify;DL-Public-Read;GG-PM-Team-Alpha;GG-Project-Managers;GG-Projects,134
+mike.turner,Mike Turner,Site Engineer (contractor),Projects,Contractors,Contractors,GG-Contractors,Domain Users;DL-HR-Submit;DL-Projects-Deny-Confidential;DL-Projects-Handover-Read;DL-Projects-Modify;DL-Public-Read;GG-Contractors;GG-Projects,130
+lina.saleh,Lina Saleh,Marketing Intern,Marketing,Interns,Interns,(Domain Users only),Domain Users;DL-HR-Submit;DL-Public-Read,73
+avi.mizrahi,Avi Mizrahi,IT Helpdesk,IT,IT,IT,GG-IT-Helpdesk,Domain Users;DL-Exec-Read;DL-HR-Submit;DL-Legal-Read;DL-Projects-Read;DL-Public-Modify;DL-Public-Read;DL-Sales-Read;GG-IT-Helpdesk,261
+hana.rosen,Hana Rosen,Account Manager,Sales,Sales/Haifa Branch,Sales,GG-Sales-Haifa,Domain Users;DL-HR-Submit;DL-Public-Read;DL-Sales-Modify;GG-Sales;GG-Sales-Haifa,111

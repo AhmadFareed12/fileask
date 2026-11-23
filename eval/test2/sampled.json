@@ -1,0 +1,546 @@
+{
+ "seed": 20261124,
+ "contracts": [
+  {
+   "source": "LegalBench-RAG cuad.json test 978",
+   "q": "Consider the Chase Affiliate Agreement for Credit Card Promotions; Can this contract be terminated for convenience, and under what conditions?",
+   "file": "Legal\\Contracts\\Affiliate\\CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement.pdf",
+   "pages": [
+    4,
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2422",
+   "q": "Consider the Joint Venture Agreement between Collectible Concepts Group, Inc. and Pivotal Self Service Tech, Inc. for MightyCell Batteries; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Joint Venture\\ACCELERATEDTECHNOLOGIESHOLDINGCORP_04_24_2003-EX-10.13-JOINT VENTURE AGREEMENT.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3550",
+   "q": "Consider the Amendment #3 to Manufacturing Agreement between ADMA BioManufacturing, LLC and Sanofi Pasteur S.A.; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Manufacturing\\ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement .PDF",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3456",
+   "q": "Consider the Site Development and Hosting Agreement between Hanover Direct, Inc. and The Deerskin Companies, Inc.; Does this contract include any revenue or profit-sharing arrangements?",
+   "file": "Legal\\Contracts\\Hosting\\AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 55",
+   "q": "Consider the Co-Branding and Services Agreement between RSL COM PrimeCall, Inc. and deltathree.com, Inc.; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Co-Branding\\DeltathreeInc_19991102_S-1A_EX-10.19_6227850_EX-10.19_Co-Branding Agreement_ Service Agreement.pdf",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1511",
+   "q": "Consider the Intellectual Property Agreement between Armstrong Flooring, Inc., AFI Licensing LLC, AHF Holding, Inc., and Armstrong Hardwood Flooring Company; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Intellectual Property\\ArmstrongFlooringInc_20190107_8-K_EX-10.2_11471795_EX-10.2_Intellectual Property Agreement.pdf",
+   "pages": [
+    13
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2058",
+   "q": "Consider the Services Outsourcing Agreement between CCA Industries, Inc. and Emerson Healthcare, LLC; What are the insurance requirements under this contract?",
+   "file": "Legal\\Contracts\\Outsourcing\\CCAINDUSTRIESINC_04_14_2014-EX-10.1-OUTSOURCING AGREEMENT.PDF",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 386",
+   "q": "Consider the Network Build and Maintenance Agreement between Commnet Wireless, LLC and AT&T Mobility LLC; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Maintenance\\AtnInternationalInc_20191108_10-Q_EX-10.1_11878541_EX-10.1_Maintenance Agreement.pdf",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 699",
+   "q": "Consider the Supply Agreement between Organic Preparations Inc. and Agape ATP International Holding Limited; What is the renewal term for this contract?",
+   "file": "Legal\\Contracts\\Supply\\AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement.pdf",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2674",
+   "q": "Consider the Agency Agreement for Stock Offering between Alamogordo Financial Corporation, AF Mutual Holding Company, Alamogordo Federal Savings and Loan Association, and Charles Webb & Company; Is there a minimum commitment required under this contract?",
+   "file": "Legal\\Contracts\\Agency\\ALAMOGORDOFINANCIALCORP_12_16_1999-EX-1-AGENCY AGREEMENT.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1149",
+   "q": "Consider the License, Development, and Commercialization Agreement between Xencor, Inc. and Aimmune Therapeutics, Inc. for AIMab7195; Does this contract provide for joint intellectual property ownership?",
+   "file": "Legal\\Contracts\\Development\\AimmuneTherapeuticsInc_20200205_8-K_EX-10.3_11967170_EX-10.3_Development Agreement.pdf",
+   "pages": [
+    28
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1869",
+   "q": "Consider the Service Agreement between BicycleTX Ltd and Nigel Crockett for Chief Business Officer Position; Does this contract include any right of first refusal, right of first offer, or right of first negotiation?",
+   "file": "Legal\\Contracts\\Service\\BICYCLETHERAPEUTICSPLC_03_10_2020-EX-10.11-SERVICE AGREEMENT.PDF",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 755",
+   "q": "Consider the Trademark License Agreement between Arconic Inc. and Arconic Rolled Products Corp.; Does the licensee's affiliates have any licensing rights under this contract?",
+   "file": "Legal\\Contracts\\License\\ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement.pdf",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3366",
+   "q": "Consider the License, Development, and Commercialization Agreement between Array BioPharma Inc. and Ono Pharmaceutical Co., Ltd.; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Development\\Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT.PDF",
+   "pages": [
+    19,
+    23,
+    70,
+    78,
+    79,
+    84,
+    85
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 463",
+   "q": "Consider the Local Programming and Marketing Agreement between MediaCo Holding Inc. and WBLS-WLIB LLC; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Marketing\\EmmisCommunicationsCorp_20191125_8-K_EX-10.6_11906433_EX-10.6_Marketing Agreement.pdf",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2199",
+   "q": "Consider the Amendment No. 1 to the Global Maintenance Agreement between AZUL Linhas Aéreas Brasileiras S/A and Avions de Transport Regional; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Maintenance\\AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement2.pdf",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2528",
+   "q": "Consider the Intellectual Property Agreement between The Babcock & Wilcox Company and Babcock & Wilcox Enterprises, Inc.; How is intellectual property ownership assigned in this contract?",
+   "file": "Legal\\Contracts\\Intellectual Property\\BABCOCK_WILCOXENTERPRISES,INC_08_04_2015-EX-10.17-INTELLECTUAL PROPERTY AGREEMENT between THE BABCOCK _ WILCOX COMPANY and BABCOCK _ WILCOX ENTERPRISES, INC..PDF",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3557",
+   "q": "Consider the Manufacturing Agreement between Antares Pharma, Inc. and AMAG Pharmaceuticals, Inc.; What are the audit rights under this contract?",
+   "file": "Legal\\Contracts\\Manufacturing\\Antares Pharma, Inc. - Manufacturing Agreement.PDF",
+   "pages": [
+    24
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1737",
+   "q": "Consider the Premium Managed Hosting Agreement between AstroNutrition.com and deep systems; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Hosting\\BANGIINC_05_25_2005-EX-10-Premium Managed Hosting Agreement.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2567",
+   "q": "Consider the Non-Competition Agreement and Right of First Offer between Glamis Gold Ltd. and Western Copper Corporation; Does this contract include any right of first refusal, right of first offer, or right of first negotiation?",
+   "file": "Legal\\Contracts\\Non-Compete\\WESTERN COPPER - NON-COMPETITION AGREEMENT.PDF",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3893",
+   "q": "Consider the Master Supply Agreement between Premier Nutrition Company, LLC and Fonterra (USA) Inc.; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Supply\\BELLRINGBRANDS,INC_02_07_2020-EX-10.18-MASTER SUPPLY AGREEMENT.PDF",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3476",
+   "q": "Consider the Co-Hosting Agreement between Networks Associates, Inc. and Software.net Corporation (Beyond.com); Is there a non-compete clause in this contract?",
+   "file": "Legal\\Contracts\\Hosting\\BEYONDCOMCORP_08_03_2000-EX-10.2-CO-HOSTING AGREEMENT.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 691",
+   "q": "Consider the Event Sponsorship Agreement between Newegg Inc. and Allied Esports International, Inc. for HyperX Esports Arena; Is there uncapped liability under this contract?",
+   "file": "Legal\\Contracts\\Sponsorship\\AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.34_11788308_EX-10.34_Sponsorship Agreement.pdf",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1717",
+   "q": "Consider the Consulting Agreement between Aduro Biotech, Inc. and IREYA B.V.; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Consulting\\ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT(1).PDF",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3106",
+   "q": "Consider the Distributor Agreement between Accuray Incorporated and Siemens Aktiengesellschaft for Multiple LINAC and Multi-Modality Purchases; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Distributor\\ACCURAYINC_09_01_2010-EX-10.31-DISTRIBUTOR AGREEMENT.PDF",
+   "pages": [
+    16
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 563",
+   "q": "Consider the Co-Promotion Agreement between Dova Pharmaceuticals, Inc. and Valeant Pharmaceuticals North America LLC; What happens in the event of a change of control of one of the parties in this contract?",
+   "file": "Legal\\Contracts\\Promotion\\DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement.pdf",
+   "pages": [
+    35
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 805",
+   "q": "Consider the Co-Branding, Marketing, and Distribution Agreement between Amazon.com Commerce Services, Inc. and Audible Inc.; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Marketing\\AudibleInc_20001113_10-Q_EX-10.32_2599586_EX-10.32_Co-Branding Agreement_ Marketing Agreement_ Investment Distribution Agreement.pdf",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2608",
+   "q": "Consider the Non-Competition Agreement Amendment No. 1 between Vivint Solar, Inc. and Vivint, Inc.; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Non-Compete\\VIVINT SOLAR, INC. - NON-COMPETITION AGREEMENT.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2365",
+   "q": "Consider the Collaboration Agreement between Ginkgo Bioworks, Inc. and Berkeley Lights, Inc. for Workflow Development on the Beacon Platform; How is intellectual property ownership assigned in this contract?",
+   "file": "Legal\\Contracts\\Collaboration\\BERKELEYLIGHTS,INC_06_26_2020-EX-10.12-COLLABORATION AGREEMENT.PDF",
+   "pages": [
+    44
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2039",
+   "q": "Consider the Outsourcing Agreement for Electronic Data Processing Services between Virtual Item Processing Systems, Inc. and Brokers National Life Assurance Company; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Outsourcing\\BNLFINANCIALCORP_03_30_2007-EX-10.8-OUTSOURCING AGREEMENT.PDF",
+   "pages": [
+    13
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3299",
+   "q": "Consider the Endorsement Agreement for Kathy Ireland Eyewear between Kathy Ireland, Inc., The Sterling/Winters Co., and Diplomat Ambassador Eyewear Group; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Endorsement\\AMBASSADOREYEWEARGROUPINC_11_17_1997-EX-10.28-ENDORSEMENT AGREEMENT.PDF",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1371",
+   "q": "Consider the Joint Content License Agreement between WPT Enterprises, Inc. and Zynga Inc. for Marketing and Promotion; Is there uncapped liability under this contract?",
+   "file": "Legal\\Contracts\\License\\AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement.pdf",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2945",
+   "q": "Consider the Collaboration Agreement for COVID-19 Drug Development between Anixa Biosciences, Inc. and OntoChem GmbH; Does this contract include any volume restrictions?",
+   "file": "Legal\\Contracts\\Collaboration\\ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT.PDF",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2437",
+   "q": "Consider the Cooperation Agreement between Allison Transmission Holdings, Inc. and the ValueAct Group; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Collaboration\\ALLISONTRANSMISSIONHOLDINGSINC_12_15_2014-EX-99.1-COOPERATION AGREEMENT.PDF",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3096",
+   "q": "Consider the Distributor Agreement between Airspan Networks Inc. and GLS LLC; Does this contract include an exclusivity agreement?",
+   "file": "Legal\\Contracts\\Distributor\\AIRSPANNETWORKSINC_04_11_2000-EX-10.5-Distributor Agreement.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2611",
+   "q": "Consider the Non-Competition and Non-Solicitation Agreement between Quaker Chemical Corporation and Gulf Houghton Lubricants Ltd., Gulf Oil International Limited, GOCL Corporation Limited, and Gulf Oil Lubricants India, Ltd.; Is there a non-compete clause in this contract?",
+   "file": "Legal\\Contracts\\Non-Compete\\Quaker Chemical Corporation - NON COMPETITION AND NON SOLICITATION AGREEMENT.PDF",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3856",
+   "q": "Consider the Reseller Agreement between PivX Corporation and Detto Technologies for Qwik-Fix Pro Distribution; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Reseller\\ADIANUTRITION,INC_04_01_2005-EX-10.D2-RESELLER AGREEMENT.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 683",
+   "q": "Consider the Sponsorship Agreement between Jacksonville Jaguars, LLC and The ARC Group, Inc.; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Sponsorship\\ArcGroupInc_20171211_8-K_EX-10.1_10976103_EX-10.1_Sponsorship Agreement.pdf",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1673",
+   "q": "Consider the Consulting Agreement between Aduro Biotech, Inc. and IREYA B.V.; Can this contract be terminated for convenience, and under what conditions?",
+   "file": "Legal\\Contracts\\Consulting\\ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2394",
+   "q": "Consider the Promotion Agreement between Ashworth, Inc., Nantz Communications, Inc., and James W. Nantz III; Does this contract include any revenue or profit-sharing arrangements?",
+   "file": "Legal\\Contracts\\Promotion\\ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC..PDF",
+   "pages": [
+    3
+   ]
+  }
+ ],
+ "kolzchut_he": [
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם לאחר ניתוח מי משלם לעובד",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה קורה במצב שהמעסיק לא שילם חלף הודעה מוקדמת?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אם עובד מועסק לפי שעות\n מהם תנאי תשלום ימי מחלה?",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "פיטורים אחרי 11 חודש כמה זמן הודעה מראש המעסיק צריך לומר ?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "עובד שעתי שעוסק מזה שנתים אצל המעסיק ומסיים עבודתו, מה לענין תשלום הבראה בחלק היחסי של השנה ,מה הכללים?",
+   "page": "דמי הבראה",
+   "file": "Public\\זכויות עובדים\\דמי הבראה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם מקבלים על ימי מחלה תשלום או עדיף לנצל אותם",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני עובד שעתי ואני חולה כבר שלושה ימים ואני רוצה לדעת אם אני יקבל על זה כסף",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני כבר שבועיים בימי מחלה \nהמעסיק התקשר אליי ביקש ממני כבר \nטלפון של עבודה וגם אוטו של עבודה \nהאם מותר לו לעשות את זה",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם בעבודה שאין שעון נוכחות אלא רושמים שעות בהסכמת המעסיק מפסידים את ימי החופשה וההבראה?",
+   "page": "חופשה שנתית",
+   "file": "Public\\זכויות עובדים\\חופשה שנתית.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אם לא הגעתי לשימוע המעסיק מפטר אותי מהעבודה",
+   "page": "שימוע לפני פיטורים",
+   "file": "Public\\זכויות עובדים\\שימוע לפני פיטורים.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מחשבון חופשה הבראה",
+   "page": "דמי הבראה",
+   "file": "Public\\זכויות עובדים\\דמי הבראה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "כמה ימי חופש מינימום מגיע",
+   "page": "חופשה שנתית",
+   "file": "Public\\זכויות עובדים\\חופשה שנתית.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אם עובד פוטר ולא רוצה להופיע להתראה מוקדמת כי לא נעים לו להמשיך לעבוד אצל המפטר האם הוא זכאי לתשלום עבור ההתראה המוקדמת שלא יכל לממש?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "כמה זמן לפני פיטורים המעסיק צריך לתת הודעה מוקדמת?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "חליתי בקורונה קבלתי חמישה ימי מחלה איך אני מקבל במשכורת את התשלום עבור ימי המחלה?",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "זומנתי לשימוע בו נכתב שהסיבה היא סגירת הסניף בו אני עובד.\n למעשה כבר יש בזה החלטה לפיטורין.\n יש מה לעשות ומה זכויותיו??",
+   "page": "שימוע לפני פיטורים",
+   "file": "Public\\זכויות עובדים\\שימוע לפני פיטורים.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "הי, \n במידה והתחלתי עבודה חדשה ואין ברשותי עדין ימי מחלה אך קיבלתי אישור מחלה מרופא עדיין אני אמורה לקבל כסף?",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה ההבדל בין דמי הבראה במובן פרטי וציבורי?\n וגם מה הכוונה שנה? מינואר עד דצמבר או לפםי מספר חודש?",
+   "page": "דמי הבראה",
+   "file": "Public\\זכויות עובדים\\דמי הבראה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם חולי קרוהן זכאים לתשלום ימי מחלה ב 100% ללא ספירת ימים א, ב וג של המחלה? מאחר ומדובר מבמחלה כרונית",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "כמה ימים מגיע לי שהמעסיק יודיע לי לפני פיטורים על עבודה של שנתים .ואם החלת נספר גם כימים של הפיטורים?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  }
+ ],
+ "kolzchut_for_arabic": [
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם צריך לתת אישור מחלה ליום מחלה יחיד כשלא משולם עבורו",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אם המעסיק נתן מכתב פיטורין , ובו נקב בתאריך שאיננו עומד בדרישות החוק לגבי ימי הודעה מוקדמת , האם המכתב בטל ?",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני עובדת חדשה בערך חודשיים \n חליתי האם אקבל תשלום על ימי מחלה כעובדת חדשה ?",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה סכום דמי הבראה ליום\n בשנת 2024?\n תודה",
+   "page": "דמי הבראה",
+   "file": "Public\\זכויות עובדים\\דמי הבראה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה השכר מינימום היום, והאם אמור לעלות בזמן הקרוב?",
+   "page": "שכר מינימום",
+   "file": "Public\\זכויות עובדים\\שכר מינימום.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "כמה מורידים ביום הראשון של מחלה",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "רואים בתלוש משכורת אם מורידים לקופת גמל?",
+   "page": "תלוש שכר",
+   "file": "Public\\זכויות עובדים\\תלוש שכר.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "פוטרתי מהעבודה ללא שימוע \n עבדתי באותו מקום שלוש שנים \n ויש לי את רוב הטלושים \n מה מגיע לי?",
+   "page": "שימוע לפני פיטורים",
+   "file": "Public\\זכויות עובדים\\שימוע לפני פיטורים.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "איך מחשבים דמי הבראה לעובד שעתי",
+   "page": "דמי הבראה",
+   "file": "Public\\זכויות עובדים\\דמי הבראה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם מעסיק חייב להפריש פיצויים בתקופה של הודעה מוקדמת",
+   "page": "הודעה מוקדמת לפיטורים",
+   "file": "Public\\זכויות עובדים\\הודעה מוקדמת לפיטורים.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם מקבלים מחלה מביטוח לאומי",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "עם העובד עבר רק חודש 1\n הוא זכאי לחופשה?",
+   "page": "חופשה שנתית",
+   "file": "Public\\זכויות עובדים\\חופשה שנתית.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה שכר המינימום היום?",
+   "page": "שכר מינימום",
+   "file": "Public\\זכויות עובדים\\שכר מינימום.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני רוצה לדעת כמה אני מקבלת לשעת עבודה?",
+   "page": "תלוש שכר",
+   "file": "Public\\זכויות עובדים\\תלוש שכר.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "רציתי לשאול לגבי עובד שמגיש אישור מחלה לתקופה שבאמצעה הגיע יום אחד לעבודה,\n האם החישוב מתחיל מהתחלה מבחינת יום ראשון על חשבונו וביומיים הבאים 50%?\n או שיש להמשיך כאילו מדובר בתקופה אחת?",
+   "page": "דמי מחלה",
+   "file": "Public\\זכויות עובדים\\ימי מחלה.pdf"
+  }
+ ]
+}

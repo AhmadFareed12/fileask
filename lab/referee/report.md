@@ -1,6 +1,6 @@
 # Referee report
 
-Run 2026-11-23 14:14 on the file server FS1 (FS1.contoso.test, a member of contoso.test; DC1 is its domain controller), from checkpoint 'ready'. 10 people x 396 files = 3960 checks before the revoke and 3960 after. Each check is a real SMB open, inside the VM, as that person with their own password.
+Run 2026-11-23 15:52 on the file server FS1 (FS1.contoso.test, a member of contoso.test; DC1 is its domain controller), from checkpoint 'ready'. 10 people x 403 files = 4030 checks before the revoke and 4030 after. Each check is a real SMB open, inside the VM, as that person with their own password.
 
 **Result: the truth matches the manifest everywhere except the planned surprises, and each one is explained.**
 
@@ -8,16 +8,16 @@ Run 2026-11-23 14:14 on the file server FS1 (FS1.contoso.test, a member of conto
 
 | Person | Meant to read | Can read (Windows) | After the revoke | Visible when browsing |
 |---|---|---|---|---|
-| Dana Levi | 110 | 110 | 110 | 105 |
-| Omar Haddad | 119 | 119 | 119 | 119 |
-| Noa Cohen | 162 | 163 | 163 | 158 |
-| Sami Khoury | 105 | 106 | 68 | 101 |
-| Rachel Adler | 326 | 326 | 321 | 321 |
-| Yousef Nasser | 127 | 128 | 128 | 123 |
-| Mike Turner | 123 | 124 | 124 | 114 |
-| Lina Saleh | 67 | 68 | 68 | 63 |
-| Avi Mizrahi | 254 | 255 | 255 | 250 |
-| Hana Rosen | 105 | 106 | 106 | 101 |
+| Dana Levi | 116 | 116 | 116 | 111 |
+| Omar Haddad | 125 | 125 | 125 | 125 |
+| Noa Cohen | 168 | 169 | 169 | 164 |
+| Sami Khoury | 111 | 112 | 74 | 107 |
+| Rachel Adler | 333 | 333 | 328 | 328 |
+| Yousef Nasser | 134 | 135 | 135 | 130 |
+| Mike Turner | 130 | 131 | 131 | 121 |
+| Lina Saleh | 73 | 74 | 74 | 69 |
+| Avi Mizrahi | 261 | 262 | 262 | 257 |
+| Hana Rosen | 111 | 112 | 112 | 107 |
 
 ## Traps
 
@@ -63,6 +63,6 @@ Each is planned, and the tool must follow Windows, not the intent.
 
 ## The revoke (T7)
 
-- 2026-11-23T14:14:35.7688016+02:00: removed sami.khoury from GG-Sales (on DC1)
-- 2026-11-23T14:14:36.0488249+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports (on FS1)
+- 2026-11-23T15:52:29.4630579+02:00: removed sami.khoury from GG-Sales (on DC1)
+- 2026-11-23T15:52:29.7296192+02:00: removed DL-HR-Reports-Read from C:\Shares\HR\Reports (on FS1)
 

@@ -43,7 +43,9 @@ def lab_files(source='acl'):
 
 
 def resolve(target, keys):
-    name, _, page = target.partition('#')
+    name, _, page = target.rpartition('#')          # 'file#page'; a file name may itself contain '#'
+    if not name or not page.isdigit():
+        name, page = target, ''
     hits = [k for k in keys if name.lower() in k.lower()]
     if len(hits) != 1:
         raise ValueError(f'target {target!r} matches {len(hits)} files: {hits[:5]}')

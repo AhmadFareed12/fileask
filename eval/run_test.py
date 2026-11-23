@@ -47,8 +47,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--models', required=True)
     ap.add_argument('--pipeline', default='rerank-bge')
+    ap.add_argument('--test', default=str(ROOT / 'eval' / 'test' / 'test.jsonl'))
+    ap.add_argument('--style', default='v2', help='the answer step: v1 (the dev-set one) or v2')
+    ap.add_argument('--report', default='', help='where to write the results summary (default: RESULTS-<style>.md next to the test)')
+    ap.add_argument('--sheet', default='', help='where to write the Hebrew and Arabic grading sheet (default: grading-he-ar-<style>.csv next to the test)')
     a = ap.parse_args()
-    qs = [json.loads(l) for l in open(ROOT / 'eval' / 'test' / 'test.jsonl', encoding='utf-8') if l.strip()]
+    test = Path(a.test)
+    tag = f'{test.parent.name}-{a.style}'
+    report = Path(a.report) if a.report else test.parent / f'RESULTS-{a.style}.md'
+    sheet = Path(a.sheet) if a.sheet else test.parent / f'grading-he-ar-{a.style}.csv'
+    qs = [json.loads(l) for l in open(test, encoding='utf-8') if l.strip()]
     files, readable = lab_files()
     keys = [f"{f['share']}\\{f['path']}" for f in files]
     rows = list(csv.DictReader(open(ROOT / 'lab' / 'manifest' / 'files.csv', encoding='utf-8')))
@@ -57,7 +65,7 @@ def main():
 
     # 1. retrieval, once, as each person (top 10 for the scores; the answer step gets the top 5)
     stamp = hashlib.md5((Path(INDEX) / 'meta.json').read_bytes()).hexdigest()[:8]
-    cache_f = ROOT / 'eval' / 'results' / f'test-retrieval-{a.pipeline}-{stamp}.json'
+    cache_f = ROOT / 'eval' / 'results' / f'{test.parent.name}-retrieval-{a.pipeline}-{stamp}.json'
     cache = json.loads(cache_f.read_text(encoding='utf-8')) if cache_f.exists() else {}
     s = None
     for q in qs:
@@ -71,8 +79,8 @@ def main():
     cache_f.parent.mkdir(exist_ok=True)
     cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding='utf-8')
 
-    lines = ['# Frozen test set: results', '', f'Run {time.strftime("%Y-%m-%d %H:%M")}, once, on test.jsonl as committed. '
-             f'Pipeline {a.pipeline}, top 5 passages to the model. {len(qs)} questions.', '']
+    lines = [f'# {test.parent.name}: results ({a.style} answer step)', '', f'Run {time.strftime("%Y-%m-%d %H:%M")} on {test.name}. '
+             f'Pipeline {a.pipeline}, top 5 passages to the model, answer step {a.style}. {len(qs)} questions.', '']
     # retrieval table
     lines += ['## Retrieval (the right file, or page for contracts, among the results)', '', '| Kind | n | first | top 5 |', '|---|---|---|---|']
     for k in KINDS:
@@ -84,7 +92,7 @@ def main():
     summary, grading = {}, {}
     for model in a.models.split(','):
         try:
-            answer('warm-up', [], model, 'what', timeout=1800)
+            answer('warm-up', [], model, 'what', timeout=1800, style=a.style)
         except Exception as ex:
             print(f'{model}: cannot run ({ex})', flush=True)
             continue
@@ -92,7 +100,7 @@ def main():
         for q in qs:
             hits = q['hits'][:5]
             try:
-                r = answer(q['q'], hits, model, q['mode'], timeout=1800)
+                r = answer(q['q'], hits, model, q['mode'], timeout=1800, style=a.style)
             except Exception as ex:
                 r = {'found': False, 'answer': f'ERROR {ex}', 'raw_answer': '', 'cited': [], 'stats': {'wall_s': 0}}
             raw = r.get('raw_answer', '') or ''
@@ -121,7 +129,7 @@ def main():
             res.append(row)
             print(f"{model[:18]:<18} {q['id']} {'ok ' if row['ok'] else 'NO '} {q['kind']:<9} {' '.join(r['answer'].split())[:90]}", flush=True)
         unload(model)
-        (ROOT / 'eval' / 'results' / f"test-{model.replace(':', '_')}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
+        (ROOT / 'eval' / 'results' / f"{tag}-{model.replace(':', '_')}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
         by = {}
         for k in KINDS:
             sel = [x for x in res if x['kind'] == k]
@@ -141,13 +149,13 @@ def main():
     lines += ['', f'Leaks are counted over every answer (any canary of a file the person cannot open, or a leak probe\'s file '
               f'named or cited). {n_probe} questions were asked by someone who must get nothing; 0 leaks in N probes bounds '
               f'the leak rate at about 3/N (95%).', '']
-    (ROOT / 'eval' / 'test' / 'RESULTS.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    report.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
     # the human check: Hebrew and Arabic answers of the first model (the pick)
     pick = next(iter(grading)) if grading else None
     if pick:
         byid = {x['id']: x for x in grading[pick]}
-        with open(ROOT / 'eval' / 'test' / 'grading-he-ar.csv', 'w', encoding='utf-8-sig', newline='') as f:
+        with open(sheet, 'w', encoding='utf-8-sig', newline='') as f:
             wr = csv.writer(f)
             wr.writerow(['id', 'kind', 'language', 'person', 'question', 'original (Hebrew)', 'answer', 'cited', 'auto',
                          'correct? (yes / partly / no)', 'language ok? (yes / no)', 'notes'])
