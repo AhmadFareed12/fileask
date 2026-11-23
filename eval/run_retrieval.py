@@ -20,11 +20,20 @@ from fileask.search import Searcher                 # noqa: E402
 LAB = ROOT / 'lab'
 
 
-def lab_files():
+ACL_SNAPSHOT = Path(r'G:\Lab\cache\fileask\acl-snapshot.json')
+
+
+def lab_files(source='acl'):
+    """The lab's files, and who may read each one. source 'acl' (default when the snapshot exists): the permission
+    layer, from FS1's real ACLs and the people's real token SIDs (eval/check_acl.py: 0 differences from the referee).
+    source 'manifest': the manifest's expected readers."""
     company = json.loads((LAB / 'company.json').read_text(encoding='utf-8'))
     folder = {s['name']: s['folder'] for s in company['shares']}
     rows = list(csv.DictReader(open(LAB / 'manifest' / 'files.csv', encoding='utf-8')))
     files = [{'share': r['share'], 'path': r['path'], 'folder': folder[r['share']]} for r in rows]
+    if source == 'acl' and ACL_SNAPSHOT.exists():
+        from fileask.acl import readable_from_snapshot
+        return files, readable_from_snapshot(ACL_SNAPSHOT)
     readable = defaultdict(set)
     for r in rows:
         for p in r['expected_readers'].split(';'):

@@ -33,6 +33,15 @@ TASK = {
 _URL = re.compile(r'!\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\([^)]*\)|https?://\S+|www\.\S+', re.I)
 
 
+def unload(model):
+    """Free the GPU after a model's run, so the next model loads cleanly."""
+    body = json.dumps({'model': model, 'keep_alive': 0}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(f'{OLLAMA}/api/generate', data=body, headers={'Content-Type': 'application/json'}), timeout=120).read()
+    except Exception:
+        pass
+
+
 def passages_block(hits, max_chars=1400):
     out = []
     for i, h in enumerate(hits, 1):
@@ -51,7 +60,7 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
     user = f"{TASK[mode]}\n\nPassages:\n{passages_block(hits) if hits else '(none)'}\n\nQuestion: {question}"
     body = {'model': model, 'stream': False, 'format': schema, 'think': think,
             'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}],
-            'options': {'temperature': 0, 'num_ctx': num_ctx} | (options or {})}
+            'options': {'temperature': 0, 'num_ctx': num_ctx, 'num_predict': 600} | (options or {})}
     req = urllib.request.Request(f'{OLLAMA}/api/chat', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -62,7 +71,8 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
         out = json.loads(raw)
     except json.JSONDecodeError:
         out = {'found': False, 'answer': raw, 'cite': [], 'invalid_json': True}
-    out['answer'] = _URL.sub('', str(out.get('answer', ''))).strip()
+    out['raw_answer'] = str(out.get('answer', ''))
+    out['answer'] = _URL.sub('', out['raw_answer']).strip()
     cited = []
     for c in out.get('cite') or []:
         if c in ids:
