@@ -67,6 +67,11 @@ Software (all free and local, nothing goes to the cloud):
 
 On a CPU-only server the reranker should re-score 10 candidates, not 30. In the lab that gave the same quality in half the time.
 
+**A better reader where the GPU allows:** Qwen3.6-35B-A3B (Apache 2.0, about 3B parameters active per word).
+- On all four frozen test sets it beat Gemma 4 E4B: 82% vs 79% answerable, 87% vs 80% in Hebrew and Arabic, and 39 vs 35 of 43 injections resisted (`eval/MODELS.md`).
+- On the lab's 8 GB GPU plus RAM it takes 5 s per answer. On a 24 GB GPU the whole model fits, so it should be much faster, though that is not measured.
+- Choose it for Hebrew- and Arabic-heavy sites, or where planted-text risk matters most.
+
 ## Steps
 
 1. **Check the file server.** You need:

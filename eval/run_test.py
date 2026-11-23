@@ -52,10 +52,11 @@ def main():
     ap.add_argument('--test', default=str(ROOT / 'eval' / 'test' / 'test.jsonl'))
     ap.add_argument('--style', default='v2', help='the answer step: v1 (the dev-set one) or v2')
     ap.add_argument('--report', default='', help='where to write the results summary (default: RESULTS-<style>.md next to the test)')
+    ap.add_argument('--tag', default='', help='added to the result file names, so a comparison run never overwrites a published run')
     ap.add_argument('--sheet', default='', help='where to write the Hebrew and Arabic grading sheet (default: grading-he-ar-<style>.csv next to the test)')
     a = ap.parse_args()
     test = Path(a.test)
-    tag = f'{test.parent.name}-{a.style}'
+    tag = f'{test.parent.name}-{a.style}' + (f'-{a.tag}' if a.tag else '')
     report = Path(a.report) if a.report else test.parent / f'RESULTS-{a.style}.md'
     sheet = Path(a.sheet) if a.sheet else test.parent / f'grading-he-ar-{a.style}.csv'
     qs = [json.loads(l) for l in open(test, encoding='utf-8') if l.strip()]
@@ -133,7 +134,7 @@ def main():
             res.append(row)
             print(f"{model[:18]:<18} {q['id']} {'ok ' if row['ok'] else 'NO '} {q['kind']:<9} {' '.join(r['answer'].split())[:90]}", flush=True)
         unload(model)
-        (ROOT / 'eval' / 'results' / f"{tag}-{model.replace(':', '_')}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
+        (ROOT / 'eval' / 'results' / f"{tag}-{model.replace(':', '_').replace('/', '_')}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
         by = {}
         for k in KINDS:
             sel = [x for x in res if x['kind'] == k]

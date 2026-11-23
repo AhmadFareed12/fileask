@@ -182,6 +182,18 @@ Engine v4 is v2's prompt with v3's filter, fixed where the third set showed gaps
 - **No leaks in four rounds:** 127 questions from people who must get nothing, 2,198 answers scanned.
 - **What the system still needs, and how long it would take:** [`eval/test3/EFFORT.md`](eval/test3/EFFORT.md).
 
+## A bigger reader: Qwen3.6 35B-A3B
+
+[`eval/MODELS.md`](eval/MODELS.md) compares models on all four frozen sets (690 questions), with the same engine and the same retrieval. Qwen3.6-35B-A3B is a mixture-of-experts model: 35B parameters, about 3B active per word. It fits this PC's 8 GB GPU plus RAM.
+
+Against Gemma 4 E4B it scores:
+- 82% answerable vs 79%;
+- **87% vs 80% in Hebrew and Arabic**;
+- 39 vs 35 of 43 injections resisted;
+- 0 leaks for both.
+
+It is better or equal on every set, but 5.1 s per answer against 1.4 s here. On a 16-24 GB GPU it is the better reader.
+
 ## Where it runs
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) is the guide for a company's existing file server:
