@@ -83,7 +83,7 @@ class Searcher:
         min_score (0-1, rerank only): drop weaker results, so "nothing found" can be an honest answer."""
         if pipeline.startswith('rerank'):
             kind, which = pipeline.split('-', 1)
-            return self._reranked(person, query, mode, which, k, min_score, fuse=(kind == 'rerankfuse'))
+            return self._reranked(person, query, mode, which, k, min_score, fuse=(kind == 'rerankfuse' or (mode == 'where' and kind == 'rerankauto')))
         if mode == 'what':
             hits = self.rank(person, query, pipeline, {'unit'})[:k]
             return [dict(file=self.chunks[i]['file'], loc=self.chunks[i]['loc'], page=self.chunks[i]['page'], score=round(s, 4),
@@ -136,7 +136,7 @@ class Searcher:
                 if c['file'] in seen:
                     continue
                 seen.add(c['file'])
-            out.append(dict(file=c['file'], loc=c['loc'], page=c['page'], score=round(float(s), 4), text=c['text']))
+            out.append(dict(file=c['file'], loc=c['loc'], page=c['page'], score=round(float(s), 4), text=focus(c['text'], query)))
             if len(out) == k:
                 break
         return out
@@ -166,6 +166,35 @@ def rerank_scores(which, query, texts):
     with torch.no_grad():
         s = m.predict(pairs, batch_size=16, activation_fn=torch.nn.Sigmoid(), show_progress_bar=False)
     return [float(x) for x in s]
+
+
+def focus(text, query, max_chars=1600, opening=500):
+    """The part of a chunk that matters for this question: its opening (title, table headers), then the lines that
+    share the most words with the question, with their neighbours, in their original order. A drawing's text starts
+    with room labels and symbol tags, and the legend that says "loudspeaker" comes much later; without this it would
+    be cut off. No overlap (another language): the start."""
+    head, _, body = text.partition('\n')
+    lines = [l for l in body.split('\n') if l.strip()]
+    if sum(len(l) for l in lines) <= max_chars:
+        return text
+    q = set(tokens(query))
+    score = [len(q & set(tokens(l))) for l in lines]
+    if not any(score):
+        return head + '\n' + body[:max_chars]
+    keep, size = set(), 0
+    for j, l in enumerate(lines):          # the opening first
+        if size + len(l) > opening:
+            break
+        keep.add(j)
+        size += len(l)
+    for i in sorted(range(len(lines)), key=lambda i: -score[i]):
+        if score[i] == 0 or size >= max_chars:
+            break
+        for j in (i - 1, i, i + 1):
+            if 0 <= j < len(lines) and j not in keep and size + len(lines[j]) <= max_chars:
+                keep.add(j)
+                size += len(lines[j])
+    return head + '\n' + '\n'.join(lines[j] for j in sorted(keep))
 
 
 def readable_from_truth(truth_csv):

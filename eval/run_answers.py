@@ -35,6 +35,7 @@ def main():
     ap.add_argument('--cpu', type=int, default=0, help='CPU only, with this many threads (0 = use the GPU)')
     ap.add_argument('--think', action='store_true')
     ap.add_argument('--only', default='', help='comma-separated question ids')
+    ap.add_argument('--pipeline', default='rerankauto-bge')
     a = ap.parse_args()
 
     files, readable = lab_files()
@@ -42,14 +43,14 @@ def main():
     qs = load(ROOT / 'eval' / 'dev.jsonl') + load(ROOT / 'eval' / 'injection.jsonl')
     if a.only:
         qs = [q for q in qs if q['id'] in a.only.split(',')]
-    cache = ROOT / 'eval' / 'results' / f'retrieval-cache-k{a.k}.json'
+    cache = ROOT / 'eval' / 'results' / f'retrieval-cache-{a.pipeline}-k{a.k}.json'
     cached = json.loads(cache.read_text(encoding='utf-8')) if cache.exists() else {}
     s = None
     for q in qs:
         key = f"{q['id']}|{q['person']}|{q['q']}"
         if key not in cached:
             s = s or Searcher(a.index, readable)
-            cached[key] = s.search(q['person'], q['q'], q['mode'], 'rerank-bge', k=a.k)
+            cached[key] = s.search(q['person'], q['q'], q['mode'], a.pipeline, k=a.k)
         q['hits'] = cached[key]
     cache.parent.mkdir(exist_ok=True)
     cache.write_text(json.dumps(cached, ensure_ascii=False), encoding='utf-8')
@@ -105,7 +106,7 @@ def main():
             if not r['ok']:
                 print(f"   x {r['id']} ({r['kind']}, {r['person']}): found={r['found']} cited={[c.split(chr(92))[-1] for c in r['cited']]} :: {r['answer'][:150]}", flush=True)
         unload(model)
-        out = ROOT / 'eval' / 'results' / f"answers-{model.replace(':', '_').replace('/', '_')}-{'cpu' if a.cpu else 'gpu'}{'-think' if a.think else ''}.json"
+        out = ROOT / 'eval' / 'results' / f"answers-{model.replace(':', '_').replace('/', '_')}-{'cpu' if a.cpu else 'gpu'}{'-think' if a.think else ''}-{a.pipeline}.json"
         out.write_text(json.dumps({'summary': line, 'rows': rows}, ensure_ascii=False, indent=1), encoding='utf-8')
     print('\nmodel                                    answerable  where  what  he/ar  cites  no-access  injection  median s')
     for l in summary:

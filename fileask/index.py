@@ -27,6 +27,34 @@ def embed(texts, model='bge-m3', batch=24):
     return v
 
 
+def doc_type(name, title, units):
+    """What kind of document this is, the way people describe files ("the blueprint", "the invoice", "the minutes").
+    From the document itself: a drawing has a title block with a drawing number and a scale; an invoice says so."""
+    first = ' '.join(u.text for u in units[:2])[:4000].lower()
+    t = f'{title} {name}'.lower()
+    if 'drawing no' in first and 'scale' in first:
+        return 'drawing (blueprint, plan, layout)'
+    if 'invoice' in t or 'invoice number' in first:
+        return 'invoice (bill)'
+    if 'minutes' in t:
+        return 'meeting minutes'
+    if 'quotation' in first[:300] or name.startswith('Q-'):
+        return 'quote (price offer)'
+    if any(w in t for w in ('agreement', 'contract', 'nda', 'הסכם')):
+        return 'contract (agreement)'
+    if any(w in t for w in ('manual', 'guide', 'quick start')):
+        return 'manual (instructions)'
+    if any(w in t for w in ('policy', 'procedure', 'handbook', 'נוהל', 'إجراءات')):
+        return 'policy (procedure, rules)'
+    if 'form' in t.split() or t.endswith(' form') or 'form.' in t:
+        return 'form (template to fill in)'
+    if t.startswith('cv ') or 'curriculum vitae' in t or 'سيرة ذاتية' in t:
+        return 'CV (resume)'
+    if 'report' in t or 'accounts' in t:
+        return 'report'
+    return ''
+
+
 def build(root, files, out_dir, model='bge-m3'):
     """files: [{share, path, folder}] from a crawl (or the lab manifest); root holds <folder>\\<path>."""
     t0 = time.time()
@@ -37,10 +65,12 @@ def build(root, files, out_dir, model='bge-m3'):
         name = f['path'].split('\\')[-1]
         title = e.title or name.rsplit('.', 1)[0]
         opening = e.units[0].text[:300] if e.units else ''
-        chunks.append({'file': key, 'kind': 'card', 'loc': 'file', 'page': 0,
-                       'text': f'{key}\n{path_words(key)}\n{title}\n{e.author}\n{opening}'})
+        kind = doc_type(name, title, e.units)
+        typed = f' | {kind}' if kind else ''
+        chunks.append({'file': key, 'kind': 'card', 'loc': 'file', 'page': 0, 'type': kind,
+                       'text': f'{key}\n{path_words(key)}\n{title}\n{kind}\n{e.author}\n{opening}'})
         for u in e.units:
-            chunks.append({'file': key, 'kind': 'unit', 'loc': u.loc, 'page': u.page, 'text': f'{key} | {title} | {u.loc}\n{u.text}'})
+            chunks.append({'file': key, 'kind': 'unit', 'loc': u.loc, 'page': u.page, 'type': kind, 'text': f'{key} | {title}{typed} | {u.loc}\n{u.text}'})
     for c in chunks:
         c['tokens'] = tokens(c['text'])
     t1 = time.time()
