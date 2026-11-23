@@ -27,6 +27,7 @@ import texts as T
 import sources as S
 import generate as G
 import drawings as DW
+import hebrew as H
 
 CANARY_KEY = b'fileask-lab-canary-v1'
 ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'          # 32 symbols, no 0/O/1/I
@@ -535,6 +536,9 @@ def main():
     G.test3_files(C)
     print("Corpus: the fourth test set's files (new injections and false positives) ...", flush=True)
     G.test4_files(C)
+    print('Corpus: more Hebrew (eight more Kol-Zchut pages, and Contoso\'s own Hebrew documents) ...', flush=True)
+    S.kolzchut_hebrew(C)
+    H.hebrew_docs(C)
     C.convert_pdfs()
     C.verify()
     C.write_zip()
