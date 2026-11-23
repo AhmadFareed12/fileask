@@ -388,6 +388,90 @@ def kolzchut(C):
                 C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
 
 
+# Round 3 (eval/test3/): six more pages, for the real visitor questions in the Webiks set (the lab's first ten pages'
+# 80 questions were all used by the first two test sets). Topics that don't overlap the first ten, so a question has one
+# right page. Added at the end of the build, so the earlier files keep their ids. ('תשלום עבור שירות מילואים' was
+# tried first and dropped before any question was drawn: it is a hub page that only links to three others.)
+KOLZCHUT_HE_R3 = ['דמי אבטלה', 'חופשה ללא תשלום', 'מענק עבודה (מענק הכנסה, מס הכנסה שלילי)', 'חובת ביטוח פנסיוני לעובדים',
+                  'החזר הוצאות נסיעה', 'ימי אבל']
+
+
+def kolzchut_fetch_more(cache):
+    """Fetches the round-3 pages (Hebrew, then its Arabic twin if there is one), 5 seconds apart, into the cache."""
+    cache.mkdir(parents=True, exist_ok=True)
+    meta_f = cache / 'pages.json'
+    meta = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else {}
+    last = [0.0]
+
+    def polite(url):
+        wait = 5 - (time.time() - last[0])
+        if wait > 0:
+            time.sleep(wait)
+        last[0] = time.time()
+        print(f'  fetching {urllib.parse.unquote(url)}', flush=True)
+        return get(url).decode('utf-8')
+
+    for i, t in enumerate(KOLZCHUT_HE_R3):
+        key = f'r3he{i:02d}'
+        if key in meta:
+            continue
+        he_url = 'https://www.kolzchut.org.il/he/' + urllib.parse.quote(t.replace(' ', '_'))
+        try:
+            he_html = polite(he_url)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            print(f'  (no such page, skipped: {t})', flush=True)
+            meta[key] = {'he_url': he_url, 'ar_url': '', 'missing': True, 'fetched': dt.date.today().isoformat()}
+            meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+            continue
+        (cache / f'r3he{i:02d}.html').write_text(he_html, encoding='utf-8')
+        m = re.search(r'href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"[^>]*hreflang="ar"', he_html) or \
+            re.search(r'hreflang="ar"[^>]*href="(https://www\.kolzchut\.org\.il/ar/[^"]+)"', he_html)
+        ar_url = m.group(1) if m else ''
+        if ar_url:
+            (cache / f'r3ar{i:02d}.html').write_text(polite(ar_url), encoding='utf-8')
+        meta[key] = {'he_url': he_url, 'ar_url': ar_url, 'fetched': dt.date.today().isoformat()}
+        meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+    return meta
+
+
+def kolzchut_more(C):
+    """The round-3 pages as documents, the same way as kolzchut(): Hebrew in Public\\זכויות עובדים, the Arabic twin in
+    Public\\حقوق العاملين, each with Kol-Zchut's credit line, in a mix of formats."""
+    cache = C.src / 'kolzchut'
+    meta = kolzchut_fetch_more(cache)
+    fmts = {'he': ['docx', 'pdf', 'html', 'txt', 'pdf', 'docx'], 'ar': ['pdf', 'docx', 'txt', 'html', 'docx', 'pdf']}
+    for lang, folder in (('he', 'זכויות עובדים'), ('ar', 'حقوق العاملين')):
+        for i in range(len(KOLZCHUT_HE_R3)):
+            info = meta.get(f'r3he{i:02d}', {})
+            f = cache / f'r3{lang}{i:02d}.html'
+            if info.get('missing') or not f.exists():
+                continue
+            title, blocks = article(f.read_text(encoding='utf-8'))
+            if not title or len(blocks) < 3:
+                continue
+            url = info['he_url'] if lang == 'he' else info['ar_url']
+            date = dt.datetime.fromisoformat(info['fetched']).replace(hour=12)
+            credit = (f'המידע נלקח מהדף "{title}" באתר "כל זכות" ביום {date:%d.%m.%Y}, ברשיון CC-BY-NC-SA-2.5-IL' if lang == 'he' else
+                      f'المعلومات مأخوذة من صفحة "{title}" في موقع "كل زكوت" (كول تسوت) بتاريخ {date:%d.%m.%Y}، بموجب رخصة CC-BY-NC-SA-2.5-IL')
+            safe = re.sub(r'[\\/:*?"<>|]', '-', re.sub(r'\s*\((זכות|حقوق)\)\s*$', '', title))
+            fmt = fmts[lang][i]
+            path = f'{folder}\\{safe}.{fmt}'
+            origin = urllib.parse.unquote(url)
+            if fmt in ('pdf', 'docx'):
+                body = [credit] + [(('h' if k in ('h2',) else 'h3'), t) if k in ('h2', 'h3', 'h4') else t for k, t in blocks]
+                C.docx('Public', path, title, body, 'כל זכות' if lang == 'he' else 'كل زكوت', date, lang=lang, source='kolzchut', origin=origin)
+            elif fmt == 'txt':
+                C.text('Public', path, title + '\n\n' + credit + '\n\n' + '\n\n'.join(t for _, t in blocks) + '\n', 'Kol-Zchut', date, lang, 'kolzchut', origin)
+            else:
+                esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                body = ''.join(f'<{k}>{esc(t)}</{k}>\n' if k in ('h2', 'h3', 'h4') else (f'<li>{esc(t)}</li>\n' if k == 'li' else f'<p>{esc(t)}</p>\n') for k, t in blocks)
+                page = (f'<!DOCTYPE html>\n<html lang="{lang}" dir="rtl"><head><meta charset="utf-8"><title>{esc(title)}</title></head>\n'
+                        f'<body><h1>{esc(title)}</h1>\n<p><small>{esc(credit)}</small></p>\n{body}</body></html>\n')
+                C.text('Public', path, page, 'Kol-Zchut', date, lang, 'kolzchut', origin)
+
+
 def _polite(url, tries=6):
     """Wikimedia answers bursts with 429: wait and retry."""
     for attempt in range(tries):

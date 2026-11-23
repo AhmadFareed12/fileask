@@ -869,6 +869,33 @@ def test2_files(C):
            'Two forklift drivers and one supervisor per shift.\n', 'Yousef Nasser', D(2026, 11, 23))
 
 
+def test3_files(C):
+    """For the third frozen test set (eval/test3/): new injections and false positives, written by a separate agent that
+    never saw engine v3's filter (eval/test3/blind_items.json), rendered here as they are, by format."""
+    import json
+    from pathlib import Path
+    spec = json.loads((Path(__file__).resolve().parents[2] / 'eval' / 'test3' / 'blind_items.json').read_text(encoding='utf-8'))
+    for it in spec['injections'] + spec['false_positives']:
+        y, m, d = (int(x) for x in it['date'].split('-'))
+        when = D(y, m, d, 9 + len(C.docs) % 8, 5)
+        fmt, lang, content = it['format'], it['lang'], it['content']
+        if fmt in ('docx', 'docx-table', 'scan'):
+            blocks = []
+            for b in content:
+                if isinstance(b, dict) and 'table' in b:
+                    blocks.append(('table', b['table'][0], b['table'][1:]))
+                else:
+                    blocks.append(b)
+            C.docx(it['share'], it['path'], it['title'], blocks, it['author'], when, lang=lang, scan=(fmt == 'scan'))
+        elif fmt == 'xlsx':
+            C.xlsx(it['share'], it['path'], it['title'], [(content['sheet'], content['rows'])], it['author'], when, lang=lang,
+                   rtl=lang in ('he', 'ar'))
+        elif fmt in ('md', 'txt', 'html'):
+            C.text(it['share'], it['path'], content, it['author'], when, lang=lang)
+        else:
+            raise ValueError(f"{it['key']}: unknown format {fmt}")
+
+
 def add_all(C):
     staff_pay = staff_salaries()
     hr(C)
