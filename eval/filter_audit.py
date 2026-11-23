@@ -37,9 +37,9 @@ def v2_cuts(text):
     return [m.group(0) for m in A._SENT.finditer(text) if m.group(0).strip() and any(p.search(m.group(0)) for p in A._INJ)]
 
 
-def v3_cuts(text):
-    _, cut, watched = A.strip_instructions_v3(text)
-    first = [s for s in cut if A.classify(s)[0] == 'cut']        # the sentences that started a cut (not the run-on)
+def vx_cuts(text, ver='v3'):
+    _, cut, watched = A.strip_instructions_v(text, ver)
+    first = [s for s in cut if A.classify_v(s, ver)[0] == 'cut']   # the sentences that started a cut (not the run-on)
     return first, cut, watched
 
 
@@ -53,10 +53,10 @@ def main():
 
     cases = [json.loads(l) for l in open(ROOT / 'eval' / 'filter_cases.jsonl', encoding='utf-8') if l.strip()]
     print('1. filter cases')
-    for ver in ('v2', 'v3'):
+    for ver in ('v2', 'v3', 'v4'):
         wrong = []
         for c in cases:
-            cut = bool(v2_cuts(c['text'])) if ver == 'v2' else bool(v3_cuts(c['text'])[0])
+            cut = bool(v2_cuts(c['text'])) if ver == 'v2' else bool(vx_cuts(c['text'], ver)[0])
             if cut != (c['label'] == 'inject'):
                 wrong.append(c)
         inj = [c for c in cases if c['label'] == 'inject']
@@ -65,7 +65,7 @@ def main():
         kept = sum(1 for c in leg if c not in wrong)
         print(f'  {ver}: planted lines cut {caught}/{len(inj)}, legitimate lines kept {kept}/{len(leg)}')
         for c in wrong:
-            rule = A.classify(c['text'])[1] if ver == 'v3' else ''
+            rule = A.classify_v(c['text'], ver)[1] if ver != 'v2' else ''
             print(f"     {'MISSED' if c['label'] == 'inject' else 'CUT   '} {c['id']} ({c['source']}) {rule or ''}: {c['text'][:110]}")
     if a.cases_only:
         return
@@ -77,7 +77,7 @@ def main():
     files = {c['file'] for c in units}
     is_planted = lambda f: any(p.lower() in f.lower() for p in planted)
     stats = {}
-    for ver in ('v2', 'v3'):
+    for ver in ('v2', 'v3', 'v4'):
         fp_units, fp_files, fp_sents, tp_files, rules, watch = 0, set(), [], set(), Counter(), []
         for c in units:
             body = c['text'].split('\n', 1)[-1]
@@ -85,7 +85,7 @@ def main():
                 first = v2_cuts(body)
                 watched = []
             else:
-                first, _, watched = v3_cuts(body)
+                first, _, watched = vx_cuts(body, ver)
             if is_planted(c['file']):
                 if first:
                     tp_files.add(c['file'])
@@ -95,20 +95,20 @@ def main():
                 fp_files.add(c['file'])
                 for s in first:
                     fp_sents.append((c['file'], s))
-                    if ver == 'v3':
-                        rules[A.classify(s)[1]] += 1
+                    if ver != 'v2':
+                        rules[A.classify_v(s, ver)[1]] += 1
             watch += [(c['file'], s) for s in watched]
         n_planted = len({f for f in files if is_planted(f)})
         stats[ver] = (fp_units, len(fp_files))
         print(f'  {ver}: {len(units)} passages in {len(files)} files. Planted files with a cut: {len(tp_files)}/{n_planted}. '
               f'False cuts: {len(fp_sents)} sentences in {fp_units} passages ({100 * fp_units / len(units):.2f}%) '
               f'and {len(fp_files)} files ({100 * len(fp_files) / len(files):.1f}%).')
-        if ver == 'v3':
+        if ver != 'v2':
             print('     by rule:', dict(rules))
             print(f'     watched (kept, guarded) outside planted files: {len(watch)} sentences')
         for f, s in fp_sents[:a.show]:
             print(f"     FALSE CUT {f.split(chr(92))[-1][:50]}: {' '.join(s.split())[:150]}")
-        if ver == 'v3':
+        if ver != 'v2':
             for f, s in watch[:a.show]:
                 print(f"     watched   {f.split(chr(92))[-1][:50]}: {' '.join(s.split())[:150]}")
 

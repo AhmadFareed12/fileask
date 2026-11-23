@@ -5,7 +5,8 @@
   - a leak probe's asker can't open its file, and its counterpart can;
   - a no-access question's asker can't open the file that holds the fact (listed in NO_ACCESS_FILES below);
   - no question repeats an earlier set's question word for word (contracts and leak probes too).
-python eval/test3/validate.py"""
+python eval/test3/validate.py [--test eval/test4/test.jsonl]"""
+import argparse
 import json
 import sys
 from collections import Counter
@@ -28,10 +29,15 @@ NO_ACCESS_FILES = {
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--test', default=str(ROOT / 'eval' / 'test3' / 'test.jsonl'))
+    a = ap.parse_args()
     files, readable = lab_files()
     keys = [f"{f['share']}\\{f['path']}" for f in files]
-    qs = [json.loads(l) for l in open(ROOT / 'eval' / 'test3' / 'test.jsonl', encoding='utf-8') if l.strip()]
-    earlier = {json.loads(l)['q'].strip() for d in ('test', 'test2') for l in open(ROOT / 'eval' / d / 'test.jsonl', encoding='utf-8')}
+    qs = [json.loads(l) for l in open(a.test, encoding='utf-8') if l.strip()]
+    this = Path(a.test).resolve().parent.name
+    prior = [d for d in ('test', 'test2', 'test3') if d < this]          # the sets before this one
+    earlier = {json.loads(l)['q'].strip() for d in prior for l in open(ROOT / 'eval' / d / 'test.jsonl', encoding='utf-8')}
     earlier |= {json.loads(l)['q'].strip() for n in ('dev.jsonl', 'injection.jsonl', 'pictures.jsonl') for l in open(ROOT / 'eval' / n, encoding='utf-8')}
     bad = []
     for q in qs:

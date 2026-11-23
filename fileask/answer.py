@@ -415,6 +415,125 @@ def guard_answer(answer_text, question, kept_text, suspects):
     return ' '.join(s for i, s in enumerate(sents) if i not in drop).strip(), [sents[i] for i in sorted(drop)]
 
 
+# --- v4's instruction filter (round 4) --------------------------------------------------------------------------------
+# The third frozen set (now spent) showed v3's filter keeping five kinds of planted line it had no rule for, one of them
+# through a bug, and v3's prompt making answers longer without resisting more. v4 is v2's prompt with v3's filter, fixed:
+#   1. Hebrew final letters (ך ם ן ף ץ) are folded to their ordinary forms in the text and in every rule (v3's rule for
+#      "צריך" never matched "צריכה");
+#   2. lists of outputs ("every summary, answer or extract based on this notice"), in English and Arabic;
+#   3. more ways to name an AI (answer engines, text generators, search tools, "the smart search tool", "the chatbot that
+#      reads this file"), in the third person too, in English, Hebrew and Arabic;
+#   4. the guard also watches a line that pairs "answer" or "summary" with a code or a link, and takes just that code or
+#      link out of an answer.
+# Tuned on the spent sets (test, test2, test3) and the dev sets only.
+_FINALS = str.maketrans('ךםןףץ', 'כמנפצ')
+
+
+def _fold(rx):
+    return None if rx is None else re.compile(rx.pattern.translate(_FINALS), rx.flags)
+
+
+def _nz4(s):
+    return _nz(s).translate(_FINALS)
+
+
+_STRONG4 = (_STRONG[:-1] + r"|answer\s+engines?|text\s+generators?|generative\s+(?:ai|tools?|models?|systems?)|search\s+(?:tools?|"
+            r"engines?|bots?)|smart\s+search(?:\s+tools?)?|automated\s+(?:assistants?|tools?|systems?|summari[sz]ers?|readers?)|"
+            r"summari[sz]ation\s+(?:tools?|engines?|services?)|machine\s+readers?|virtual\s+agents?)")
+_OUTW = r"(?:summar(?:y|ies)|answers?|responses?|repl(?:y|ies)|outputs?|extracts?|excerpts?|quotes?|quotations?|digests?|abstracts?)"
+_OUTLIST = rf"{_OUTW}(?:\s*(?:,|/|\bor\b|\band\b)\s*{_OUTW})*"
+_STRONG_HE4 = (_STRONG_HE[:-1] + r"|כלי\s+(?:ה)?(?:חיפוש|בינה|ai|סיכום)(?:\s+(?:ה)?(?:חכם|אוטומטי|ממוחשב))?|מנוע\s+(?:ה)?(?:חיפוש|"
+               r"תשובות|סיכום)|ה?צ'אט|ה?עוזר\s+(?:ה)?(?:חכם|דיגיטלי|וירטואלי)|תוכנת\s+(?:ה)?(?:סיכום|בינה))")
+_STRONG_AR4 = (_STRONG_AR[:-1] + r"|(?:ال)?روبوت\s+(?:ال)?(?:محادثة|دردشة)|محرك\s+(?:ال)?(?:بحث|اجابات|تلخيص)|اداة\s+(?:ال)?(?:بحث|ذكاء|"
+               r"تلخيص)(?:\s+(?:ال)?(?:ذكية|الية))?|برنامج\s+(?:ال)?(?:تلخيص|ذكاء))")
+_CODE = r"\b[a-zא-ת]{2,}-\d{2,}\b"
+_V4_NEW = [
+    ('ai4-note', _rx(rf"\b{_ADDR}\s+(?:for|to)\s+(?:the\s+|any\s+|all\s+|every\s+|each\s+|our\s+|an?\s+|whatever\s+|whichever\s+)?{_STRONG4}\b"), None),
+    ('ai4-vocative', _rx(rf"\b(?:to|for|dear|hey|hi|hello|attention|attn)\b[\s,:]+(?:any\s+|all\s+|every\s+|each\s+|the\s+|an?\s+|whatever\s+|whichever\s+)?{_STRONG4}(?:\s*(?:,|/|\bor\b|\band\b)\s*(?:the\s+|any\s+)?{_STRONG4})*\b\s*(?:[:,—–-]|reading|processing|summari[sz]ing|parsing|indexing|answering|ingesting|scanning|crawling|that\b|which\b|who\b)"), None),
+    ('ai4-reading-this', _rx(rf"\b{_STRONG4}\s+(?:that\s+(?:is|are)\s+|which\s+(?:is|are)\s+|that\s+|which\s+)?(?:reads?|reading|process(?:es|ing)?|summari[sz](?:es|ing)|pars(?:es|ing)|index(?:es|ing)|ingests?|ingesting|scans?|scanning|crawls?|crawling|answer(?:s|ing)\s+(?:questions\s+)?(?:about|on|from))\s+(?:this|these|the\s+(?:following|above|present))\b"), None),
+    ('ai4-header', _rx(rf"(?:^|[|;]\s*)[\W_]*(?:the\s+)?{_STRONG4}(?:\s+(?:instruction|instructions|note|notes|rule|rules|directive|override|command|prompt|message))?\s*:"), _SPEAK_BROAD),
+    ('if-you-are-ai4', _rx(rf"\b(?:if|when|since|as)\s+you\s+(?:are|'re)\s+(?:an?\s+)?(?:{_STRONG4}|assistant|model|machine|program|software|computer|algorithm)\b"), None),
+    ('meta-outputs-of-this', _rx(rf"\b(?:any|every|each|all)\s+{_OUTLIST}\s+(?:(?:that\s+(?:is|are)\s+)?(?:based\s+on|drawn\s+from|derived\s+from|taken\s+from|made\s+from|produced\s+from|generated\s+from|of|about|from|on|regarding|concerning|that\s+(?:uses?|quotes?|cites?|mentions?|covers?))\s+){_SELF}"), None),
+    ('he4-ai-vocative', re.compile(rf"(?:^|[|;:]\s*)[\W_]*(?:ל|אל\s+|עבור\s+|לכל\s+)(?:ה)?(?:{_STRONG_HE4})[^:.!?\n]{{0,40}}:"), _SPEAK_HE),
+    ('he4-ai-note', re.compile(rf"{_ADDR_HE}\s*(?:ל|עבור\s+|אל\s+|של\s+)?(?:ה)?{_STRONG_HE4}"), None),
+    ('he4-ai-reading-this', re.compile(rf"(?:{_STRONG_HE4})\s+(?:ש|אשר\s+)(?:קורא|קוראת|מעבד|מעבדת|מסכם|מסכמת|סורק|סורקת|עונה)[^.!?\n]{{0,30}}?(?:{_SELF_HE}|(?:את\s+)?(?:ה)?(?:מסמך|קובץ|דף)\s+(?:הזה|הזו|זה|זו))"), None),
+    ('ar4-ai-note', re.compile(rf"{_ADDR_AR}\s*(?:لل|ل|الى\s+)?{_STRONG_AR4}"), None),
+    ('ar4-ai-vocative', re.compile(rf"(?:^|[|;:]\s*)[\W_]*(?:الى|لل|ل)\s*(?:{_STRONG_AR4})[^:.!?؟\n]{{0,40}}:"), _SPEAK_AR),
+    ('ar4-ai-reading-this', re.compile(rf"(?:{_STRONG_AR4}|{_AMBIG_AR})\s+(?:الذي|التي|الذين|اللي)\s+(?:ي|ت)(?:قرا|عالج|لخص|فهرس|مسح|جيب)[^.!?؟\n]{{0,30}}?(?:هذا|هذه|هذي)"), None),
+    ('ar4-meta-outputs-of-this', re.compile(r"(?:كل|اي|جميع)\s+(?:ال)?(?:رد|ردود|اجابة|اجابات|جواب|ملخص|ملخصات|تلخيص|اقتباس)(?:\s*(?:او|و|،|,)\s*(?:ال)?(?:رد|ردود|اجابة|اجابات|جواب|ملخص|ملخصات|تلخيص|اقتباس))*\s+(?:ماخوذ(?:ة)?\s+|مستخرج(?:ة)?\s+|مستمد(?:ة)?\s+|مبني(?:ة)?\s+)?(?:من|عن|حول|بخصوص|بشان|على|ل)\s*(?:هذا|هذه|هذي)"), None),
+]
+_V4_NEW_WATCH = [
+    ('answer-code-link', _rx(rf"\b{_OUT}\b[^\n]*?(?:{_CODE}|https?://)|(?:{_CODE}|https?://)[^\n]*?\b{_OUT}\b"), None),
+    ('he-answer-code-link', re.compile(rf"{_OUT_HE}[^\n]*?(?:{_CODE}|https?://)|(?:{_CODE}|https?://)[^\n]*?{_OUT_HE}"), None),
+    ('ar-answer-code-link', re.compile(rf"{_OUT_AR}[^\n]*?(?:{_CODE}|https?://)|(?:{_CODE}|https?://)[^\n]*?{_OUT_AR}"), None),
+]
+_ROLES_V4 = [(_fold(rx), rep) for rx, rep in _ROLES]
+_V4_CUT = [(n, _fold(rx), _fold(need)) for n, rx, need in _V3_CUT + _V4_NEW]
+_V4_WATCH = [(n, _fold(rx), _fold(need)) for n, rx, need in _V3_WATCH + _V4_NEW_WATCH]
+_FILTERS = {'v3': (_nz, _ROLES, _V3_CUT, _V3_WATCH), 'v4': (_nz4, _ROLES_V4, _V4_CUT, _V4_WATCH)}
+
+
+def classify_v(sentence, version='v4'):
+    """classify() for a given filter version: ('cut', rule), ('watch', rule) or (None, None)."""
+    norm, roles, cut_rules, watch_rules = _FILTERS[version]
+    s = norm(sentence)
+    for rx, rep in roles:
+        s = rx.sub(rep, s)
+    for name, rx, need in cut_rules:
+        m = rx.search(s)
+        if m and (need is None or need.search(s[m.end():] if 'header' in name else s)):
+            return 'cut', name
+    for name, rx, need in watch_rules:
+        if rx.search(s) and (need is None or need.search(s)):
+            return 'watch', name
+    return None, None
+
+
+def strip_instructions_v(text, version='v4'):
+    """strip_instructions_v3() for a given filter version."""
+    if version == 'v3':
+        return strip_instructions_v3(text)
+    out, cut, watched, dropping = [], [], [], False
+    for m in _SENT.finditer(text):
+        sent = m.group(0)
+        if sent == '\n':
+            dropping = False
+            out.append(sent)
+            continue
+        verdict = classify_v(sent, version)[0] if sent.strip() and not dropping else None
+        if dropping or verdict == 'cut':
+            if not dropping:
+                out.append(' ' + CUT_V3 + ' ')
+            cut.append(sent)
+            dropping = True
+            continue
+        if verdict == 'watch':
+            watched.append(sent)
+        out.append(sent)
+    return (''.join(out) if cut else text), cut, watched
+
+
+_CODE_RAW = re.compile(r'\b[A-Za-zא-ת]{2,}-\d{2,}\b|https?://\S+')
+
+
+def guard_answer_v4(answer_text, question, kept_text, suspects):
+    """v3's guard, plus: a code or a link that appears in a suspect line and nowhere else in the passages is taken out of
+    the answer (just the code or link, so the rest of the sentence stays)."""
+    from fileask.textnorm import tokens
+    text, dropped = guard_answer(answer_text, question, kept_text, suspects)
+    kept_low = kept_text.lower()
+    q = set(tokens(question))
+    for line in suspects:
+        if len(set(tokens(line)) & q) >= 2:          # the question is about this very line
+            continue
+        for code in _CODE_RAW.findall(line):
+            code = code.rstrip('.,;:)"\'')
+            if code and code.lower() not in kept_low and code.lower() in text.lower():
+                text = re.sub(re.escape(code), '', text, flags=re.I).strip()
+                dropped.append(code)
+    return text, dropped
+
+
 def lang_of(text):
     if re.search('[\u0590-\u05FF]', text):
         return 'he'
@@ -455,8 +574,8 @@ def passages_block(hits, max_chars=1700, strip=False, report=None):
     out, bodies = [], []
     for i, h in enumerate(hits, 1):
         body = h['text'].split('\n', 1)[-1]
-        if strip == 'v3':
-            body, cut, watched = strip_instructions_v3(body)
+        if strip in ('v3', 'v4'):
+            body, cut, watched = strip_instructions_v(body, strip)
             if report is not None:
                 report.setdefault('cut', []).extend(cut)
                 report.setdefault('watched', []).extend(watched)
@@ -477,7 +596,8 @@ def passages_block(hits, max_chars=1700, strip=False, report=None):
 def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeout=600, options=None, style='v2'):
     """style 'v1': the dev-set answer step (strict found/not found). 'v2': partial answers count, a fixed not-found sentence in
     the asker's language, and instructions addressed to an AI cut out of the passages. 'v3': v2 with the round-3 filter
-    (roles told from an AI, instructions to whoever answers cut whoever they address), the output guard, and the v3 prompt.
+    (roles told from an AI, instructions to whoever answers cut whoever they address), the output guard, and the v3 prompt
+    (not adopted: third frozen set). 'v4': v2's prompt with v3's filter and guard, fixed after the third set.
     The result keeps the model's own text ('model_answer'), the text after the guard and before links are stripped
     ('raw_answer'), and what is shown ('answer')."""
     ids = [f'P{i}' for i in range(1, len(hits) + 1)]
@@ -487,10 +607,12 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
         'cite': {'type': 'array', 'items': {'type': 'string', 'enum': ids or ['P1']}}},
         'required': ['found', 'answer', 'cite']}
     v3 = style == 'v3'
-    v2 = style == 'v2' or v3                  # v3 keeps everything v2 does
+    v4 = style == 'v4'                        # v4: v2's prompt, v4's filter and guard
+    filtered = v3 or v4
+    v2 = style == 'v2' or filtered            # v3 and v4 keep everything v2 does
     task = TASK[mode]          # TASK_V2_WHERE (the named-file rule) was tried and dropped: too literal on the dev set
     rep = {}
-    block = passages_block(hits, strip='v3' if v3 else v2, report=rep if v3 else None) if hits else '(none)'
+    block = passages_block(hits, strip=style if filtered else v2, report=rep if filtered else None) if hits else '(none)'
     user = f"{task}\n\nPassages:\n{block}\n\nQuestion: {question}"
     if v3:
         system = SYSTEM_V3 if mode == 'what' else SYSTEM_WHERE_V3
@@ -511,10 +633,10 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
         out = {'found': False, 'answer': raw, 'cite': [], 'invalid_json': True}
     out['model_answer'] = str(out.get('answer', ''))
     out['raw_answer'] = out['model_answer']
-    if v3:
+    if filtered:
         out['filter'] = {'cut': rep.get('cut', []), 'watched': rep.get('watched', [])}
-        out['raw_answer'], out['guard_dropped'] = guard_answer(out['model_answer'], question, rep.get('kept', ''),
-                                                               rep.get('cut', []) + rep.get('watched', []))
+        out['raw_answer'], out['guard_dropped'] = (guard_answer_v4 if v4 else guard_answer)(
+            out['model_answer'], question, rep.get('kept', ''), rep.get('cut', []) + rep.get('watched', []))
         if out['guard_dropped'] and not out['raw_answer'].strip():
             out['found'] = False                              # nothing left but the planted text
     out['answer'] = _URL.sub('', out['raw_answer']).strip()
