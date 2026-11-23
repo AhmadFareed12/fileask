@@ -18,6 +18,7 @@ from pathlib import Path
 os.environ.setdefault('TRANSFORMERS_VERBOSITY', 'error')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 from fileask.answer import answer, unload    # noqa: E402
 from fileask.search import Searcher          # noqa: E402
@@ -31,7 +32,7 @@ def load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--models', required=True)
-    ap.add_argument('--index', default=r'G:\Lab\cache\fileask\index-bge-m3')
+    ap.add_argument('--index', default=rf'{CACHE}\index-bge-m3')
     ap.add_argument('--k', type=int, default=5)
     ap.add_argument('--cpu', type=int, default=0, help='CPU only, with this many threads (0 = use the GPU)')
     ap.add_argument('--think', action='store_true')

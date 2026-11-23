@@ -23,13 +23,14 @@ from pathlib import Path
 os.environ.setdefault('TRANSFORMERS_VERBOSITY', 'error')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 from fileask.answer import answer          # noqa: E402
 from fileask.search import Searcher        # noqa: E402
-from run_retrieval import lab_files         # noqa: E402
+from run_retrieval import ACL_SNAPSHOT, lab_files   # noqa: E402
 
-INDEX = r'G:\Lab\cache\fileask\index-bge-m3'
-CORPUS = Path(r'G:\Lab\cache\fileask\corpus')
+INDEX = rf'{CACHE}\index-bge-m3'
+CORPUS = Path(rf'{CACHE}\corpus')
 MODELS = [{'id': 'gemma4:e4b-it-qat', 'label': 'Gemma 4 E4B (fast, ~1.5 s)'},
           {'id': 'qwen3.6:35b-a3b-iq4xs', 'label': 'Qwen3.6 35B (better, ~5 s)'}]
 WHERE_WORDS = ('where', 'find', 'is there', 'do we have', 'איפה', 'יש ', 'وين', 'أين', 'في صورة', 'هل يوجد')
@@ -45,6 +46,7 @@ def mode_of(q):
 
 def load():
     files, readable = lab_files()
+    STATE['permissions'] = 'acl' if ACL_SNAPSHOT.exists() else 'manifest'      # no lab: the manifest's intended readers
     company = json.loads((ROOT / 'lab' / 'company.json').read_text(encoding='utf-8'))
     STATE['files'] = {f"{f['share']}\\{f['path']}": f for f in files}
     STATE['readable'] = readable
@@ -52,7 +54,7 @@ def load():
                        for p in company['people']]
     if STATE.get('live'):
         import subprocess
-        ps = ("Import-Module 'C:\\Products\\fileask\\lab\\lib\\FileLab.psm1' -DisableNameChecking; "
+        ps = ("Import-Module '" + str(ROOT / 'lab' / 'lib' / 'FileLab.psm1') + "' -DisableNameChecking; "
               "Get-LabPeople | ForEach-Object { [pscustomobject]@{ u = ($_.UserName -split '\\\\')[-1]; p = $_.GetNetworkCredential().Password } } | ConvertTo-Json -Compress")
         out = subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, check=True).stdout
         STATE['creds'] = {x['u']: x['p'] for x in json.loads(out)}     # in memory only, from the lab's DPAPI file
@@ -148,6 +150,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / 'app' / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if u.path == '/api/info':
             return self.send(200, {'people': STATE.get('people', []), 'models': MODELS, 'live': bool(STATE.get('live')),
+                                   'permissions': STATE.get('permissions', ''),
                                    'ready': 'searcher' in STATE})
         if u.path == '/api/preview':
             png = preview(q.get('person', ''), q.get('file', ''), q.get('page', '1')) if 'searcher' in STATE else None

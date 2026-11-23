@@ -26,7 +26,8 @@ param(
     [switch]$Live,
     [string]$Model = 'gemma4:e4b-it-qat'
 )
-$py = 'G:\Lab\cache\fileask\venv\Scripts\python.exe'
+$cache = if ($env:FILEASK_CACHE) { $env:FILEASK_CACHE } else { 'G:\Lab\cache\fileask' }
+$py = if ($env:FILEASK_PYTHON) { $env:FILEASK_PYTHON } else { Join-Path $cache 'venv\Scripts\python.exe' }
 $env:PYTHONIOENCODING = 'utf-8'
 $extra = @()
 if ($Live) {

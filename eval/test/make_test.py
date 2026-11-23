@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 SEED = 20261123
 AR_TWIN = {'דמי הבראה': 'مستحقّات النقاهة', 'חופשה שנתית': 'الإجازة السنوية', 'דמי מחלה': 'أيام المرض', 'פיצויי פיטורים': 'تعويضات الإقالة',
            'שעות נוספות': 'قيود على التشغيل لساعات إضافيّة', 'שימוע לפני פיטורים': 'الإسماع قبل الإقالة', 'חופשת לידה': 'إجازة الولادة',
@@ -150,7 +151,7 @@ def main():
     from fileask.acl import readable_from_snapshot
     sampled = json.loads((ROOT / 'eval' / 'test' / 'sampled.json').read_text(encoding='utf-8'))
     rows = list(csv.DictReader(open(ROOT / 'lab' / 'manifest' / 'files.csv', encoding='utf-8')))
-    readable = readable_from_snapshot(r'G:\Lab\cache\fileask\acl-snapshot.json')
+    readable = readable_from_snapshot(rf'{CACHE}\acl-snapshot.json')
     keys = {f"{r['share']}\\{r['path']}" for r in rows}
 
     def ar_file(he_page):

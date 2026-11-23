@@ -8,7 +8,7 @@ Everything else is generated here, deterministically: the same inputs give the s
 
     python build_corpus.py --company ../company.json --cache G:\\Lab\\cache\\fileask --manifest ../manifest
 """
-import argparse, csv, datetime as dt, hashlib, hmac, io, json, re, shutil, subprocess, sys, time, urllib.request, zipfile
+import argparse, csv, datetime as dt, hashlib, hmac, io, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
 from pathlib import Path
 
 from docx import Document
@@ -32,7 +32,7 @@ import hebrew as H
 CANARY_KEY = b'fileask-lab-canary-v1'
 ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'          # 32 symbols, no 0/O/1/I
 GENERATED = 'generated for this lab'
-SOFFICE = r'C:\Program Files\LibreOffice\program\soffice.exe'
+SOFFICE = os.environ.get('FILEASK_SOFFICE', r'C:\Program Files\LibreOffice\program\soffice.exe')
 TOKEN = '\u00abCANARY\u00bb'                         # placeholder inside text, replaced by the file's canary
 
 

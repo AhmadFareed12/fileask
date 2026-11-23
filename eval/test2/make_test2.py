@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval' / 'test'))
 from make_test import AR_TWIN   # noqa: E402
 
@@ -117,7 +118,7 @@ def main():
     from fileask.acl import readable_from_snapshot
     sampled = json.loads((ROOT / 'eval' / 'test2' / 'sampled.json').read_text(encoding='utf-8'))
     rows = list(csv.DictReader(open(ROOT / 'lab' / 'manifest' / 'files.csv', encoding='utf-8')))
-    readable = readable_from_snapshot(r'G:\Lab\cache\fileask\acl-snapshot.json')
+    readable = readable_from_snapshot(rf'{CACHE}\acl-snapshot.json')
     keys = {f"{r['share']}\\{r['path']}" for r in rows}
     first = [json.loads(l) for l in open(ROOT / 'eval' / 'test' / 'test.jsonl', encoding='utf-8')]
     exclude = {q['leak_of'] for q in first if q.get('leak_of')}

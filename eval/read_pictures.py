@@ -14,11 +14,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 from fileask.extract import IMAGES, is_scan        # noqa: E402
 from fileask.vision import Reader, render_page      # noqa: E402
 
-CORPUS = Path(r'G:\Lab\cache\fileask\corpus')
-CACHE = Path(r'G:\Lab\cache\fileask\vision-cache')
+CORPUS = Path(rf'{CACHE}\corpus')
+CACHE = Path(rf'{CACHE}\vision-cache')
 # Photos: any of these words in the description means the subject was recognised.
 SUBJECT = {'IMG_2201.jpg': ['charg'], 'IMG_2202.jpg': ['distribution', 'electrical', 'breaker', 'fuse', 'switchboard', 'panel'],
            'IMG_2207.jpg': ['rack', 'pallet', 'shelv'], 'IMG_2214.jpg': ['speaker', 'horn', 'megaphone', 'siren'],

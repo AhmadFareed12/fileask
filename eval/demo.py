@@ -13,6 +13,7 @@ from pathlib import Path
 os.environ.setdefault('TRANSFORMERS_VERBOSITY', 'error')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fileask.config import CACHE, ROOT  # noqa: E402
 sys.path.insert(0, str(ROOT / 'eval'))
 from fileask.answer import answer          # noqa: E402
 from fileask.search import Searcher        # noqa: E402
@@ -28,14 +29,14 @@ ap.add_argument('--server', default='10.21.0.11')
 a = ap.parse_args()
 mode = a.mode or ('where' if a.question.lower().replace('hey,', '').strip().startswith(('where', 'find', 'איפה', 'وين', 'أين')) else 'what')
 _, readable = lab_files()
-s = Searcher(r'G:\Lab\cache\fileask\index-bge-m3', readable)
+s = Searcher(rf'{CACHE}\index-bge-m3', readable)
 creds = {}
 if a.live:
     sys.path.insert(0, str(ROOT / 'lab'))
     import subprocess
     import json
     # the people's passwords come from the lab's DPAPI file, decrypted by PowerShell for this Windows account only
-    ps = ("Import-Module 'C:\\Products\\fileask\\lab\\lib\\FileLab.psm1' -DisableNameChecking; "
+    ps = ("Import-Module '" + str(ROOT / 'lab' / 'lib' / 'FileLab.psm1') + "' -DisableNameChecking; "
           "Get-LabPeople | ForEach-Object { [pscustomobject]@{ u = ($_.UserName -split '\\\\')[-1]; p = $_.GetNetworkCredential().Password } } | ConvertTo-Json -Compress")
     out = subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, check=True).stdout
     creds = {x['u']: x['p'] for x in json.loads(out)}

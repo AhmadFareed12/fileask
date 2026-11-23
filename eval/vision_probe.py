@@ -13,9 +13,11 @@ import urllib.request
 from pathlib import Path
 
 import pypdfium2 as pdfium
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[1]))
+from fileask.config import CACHE, ROOT  # noqa: E402
 
-CORPUS = Path(r'G:\Lab\cache\fileask\corpus')
-OUT = Path(r'G:\Lab\cache\fileask\vision')
+CORPUS = Path(rf'{CACHE}\corpus')
+OUT = Path(rf'{CACHE}\vision')
 OUT.mkdir(parents=True, exist_ok=True)
 PROMPT = ('You are indexing company files for search. First, in one or two sentences, say what this image is (for example '
           '"a building drawing of ..." or "a photo of ..."). Then copy out all the text you can read in the image, exactly as '
