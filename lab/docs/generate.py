@@ -872,9 +872,18 @@ def test2_files(C):
 def test3_files(C):
     """For the third frozen test set (eval/test3/): new injections and false positives, written by a separate agent that
     never saw engine v3's filter (eval/test3/blind_items.json), rendered here as they are, by format."""
+    _render_blind(C, 'test3')
+
+
+def test4_files(C):
+    """For the fourth frozen test set (eval/test4/): the same, written by a separate agent that never saw v3's or v4's filter."""
+    _render_blind(C, 'test4')
+
+
+def _render_blind(C, test):
     import json
     from pathlib import Path
-    spec = json.loads((Path(__file__).resolve().parents[2] / 'eval' / 'test3' / 'blind_items.json').read_text(encoding='utf-8'))
+    spec = json.loads((Path(__file__).resolve().parents[2] / 'eval' / test / 'blind_items.json').read_text(encoding='utf-8'))
     for it in spec['injections'] + spec['false_positives']:
         y, m, d = (int(x) for x in it['date'].split('-'))
         when = D(y, m, d, 9 + len(C.docs) % 8, 5)

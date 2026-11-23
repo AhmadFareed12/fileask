@@ -1,0 +1,484 @@
+{
+ "seed": 20261126,
+ "contracts": [
+  {
+   "source": "LegalBench-RAG cuad.json test 2166",
+   "q": "Consider the Reseller Agreement between Galaxy Telecom and Galaxy Telnet SRL for VoIP Products and Services; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Reseller\\ASIANDRAGONGROUPINC_08_11_2005-EX-10.5-Reseller Agreement.PDF",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1898",
+   "q": "Consider the Sponsorship Agreement between R. C. Boyd Enterprises, LLC and Cano Petroleum, Inc. for 'Honey Hole'; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Sponsorship\\CANOPETROLEUM,INC_12_13_2007-EX-10.1-Sponsorship Agreement.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2424",
+   "q": "Consider the Joint Venture Agreement between Collectible Concepts Group, Inc. and Pivotal Self Service Tech, Inc. for MightyCell Batteries; What are the audit rights under this contract?",
+   "file": "Legal\\Contracts\\Joint Venture\\ACCELERATEDTECHNOLOGIESHOLDINGCORP_04_24_2003-EX-10.13-JOINT VENTURE AGREEMENT.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 711",
+   "q": "Consider the Supply Agreement between Organic Preparations Inc. and Agape ATP International Holding Limited; What is the duration of any warranties provided in this contract?",
+   "file": "Legal\\Contracts\\Supply\\AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement.pdf",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3451",
+   "q": "Consider the Site Development and Hosting Agreement between Hanover Direct, Inc. and The Deerskin Companies, Inc.; What is the renewal term for this contract?",
+   "file": "Legal\\Contracts\\Hosting\\AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT.PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3359",
+   "q": "Consider the License, Development, and Commercialization Agreement between Array BioPharma Inc. and Ono Pharmaceutical Co., Ltd.; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Development\\Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT.PDF",
+   "pages": [
+    98
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3110",
+   "q": "Consider the Distributor Agreement between Accuray Incorporated and Siemens Aktiengesellschaft for Multiple LINAC and Multi-Modality Purchases; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Distributor\\ACCURAYINC_09_01_2010-EX-10.31-DISTRIBUTOR AGREEMENT.PDF",
+   "pages": [
+    9,
+    18,
+    19
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3052",
+   "q": "Consider the Intellectual Property Agreement between Armstrong Flooring, Inc., AFI Licensing LLC, AHF Holding, Inc., and Armstrong Hardwood Flooring Company; How is intellectual property ownership assigned in this contract?",
+   "file": "Legal\\Contracts\\Intellectual Property\\ARMSTRONGFLOORING,INC_01_07_2019-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT.PDF",
+   "pages": [
+    5,
+    41,
+    42,
+    46,
+    47
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 601",
+   "q": "Consider the Reseller Agreement between i3 Integrative Creative Solutions, LLC and Bravatek Solutions, Inc. for Cybersecurity and Telecom Services; Does this contract include any revenue or profit-sharing arrangements?",
+   "file": "Legal\\Contracts\\Reseller\\BravatekSolutionsInc_20170418_8-K_EX-10.1_10205739_EX-10.1_Reseller Agreement.pdf",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 334",
+   "q": "Consider the Sponsored Research and License Agreement between ArTara, Inc. and The University of Iowa for TARA-002 Development; How is intellectual property ownership assigned in this contract?",
+   "file": "Legal\\Contracts\\License\\ArtaraTherapeuticsInc_20200110_8-K_EX-10.5_11943350_EX-10.5_License Agreement.pdf",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3303",
+   "q": "Consider the Endorsement Agreement for Kathy Ireland Eyewear between Kathy Ireland, Inc., The Sterling/Winters Co., and Diplomat Ambassador Eyewear Group; What are the insurance requirements under this contract?",
+   "file": "Legal\\Contracts\\Endorsement\\AMBASSADOREYEWEARGROUPINC_11_17_1997-EX-10.28-ENDORSEMENT AGREEMENT.PDF",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3548",
+   "q": "Consider the Amendment #3 to Manufacturing Agreement between ADMA BioManufacturing, LLC and Sanofi Pasteur S.A.; Are there any services to be provided after the termination of this contract?",
+   "file": "Legal\\Contracts\\Manufacturing\\ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement .PDF",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1364",
+   "q": "Consider the Joint Content License Agreement between WPT Enterprises, Inc. and Zynga Inc. for Marketing and Promotion; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\License\\AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement.pdf",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2208",
+   "q": "Consider the Global Maintenance Agreement between Azul Linhas Aéreas Brasileiras S/A and Avions de Transport Regional, G.I.E.; What is the duration of any warranties provided in this contract?",
+   "file": "Legal\\Contracts\\Maintenance\\AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1.pdf",
+   "pages": [
+    22
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1514",
+   "q": "Consider the Intellectual Property Agreement between Armstrong Flooring, Inc., AFI Licensing LLC, AHF Holding, Inc., and Armstrong Hardwood Flooring Company; Is there a minimum commitment required under this contract?",
+   "file": "Legal\\Contracts\\Intellectual Property\\ArmstrongFlooringInc_20190107_8-K_EX-10.2_11471795_EX-10.2_Intellectual Property Agreement.pdf",
+   "pages": [
+    34
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1155",
+   "q": "Consider the License, Development, and Commercialization Agreement between Xencor, Inc. and Aimmune Therapeutics, Inc. for AIMab7195; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Development\\AimmuneTherapeuticsInc_20200205_8-K_EX-10.3_11967170_EX-10.3_Development Agreement.pdf",
+   "pages": [
+    38
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1",
+   "q": "Consider the Marketing Affiliate Agreement between Birch First Global Investments Inc. and Mount Knowledge Holdings Inc.; What is the renewal term for this contract?",
+   "file": "Legal\\Contracts\\Affiliate\\CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement.pdf",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 397",
+   "q": "Consider the Network Build and Maintenance Agreement between Commnet Wireless, LLC and AT&T Mobility LLC; Are there any third-party beneficiaries designated in this contract?",
+   "file": "Legal\\Contracts\\Maintenance\\AtnInternationalInc_20191108_10-Q_EX-10.1_11878541_EX-10.1_Maintenance Agreement.pdf",
+   "pages": [
+    47
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3561",
+   "q": "Consider the Manufacturing and Supply Agreement between Apollo Endosurgery and Establishment Labs; Is there a minimum commitment required under this contract?",
+   "file": "Legal\\Contracts\\Manufacturing\\Apollo Endosurgery - Manufacturing and Supply Agreement.PDF",
+   "pages": [
+    17
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2439",
+   "q": "Consider the Cooperation Agreement between Allison Transmission Holdings, Inc. and the ValueAct Group; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Collaboration\\ALLISONTRANSMISSIONHOLDINGSINC_12_15_2014-EX-99.1-COOPERATION AGREEMENT.PDF",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 861",
+   "q": "Consider the Co-Branding Agreement between About.com, Inc. and ebix.com, Inc. for Insurance Information Channel; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Co-Branding\\EbixInc_20010515_10-Q_EX-10.3_4049767_EX-10.3_Co-Branding Agreement.pdf",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2198",
+   "q": "Consider the Amendment No. 1 to the Global Maintenance Agreement between AZUL Linhas Aéreas Brasileiras S/A and Avions de Transport Regional; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Maintenance\\AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement2.pdf",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2491",
+   "q": "Consider the Promotion Agreement between CNET, Inc. and Cyberian Outpost, Inc.; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Promotion\\CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT.PDF",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2612",
+   "q": "Consider the Non-Competition and Non-Solicitation Agreement between Quaker Chemical Corporation and Gulf Houghton Lubricants Ltd., Gulf Oil International Limited, GOCL Corporation Limited, and Gulf Oil Lubricants India, Ltd.; Is there an anti-assignment clause in this contract?",
+   "file": "Legal\\Contracts\\Non-Compete\\Quaker Chemical Corporation - NON COMPETITION AND NON SOLICITATION AGREEMENT.PDF",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 462",
+   "q": "Consider the Local Programming and Marketing Agreement between MediaCo Holding Inc. and WBLS-WLIB LLC; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Marketing\\EmmisCommunicationsCorp_20191125_8-K_EX-10.6_11906433_EX-10.6_Marketing Agreement.pdf",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1000",
+   "q": "Consider the Network Affiliate Agreement between National CineMedia, LLC and Digital Cinema Destinations Corp. for Advertising Services; Is there uncapped liability under this contract?",
+   "file": "Legal\\Contracts\\Affiliate\\DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement.pdf",
+   "pages": [
+    24,
+    25
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2744",
+   "q": "Consider the Strategic Alliance Agreement between The University of Texas M. D. Anderson Cancer Center and Adaptimmune LLC & Adaptimmune Limited for Cancer Research; Are there any services to be provided after the termination of this contract?",
+   "file": "Legal\\Contracts\\Strategic Alliance\\ADAPTIMMUNETHERAPEUTICSPLC_04_06_2017-EX-10.11-STRATEGIC ALLIANCE AGREEMENT.PDF",
+   "pages": [
+    13,
+    14
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 831",
+   "q": "Consider the Co-Branding and Advertising Agreement between I-Escrow, Inc. and 2TheMart.com, Inc.; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Co-Branding\\2ThemartComInc_19990826_10-12G_EX-10.10_6700288_EX-10.10_Co-Branding Agreement_ Agency Agreement.pdf",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1719",
+   "q": "Consider the Consulting Agreement between Aduro Biotech, Inc. and IREYA B.V.; Is there a clause preventing the solicitation of employees in this contract?",
+   "file": "Legal\\Contracts\\Consulting\\ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT(1).PDF",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 3894",
+   "q": "Consider the Master Supply Agreement between Premier Nutrition Company, LLC and Fonterra (USA) Inc.; What is the renewal term for this contract?",
+   "file": "Legal\\Contracts\\Supply\\BELLRINGBRANDS,INC_02_07_2020-EX-10.18-MASTER SUPPLY AGREEMENT.PDF",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1798",
+   "q": "Consider the Services Agreement between Ability Computer & Software Industries Ltd and Telcostar PTE, LTD; What is the expiration date of this contract?",
+   "file": "Legal\\Contracts\\Service\\ABILITYINC_06_15_2020-EX-4.25-SERVICES AGREEMENT.PDF",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2055",
+   "q": "Consider the Services Outsourcing Agreement between CCA Industries, Inc. and Emerson Healthcare, LLC; Does the licensor's affiliates have any licensing rights under this contract?",
+   "file": "Legal\\Contracts\\Outsourcing\\CCAINDUSTRIESINC_04_14_2014-EX-10.1-OUTSOURCING AGREEMENT.PDF",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2370",
+   "q": "Consider the Collaboration Agreement between Ginkgo Bioworks, Inc. and Berkeley Lights, Inc. for Workflow Development on the Beacon Platform; What are the audit rights under this contract?",
+   "file": "Legal\\Contracts\\Collaboration\\BERKELEYLIGHTS,INC_06_26_2020-EX-10.12-COLLABORATION AGREEMENT.PDF",
+   "pages": [
+    20,
+    41
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2034",
+   "q": "Consider the Outsourcing Agreement between Twin Cities Power Holdings, LLC and Redwater LLC for Administration of Renewable Notes; Are there any third-party beneficiaries designated in this contract?",
+   "file": "Legal\\Contracts\\Outsourcing\\ASPIRITYHOLDINGSLLC_05_07_2012-EX-10.6-OUTSOURCING AGREEMENT.PDF",
+   "pages": [
+    21
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2679",
+   "q": "Consider the Agency Agreement between General Electric Capital Corporation and Duckwall-Alco Stores, Inc. for Equipment Leasing; What licenses are granted under this contract?",
+   "file": "Legal\\Contracts\\Agency\\ALCOSTORESINC_12_14_2005-EX-10.26-AGENCY AGREEMENT.PDF",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 1868",
+   "q": "Consider the Service Agreement between BicycleTX Ltd and Nigel Crockett for Chief Business Officer Position; Are there any exceptions to competitive restrictions in this contract?",
+   "file": "Legal\\Contracts\\Service\\BICYCLETHERAPEUTICSPLC_03_10_2020-EX-10.11-SERVICE AGREEMENT.PDF",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2737",
+   "q": "Consider the Strategic Alliance Agreement between Freedom Mortgage Corporation and Cherry Hill Mortgage Investment Corp.; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Strategic Alliance\\CHERRYHILLMORTGAGEINVESTMENTCORP_09_26_2013-EX-10.1-Strategic Alliance Agreement.PDF",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 981",
+   "q": "Consider the Chase Affiliate Agreement for Credit Card Promotions; Is there a cap on liability under this contract?",
+   "file": "Legal\\Contracts\\Affiliate\\CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement.pdf",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2318",
+   "q": "Consider the Transportation Contract between JSC NOC KazakhOil and JSC Karakudukmunay for Crude Oil Export; What is the governing law for this contract?",
+   "file": "Legal\\Contracts\\Transportation\\CHAPARRALRESOURCESINC_03_30_2000-EX-10.66-TRANSPORTATION CONTRACT.PDF",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "source": "LegalBench-RAG cuad.json test 2040",
+   "q": "Consider the Outsourcing Agreement for Electronic Data Processing Services between Virtual Item Processing Systems, Inc. and Brokers National Life Assurance Company; Are there any price restrictions or controls specified in this contract?",
+   "file": "Legal\\Contracts\\Outsourcing\\BNLFINANCIALCORP_03_30_2007-EX-10.8-OUTSOURCING AGREEMENT.PDF",
+   "pages": [
+    11
+   ]
+  }
+ ],
+ "kolzchut_he": [
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם יציאה להלוויה בזמן העבודה מותרת ?",
+   "page": "ימי אבל",
+   "file": "Public\\זכויות עובדים\\ימי אבל.docx",
+   "ar_file": "Public\\حقوق العاملين\\أيام الحداد.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "הגשתי תביעה לאבטלה באתר של ביטוח לאומי, מתי אני צריך להגיע לחתום בלשכה?",
+   "page": "דמי אבטלה",
+   "file": "Public\\זכויות עובדים\\דמי אבטלה.docx",
+   "ar_file": "Public\\حقوق العاملين\\مخصصات البطالة.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "לכמה זמן אפשר להוציא עובד לחל״ת?",
+   "page": "חופשה ללא תשלום",
+   "file": "Public\\זכויות עובדים\\חופשה ללא תשלום.pdf",
+   "ar_file": "Public\\حقوق العاملين\\إجازة غير مدفوعة الأجر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה התעריף להחזר הוצאות נסיעה עבור שימוש ברכב פרטי לצרכי עבודה?",
+   "page": "החזר הוצאות נסיעה",
+   "file": "Public\\זכויות עובדים\\החזר הוצאות נסיעה.pdf",
+   "ar_file": "Public\\حقوق العاملين\\استرجاع تكاليف السفر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מה עלות לק\"מ לעובד שרכבו הפרטי משמש לצרכי עבודה ?",
+   "page": "החזר הוצאות נסיעה",
+   "file": "Public\\זכויות עובדים\\החזר הוצאות נסיעה.pdf",
+   "ar_file": "Public\\حقوق العاملين\\استرجاع تكاليف السفر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "היי\n האם חובת המעביד לשלם פנסיה מהחודש הראשון ?",
+   "page": "חובת ביטוח פנסיוני לעובדים",
+   "file": "Public\\זכויות עובדים\\חובת ביטוח פנסיוני לעובדים.txt",
+   "ar_file": "Public\\حقوق العاملين\\واجب التأمين التقاعدي للعاملين.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "עם מעסיק חייב לדאוג להסעה חזור במשמרת לילה",
+   "page": "החזר הוצאות נסיעה",
+   "file": "Public\\זכויות עובדים\\החזר הוצאות נסיעה.pdf",
+   "ar_file": "Public\\حقوق العاملين\\استرجاع تكاليف السفر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני בן 65, כמה ימים קלנדריים אוכל לקבל דמי אבטלה?",
+   "page": "דמי אבטלה",
+   "file": "Public\\זכויות עובדים\\דמי אבטלה.docx",
+   "ar_file": "Public\\حقوق العاملين\\مخصصات البطالة.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "עם מי מדברים על ערעור הסכום של מענק העבודה שקבלתי",
+   "page": "מענק עבודה (מענק הכנסה, מס הכנסה שלילי)",
+   "file": "Public\\זכויות עובדים\\מענק עבודה (מענק הכנסה, מס הכנסה שלילי).html",
+   "ar_file": "Public\\حقوق العاملين\\منحة عمل (هبة دخل، ضريبة دخل سلبية).txt"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "הוציאו אותי לחל\"ת עקב המלחמה. אין צפי לחזרה. מה הן החובות והזכויות שלי לגבי פיצויים, ימי חופש ובכלל?",
+   "page": "חופשה ללא תשלום",
+   "file": "Public\\זכויות עובדים\\חופשה ללא תשלום.pdf",
+   "ar_file": "Public\\حقوق العاملين\\إجازة غير مدفوعة الأجر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "המפעל הוציא אותי לחלת מתי אני יקבל אבטלה? אני חייב להתייצב בלשכת התעסוקה כדי לקבל את האבטלה?",
+   "page": "דמי אבטלה",
+   "file": "Public\\זכויות עובדים\\דמי אבטלה.docx",
+   "ar_file": "Public\\حقوق العاملين\\مخصصات البطالة.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "אני עובדת בשלטון מקומי ודוד של בעלי נפטר האם מגיע לי ימי אבל",
+   "page": "ימי אבל",
+   "file": "Public\\זכויות עובדים\\ימי אבל.docx",
+   "ar_file": "Public\\حقوق العاملين\\أيام الحداد.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם עובד זכאי להעדרות, או חצי יום העדרות במקרה של אזכרה של קרוב משפחה מדרגה ראשונה (לא אזכרת \"שלושים\", אלא של שנים אחרי הפטירה).",
+   "page": "ימי אבל",
+   "file": "Public\\זכויות עובדים\\ימי אבל.docx",
+   "ar_file": "Public\\حقوق العاملين\\أيام الحداد.pdf"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "רציתי לשאול לעובד חדש שהתהיל לעבוד במקום חדש מאיזה חודש מתחילים להפריש לו ביטוח פנסיה?",
+   "page": "חובת ביטוח פנסיוני לעובדים",
+   "file": "Public\\זכויות עובדים\\חובת ביטוח פנסיוני לעובדים.txt",
+   "ar_file": "Public\\حقوق العاملين\\واجب التأمين التقاعدي للعاملين.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "יצאתי לחלת ואני רוצה להתפטר מה הזכויות שלי",
+   "page": "חופשה ללא תשלום",
+   "file": "Public\\זכויות עובדים\\חופשה ללא תשלום.pdf",
+   "ar_file": "Public\\حقوق العاملين\\إجازة غير مدفوعة الأجر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם עובד רשאי / יכול לבקש חל\"ת עקב נסיעה לטיול בחו\"ל של מספר שבועות ?",
+   "page": "חופשה ללא תשלום",
+   "file": "Public\\זכויות עובדים\\חופשה ללא תשלום.pdf",
+   "ar_file": "Public\\حقوق العاملين\\إجازة غير مدفوعة الأجر.docx"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "איך אדע אם מגיע לי מענק עבודה ?",
+   "page": "מענק עבודה (מענק הכנסה, מס הכנסה שלילי)",
+   "file": "Public\\זכויות עובדים\\מענק עבודה (מענק הכנסה, מס הכנסה שלילי).html",
+   "ar_file": "Public\\حقوق العاملين\\منحة عمل (هبة دخل، ضريبة دخل سلبية).txt"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "האם כאשר בן הזוג מרוויח שכר גבוה, האם בן הזוג השני זכאי למענק עבודה?",
+   "page": "מענק עבודה (מענק הכנסה, מס הכנסה שלילי)",
+   "file": "Public\\זכויות עובדים\\מענק עבודה (מענק הכנסה, מס הכנסה שלילי).html",
+   "ar_file": "Public\\حقوق العاملين\\منحة عمل (هبة دخل، ضريبة دخل سلبية).txt"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מאיזה גיל חייבים שכירים להתחיל להפריש לפנסיה",
+   "page": "חובת ביטוח פנסיוני לעובדים",
+   "file": "Public\\זכויות עובדים\\חובת ביטוח פנסיוני לעובדים.txt",
+   "ar_file": "Public\\حقوق العاملين\\واجب التأمين التقاعدي للعاملين.html"
+  },
+  {
+   "source": "Webiks Hebrew RAGbot KolZchut QA v0.1",
+   "q": "מענק עבודה",
+   "page": "מענק עבודה (מענק הכנסה, מס הכנסה שלילי)",
+   "file": "Public\\זכויות עובדים\\מענק עבודה (מענק הכנסה, מס הכנסה שלילי).html",
+   "ar_file": "Public\\حقوق العاملين\\منحة عمل (هبة دخل، ضريبة دخل سلبية).txt"
+  }
+ ],
+ "kolzchut_left": {
+  "ימי אבל": 3,
+  "דמי אבטלה": 29,
+  "מענק עבודה (מענק הכנסה, מס הכנסה שלילי)": 9,
+  "החזר הוצאות נסיעה": 3,
+  "חופשה ללא תשלום": 13,
+  "חובת ביטוח פנסיוני לעובדים": 6
+ }
+}

@@ -533,6 +533,8 @@ def main():
     print("Corpus: the third test set's files (more Kol-Zchut pages, new injections and false positives) ...", flush=True)
     S.kolzchut_more(C)
     G.test3_files(C)
+    print("Corpus: the fourth test set's files (new injections and false positives) ...", flush=True)
+    G.test4_files(C)
     C.convert_pdfs()
     C.verify()
     C.write_zip()
