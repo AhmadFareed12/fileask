@@ -104,6 +104,10 @@ class Searcher:
 
 
     def _reranked(self, person, query, mode, which, k, min_score, pool=30, fuse=False):
+        """pool: how many candidates (files for 'where') the cross-encoder re-scores. FILEASK_POOL overrides it: on a CPU
+        the reranker costs more than the answer model, so a GPU-less server re-scores fewer."""
+        import os
+        pool = int(os.environ.get('FILEASK_POOL', pool))
         ranking = self.rank(person, query, 'hybrid', {'unit'} if mode == 'what' else {'unit', 'card'})
         if mode == 'what':
             cand = [i for i, _ in ranking[:pool]]

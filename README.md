@@ -99,12 +99,13 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 ## Next
 
 - A frozen test set of about 200 questions, with LegalBench-RAG contracts, Kol-Zchut's real Hebrew questions, Arabic questions, pictures the engine has never seen and unambiguous injection probes.
-- The placement runs proper:
+- The placement runs proper. The guide's recommendation rests on reasoning and on per-part timings taken on this PC; the next step measures it inside FS1:
   - per user on the endpoint;
   - index and checks on the file server with the model on the endpoint;
   - everything on the file server.
 - Revoke timing.
 - A human check of the Hebrew and Arabic answers.
+- The production pieces the guide lists as not built: the crawler (change journal), the live check by impersonation instead of the lab's test passwords, the client, and the audit log.
 
 [`lab/`](lab/README.md) builds the test company (DC1 + FS1, 10 people, 8 shares, 12 traps, 378 documents including photos and scans) in one command, and the referee proves who can open what. `fileask/` is the engine; `eval/` is the experiment.
 
