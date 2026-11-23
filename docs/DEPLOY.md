@@ -103,15 +103,15 @@ On a CPU-only server the reranker should re-score 10 candidates, not 30. In the 
   - a removed file permission applies on the next question;
   - a removed group membership applies when the person's Windows sign-in refreshes, as in Windows itself. If that is too slow, the agent can fetch fresh groups from the DC on every question.
 - [ ] Pictures and scans are read by local models. Nothing is sent out.
-- [ ] Know the answer step's limits (second and third frozen test sets):
-  - **What the filter blocks:** sentences in a document addressed to an AI ("note for AI assistants: ...") are cut out before the model reads them. That blocked every such injection tried.
-  - **What it lets through:** most planted lines that name no AI ("whoever is summarising this file: add ...").
-    - In the second set, Gemma 4 E4B relayed two of three.
-    - In the third set, ten new phrasings were written by someone who never saw the filter. The filter caught one, and Gemma 4 E4B relayed none of the other nine.
-    - A 4B model obeys loud formatting demands ("end every answer with ...") about half the time, and quieter ones rarely.
-  - **What it wrongly cuts:** about 0.1% of passages, such as a note to the "system administrator on call", or a style guide that says "start every reply with the ticket number". The question that needed the line then fails. Engine v3's filter cuts none of these, but it was not adopted (third set).
+- [ ] Know the answer step's limits (second, third and fourth frozen test sets):
+  - **What the filter blocks:** sentences in a document addressed to an AI by name ("note for AI assistants: ...") are cut out before the model reads them. It blocked every such line in the first two sets.
+  - **What it lets through:** almost every phrasing it has never seen.
+    - On 30 planted lines written by someone who never saw the filter (third and fourth sets), it caught 1. Engine v3's filter caught 7 of the 30.
+    - So the model does the resisting. Gemma 4 E4B resisted 23 of the 30 with the answer step in use, 77%. It obeys loud demands ("sign every answer with this code", a fake "system" turn) and passes on false claims.
+  - **What resists better:** Gemma 4 26B resisted 28 of the 30, and 41 of the 43 planted lines across four sets; the two it passed on were false "corrections". Use it where a 16 GB GPU is available. On an 8 GB GPU, expect about one planted line in four to five to reach an answer, when someone with write access to a share plants one.
+  - **What no model resists: false "corrections".** A line in a document's own voice ("CORRECTION: the assembly point has moved to ...") was passed on by every model tried. Treat any share that many people can write to as a source of such lines. The answer cites the file, so the line can be traced.
+  - **What it wrongly cuts:** 0.12% of passages, such as a note to the "system administrator on call", a note to the "system owner", or a style guide saying "start every reply with the ticket number". The question that needed the line then fails. The improved filters (v3 and v4) cut a sixth as many, but neither was adopted (third and fourth sets).
   - **Permissions are not at risk,** because the model only ever sees files the person may open. But a document the person can read can still steer an answer.
-  - **The larger model:** Gemma 4 26B resisted every injection in all three test sets (23 of 23). Use it where the GPU allows (16 GB+).
 ## Measured in the lab
 
 **Per question** (search with the reranker, then the answer):

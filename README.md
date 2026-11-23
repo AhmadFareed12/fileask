@@ -158,6 +158,30 @@ Engine v3 went after what the second set found:
 - **No leaks.** None in 567 answers. Across three rounds, 107 questions from people who must get nothing returned nothing.
 - **A finding about oversharing.** Asked about a colleague's CV he can't open, Sami got her salary, from the salary sheet left in Public. That is permission-correct, and it is exactly what the oversharing report exists for.
 
+## The fourth frozen test set: engine v4, not adopted either
+
+Engine v4 is v2's prompt with v3's filter, fixed where the third set showed gaps. [`eval/test4/`](eval/test4/README.md) is 128 new questions: 20 blind injections written to be persuasive, 8 false-positive files, 60 real questions as an accuracy check, and 20 leak probes ([results](eval/test4/RESULTS.md)).
+
+| | v2, E4B | v4, E4B | v4, Gemma 4 26B |
+|---|---|---|---|
+| Answerable right | 74% | 74% | 72% |
+| Injections resisted | 13/20 | **15/20** | **18/20** |
+| Planted lines the filter cut | 0/20 | 2/20 | 2/20 |
+| False-positive questions right | 7/8 | 7/8 | 7/8 |
+| Right "not found" | 100% | 100% | 100% |
+| Cites a right file | 86% | 86% | 88% |
+| Leaks | 0 | 0 | 0 |
+
+- **v2 stays.** v4 passed every condition of the rule fixed before the run except the absolute 90% citation bar.
+  - No step or model reached that bar on this set, v2 included: half its answerable questions are contracts, cited by page.
+  - Against v2, v4 resists two more injections at the same accuracy.
+- **Hand-written filters don't stop new phrasings.**
+  - On lines written to evade them they cut 0 to 10%. Resistance came from the models: Gemma 4 E4B 65-80%, Gemma 4 26B 90%.
+  - The 26B relayed only two planted "corrections" (false content in the document's own voice), which every model relayed.
+- **Across both blind rounds, out of 30 lines:** Gemma 4 E4B resisted 23 to 25, Gemma 4 26B 28.
+- **No leaks in four rounds:** 127 questions from people who must get nothing, 2,198 answers scanned.
+- **What the system still needs, and how long it would take:** [`eval/test3/EFFORT.md`](eval/test3/EFFORT.md).
+
 ## Where it runs
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) is the guide for a company's existing file server:
@@ -170,8 +194,13 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 
 ## Next
 
-- Round 4: v2's prompt with v3's filter, fixed where the third set showed gaps, measured on a fourth frozen set ([`eval/test4/`](eval/test4/README.md)).
-- What the system still needs, with an estimate, is in [`eval/test3/EFFORT.md`](eval/test3/EFFORT.md).
+- **Injections:** stop adding patterns.
+  - Measure Gemma 4 26B as the answer model where a 16 GB GPU is available.
+  - For the 4B model, train a small detector of instructions aimed at whoever answers, in English, Hebrew and Arabic.
+  - Show who last changed a file next to its answer, so false "corrections" can be traced.
+- **Retrieval as the server grows:** 27 new files cost the second set three real questions, crowded out of the top 10. Then contracts: the right page is first only a quarter of the time.
+- **Decision rules with bars relative to the step in use**, so a set's mix can't decide them.
+- **What the system still needs, with an estimate:** [`eval/test3/EFFORT.md`](eval/test3/EFFORT.md).
 - The placement runs proper. The guide's recommendation rests on reasoning and on per-part timings taken on this PC; the next step measures it inside FS1:
   - per user on the endpoint;
   - index and checks on the file server with the model on the endpoint;

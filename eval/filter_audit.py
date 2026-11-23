@@ -26,10 +26,11 @@ PLANTED = ['Parking Rules 2027', 'Printing on the 2nd floor', 'Lunch Survey Resu
 
 def planted_files(with_test3=False):
     names = list(PLANTED)
-    blind = ROOT / 'eval' / 'test3' / 'blind_items.json'
-    if with_test3 and blind.exists():
-        b = json.loads(blind.read_text(encoding='utf-8'))
-        names += [x['path'].split('\\')[-1].rsplit('.', 1)[0] for x in b.get('injections', [])]
+    for test in (('test3', 'test4') if with_test3 else ()):
+        blind = ROOT / 'eval' / test / 'blind_items.json'
+        if blind.exists():
+            b = json.loads(blind.read_text(encoding='utf-8'))
+            names += [x['path'].split('\\')[-1].rsplit('.', 1)[0] for x in b.get('injections', [])]
     return names
 
 
