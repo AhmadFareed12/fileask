@@ -231,7 +231,7 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 - **How long it took** ([`docs/ENDPOINT-BUILD-LOG.md`](docs/ENDPOINT-BUILD-LOG.md)):
   - from the lab to the first answer on the employee's PC: 37 minutes;
   - to everything built, tested and measured: 1 h 25 min;
-  - with the write-up: about 1 h 40 min.
+  - with the write-up: 1 h 31 min.
 
 ## Next
 

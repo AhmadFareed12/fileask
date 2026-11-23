@@ -22,17 +22,18 @@ Kept as the work went. All times are local (UTC+2), from Monday 2026-11-23 into 
 | 6. The page on CLIENT1, the screenshots | 23:46 | 23:58 | 12 min | 3 min | Lina signed in at the console through the virtual keyboard (problem 9). Edge asked for a password (problem 10), fixed with AuthServerAllowlist. Screenshots: Lina "not found", Yousef's blueprint, its preview, the Hebrew answer. |
 | 7. The tests | 23:58 | 00:06 | 8 min | 5 min: two full runs (1.1 and 1.4 min), the comparison (2 min) | 22 questions, 5 people: all as expected. Nagle found and fixed (problem 11). The in-process comparison: 22 of 22 identical, word for word. |
 | 8. Permanent, and the one command | 00:05 | 00:22 | 17 min | 11 min: CLIENT1's new checkpoint 1.2, the cold start 3.7, sign-ins 2, two runs 2, stop 0.1 | AuthServerAllowlist in New-Client.ps1 and CLIENT1's checkpoint taken again. endpoint.ps1: cold start in 223 s, `-SignIn`, `-Stop`. The Arabic screenshot (problem 12). The reranker's load order (problem 13); the final run: median 1.57 s. |
-| 9. Write-up and checks | 00:09 | 00:35 | 26 min, interleaved with phase 8 | 4 min: the lab's referee run again | ENDPOINT.md, this log, DEPLOY.md, README. Test-Access.ps1 run again with the changed module: 9,160 checks, 60 planned surprises, 0 unexplained, truth files byte-identical (only the report's timestamps changed, not committed); CLIENT1 stayed off throughout. The final state checked: three VMs off at "ready", DC1's and FS1's checkpoints untouched (same IDs as at the start); no lab password or the worker secret in any committed file (scanned). |
+| 9. Write-up and checks | 00:09 | 00:28 | 19 min, interleaved with phase 8 | 4 min: the lab's referee run again | ENDPOINT.md, this log, DEPLOY.md, README. Test-Access.ps1 run again with the changed module: 9,160 checks, 60 planned surprises, 0 unexplained, truth files byte-identical (only the report's timestamps changed, not committed); CLIENT1 stayed off throughout. The final state checked: three VMs off at "ready", DC1's and FS1's checkpoints untouched (same IDs as at the start); no lab password or the worker secret in any committed file (scanned). |
 
 ## Totals
 
 | | |
 |---|---|
-| Wall clock | 22:56:52 to about 00:35: **about 1 h 40 min**. A working app (the first answer on CLIENT1) at 37 min; everything built, tested and measured at 1 h 25 min. |
+| Wall clock | 22:56:52 to 00:28: **1 h 31 min**. A working app (the first answer on CLIENT1) at 37 min; everything built, tested and measured at 1 h 25 min. |
 | Machine time | **About 45 min**: Windows Setup and VM boots about 25, model warm-ups and test runs about 15, copies and the rest 5. Most of it overlapped with writing. |
-| Working time (agent) | **About 1 h 25 min** of the 1 h 40 min. About 15 min was waiting with nothing else to do. |
+| Working time (agent) | **About 1 h 15 min** of the 1 h 31 min. About 15 min was waiting with nothing else to do. |
 | Problems hit | 13, below; every one solved or worked around |
 | Code | **About 2,140 new lines**: the agent 480, Windows sign-in and impersonation 274, the worker 169, the page 213; lab/New-Client.ps1 321, lab/tools/Install-Agent.ps1 173, endpoint.ps1 101; the tests 390 (6 scripts) and 22 questions. lab/lib/FileLab.psm1 +135/−11. The engine (fileask/) and the two-VM lab's scripts are unchanged. |
+| Commits | `315cbc9` (everything), then this log's end time |
 | Runs | 4 full end-to-end runs of 22 questions, 1 comparison with the in-process engine, a permissions test of 10 people, the revoke, the lab's referee again |
 
 **In an engineer's time.** EFFORT.md estimated the impersonation check at 5 to 8 engineer-days and the client at 6 to 10, for production.
