@@ -21,21 +21,21 @@ Kept as the work went, so the estimate at the end rests on measured time, not me
 | (parallel) Blind writer, round 4 | 19:08 | 19:44 | 36 min | 0 | 20 injection and 8 false-positive files written without seeing v3 or v4 (12 tool calls, about 352k tokens). Opened only after `886c24d`. |
 | 7. Building test set 4, lab, index | 19:44 | 19:58 | 14 min | 12 min (corpus 1, VMs 8, index 3.5) | Blind review, corpus (47 s), lab refresh (9,160 checks, 0 unexplained; 4,580 from the PC, 0 differences; ACL layer 0 differences), index (458 files), validation. Committed as `e54ec41`. |
 | 8. Round 4 runs | 19:58 | 20:21 | 23 min | 23 min (GPU) | v2, v3 and v4 with E4B (about 4 min each), v4 with the 26B (10 min). |
-| 9. Round 4 write-up and the estimate | 20:21 | 20:45 | 24 min | 0 | test4/RESULTS.md, GRADING-NOTES, README, DEPLOY, this file. |
+| 9. Round 4 write-up and the estimate | 20:21 | 20:27 | 6 min | 0 | test4/RESULTS.md, GRADING-NOTES, README, DEPLOY and this file (mostly drafted during the runs). Committed as `9ad691e` and pushed. |
 
 ## Totals
 
 | | |
 |---|---|
-| Wall clock | 17:31 to 20:45: **3 h 14 min** for two full rounds (round 3: 1 h 35 min; round 4: 1 h 39 min) |
+| Wall clock | 17:31 to 20:27: **2 h 56 min** for two full rounds (round 3: 1 h 35 min; round 4: 1 h 21 min) |
 | Machine time | **GPU about 110 min** (dev and practice chains 54, frozen-set runs 50, index builds 6.5); **VMs 16 min**; corpus builds 2 min; network 2 min |
-| Working time (agent) | About 2 h of the 3 h 14 min. The rest was waiting with nothing else to do, about 75 min. Most writing ran during model runs. |
+| Working time (agent) | About 2 h of the 2 h 56 min. The rest was waiting with nothing else to do, about 1 h. Most writing ran during model runs. |
 | Blind writers | 2 agent runs, 58 min, about 600k tokens, in parallel with the main work |
 | Engine versions tried | **3**: v3a, v3b (v3) and v4. Two model-run iterations (the v3a and v4 chains) and one layer diagnostic. None was changed after its frozen set was read. |
 | Lines of code changed since round 2 | **+1,574 / −15** in 15 files: answer.py +499; evaluation tooling about +960; lab generator +115. Plus 137 lines of filter cases. |
 | Frozen test questions written or drawn | 317: 189 (test3) and 128 (test4). 34 written by hand, 16 translated, 43 planted files written blind, the rest drawn from public sets and the manifest. |
 | Lab proofs | 2 refreshes: 17,760 referee checks, 8,880 checks from the PC, 8,880 ACL-layer checks; 0 unexplained, 0 differences |
-| Commits | `83e16dc`, `e424d03`, `7a80b79` (round 3); `886c24d`, `e54ec41`, and the round-4 results commit (round 4) |
+| Commits | `83e16dc`, `e424d03`, `7a80b79` (round 3); `886c24d`, `e54ec41`, `9ad691e` (round 4), then this correction |
 
 **In an engineer's time.** An experienced engineer doing one such round by hand needs about **3 to 4 days**:
 - the filter and harness changes, about 1 day;
@@ -44,7 +44,7 @@ Kept as the work went, so the estimate at the end rests on measured time, not me
 - the lab refresh and runs, half a day, mostly waiting;
 - the analysis and write-up, 1 day.
 
-The agent did two rounds in about 3 hours. The machine time (about 1 hour per round) is the same for both. **The unit used below is 3 to 4 engineer-days per evaluation round.**
+The agent did two rounds in just under 3 hours. The machine time (about 1 hour per round) is the same for both. **The unit used below is 3 to 4 engineer-days per evaluation round.**
 
 ## Where the system stands, and what is left
 
