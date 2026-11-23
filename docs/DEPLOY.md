@@ -11,7 +11,7 @@ A real server's older cores will be slower than these capped desktop threads.
 | Machine | What runs there | Why |
 |---|---|---|
 | **File server** | **The file agent.** It reads the files and their permissions, builds the index, answers searches, and checks every result as the person asking. | The files, the permissions and Windows' own access check are all local. The index, which holds the text of every file, never leaves the machine that already holds the files. |
-| **A GPU box** (one per office, from about 15 people) | **The models.** The answer model (Gemma 4 E4B), the reranker, the embeddings for questions, and the picture readers while the first index is built. The file agent sends it text, encrypted on the wire. It works in memory and keeps nothing. | About 1.6 s per question with a GPU *(lab)*, against 20 to 30 s on a CPU. On a CPU, the reranker alone takes 8 to 11 s, so it moves with the answer model. The first index of a large server takes hours with a GPU and days without one. |
+| **A GPU box** (one per office, from about 15 people) | **The models.** The answer model (Gemma 4 E4B), the reranker, the embeddings for questions, and the picture readers while the first index is built. The file agent sends it text, encrypted on the wire. It works in memory and keeps nothing. It pulls its jobs from the agent, so it needs no open port ([ENDPOINT.md](ENDPOINT.md)). | About 1.6 s per question with a GPU *(lab)*, against 20 to 30 s on a CPU. On a CPU, the reranker alone takes 8 to 11 s, so it moves with the answer model. The first index of a large server takes hours with a GPU and days without one. |
 | **Domain controller** | **Nothing.** | The DC is the most sensitive machine in the domain. The agent asks it only what any domain member may ask: who is in which group, over normal LDAP and Kerberos. |
 | **Users' PCs** | **Nothing to install.** A web page or a small app, signed in with their Windows account. | If each PC indexed for its own user, the same shared files would be read N times. And every laptop would carry a copy of everything its user can open. |
 
@@ -146,14 +146,35 @@ How these were measured:
 - photos timed separately. In that script's run the photo was read twice, and the model reused its cached image the second time;
 - the answer times come from `run_answers.py --cpu`.
 
+## Built in the lab since: the live check by impersonation, and the client
+
+[ENDPOINT.md](ENDPOINT.md), 2026-11-24. The file agent runs on FS1 as SYSTEM and signs people in with Windows (Kerberos, NTLM as the fallback).
+- **Early binding:** their token's SIDs against the ACL snapshot.
+- **Live check:** each result opened as them by impersonation, plus the share permission read live. No passwords.
+- **The PC:** an employee on CLIENT1 opens it as an Edge app window; nothing is installed.
+- **The GPU box** pulls its jobs, so it needs no open port.
+- **Tested:** 22 questions from 5 people gave the same answers as the in-process engine, word for word. All 10 people's tokens equal the snapshot. A revoked file disappeared at once.
+- **Speed:** about 1.6 s per question seen from the PC (Gemma 4 E4B), of which the endpoint shape (sign-in, the checks, the GPU box's queue and the network) adds about 55 ms.
+
+Still to do before production:
+- TLS;
+- a Windows service with a virtual account;
+- Kerberos only;
+- the agent building its own index;
+- a load test.
+
 ## Not built yet
 
 - **The production crawler:** the change journal, DFS namespaces, several file servers, locked files.
-- **The live check by impersonation.** The lab opens files with the test people's passwords, which is fine for a lab and never acceptable in production.
-- **The client** (web page or app) and **the audit log**.
+- **The audit log.** The lab's agent writes a plain log of who asked what and which files were cited or refused; no hash chain, no retention.
 - **An on-disk vector index.** The lab keeps every chunk's vector in memory. That is about 2.8 GB at 50,000 files; production needs them compressed, on disk.
 - **More formats:**
   - old binary Office files (.doc, .xls), e-mail files (.msg, .eml);
   - multi-page TIFF scans, iPhone photos (HEIC);
   - CAD files (.dwg): today drawings are found through their PDF plots.
-- **Placement measured inside FS1.** The CPU numbers above come from capping threads on the lab PC. The next run puts the agent inside the file server VM and measures it there.
+- **Placement measured inside FS1,** in part. The agent's own work now runs inside the file server VM (Server Core, 4 vCPU), with medians per question:
+  - permissions 1 ms;
+  - search 3 ms;
+  - the live check under 1 ms.
+
+  The models stay on the GPU box ([ENDPOINT.md](ENDPOINT.md)). The CPU numbers above still come from capping threads on the lab PC: the models on FS1's own CPU are not measured.

@@ -1,0 +1,10 @@
+{
+    "tag":  "e2e",
+    "started":  "2026-11-23T23:58:11",
+    "ended":  "2026-11-23T23:59:19",
+    "model":  "gemma4:e4b-it-qat",
+    "url":  "http://fs1:8080",
+    "questions":  22,
+    "playground_cpu_s":  0.05,
+    "gpu_log":  "e2e-20261123-235810-gpu.csv"
+}

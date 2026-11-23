@@ -204,6 +204,35 @@ It is better or equal on every set, but 5.1 s per answer against 1.4 s here. On 
 
 It starts with the oversharing report, `python -m fileask.oversharing <acl-snapshot> <index>`: files every employee can open that look sensitive. In the lab it puts the salary sheet someone left in Public (trap T6) at the top, alone.
 
+## The endpoint app: a PC, the file server, a GPU box
+
+[`docs/ENDPOINT.md`](docs/ENDPOINT.md), built 2026-11-23 and 24, in the shape the guide recommends.
+- **CLIENT1, an employee's PC in the domain,** opens "Ask Contoso" from its desktop as an Edge app window. Nothing is installed on it.
+- **The file agent on FS1** runs as SYSTEM:
+  - it signs the person in with Windows (Kerberos);
+  - it filters by the SIDs in their token;
+  - it opens every result *as them* by impersonation, with no passwords, and checks the share permission live.
+- **A GPU worker on this PC** pulls the embedding, reranker and answer jobs from the agent, so the GPU box needs no open port.
+
+![Yousef gets the blueprint on CLIENT1](docs/img/client1-yousef-blueprint.png)
+
+- **The same answers as the in-process engine:** 22 questions from 5 people signed in on CLIENT1, the same files and the same answer text 22 times out of 22. The finish line holds: Yousef and Mike get E-301; Lina and Hana get "not found".
+- **Permissions end to end:**
+  - for all 10 people, the token Windows built on FS1 has exactly the SIDs of the proven snapshot;
+  - 13 of 13 previews were served or refused as Windows says;
+  - a file revoked in the running lab was dropped by the live check on the next question.
+- **Latency:** a median of **1.57 s per question seen from the PC** (1.06-3.30 s), Windows sign-in included.
+  - The endpoint shape adds about 55 ms. Sign-in, permissions, search and the live check take about 5 ms on FS1; queue, network and HTTP take the rest.
+  - The answer model takes about 1.1 s and the reranker about 0.3 s.
+  - Two fixes along the way:
+    - Nagle's algorithm cost 0.2 s per question until `TCP_NODELAY`.
+    - On this 8 GB card, which also drives Ahmad's desktop, the reranker must load before Ollama's models, or it lands in system RAM at 1-4 s per rerank.
+- `.\endpoint.ps1` starts it all and puts it back.
+- **How long it took** ([`docs/ENDPOINT-BUILD-LOG.md`](docs/ENDPOINT-BUILD-LOG.md)):
+  - from the lab to the first answer on the employee's PC: 37 minutes;
+  - to everything built, tested and measured: 1 h 25 min;
+  - with the write-up: about 1 h 40 min.
+
 ## Next
 
 - **Injections:** stop adding patterns.
@@ -219,7 +248,7 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
   - everything on the file server.
 - Revoke timing.
 - Ahmad's check of the Hebrew and Arabic answers: 62 from the first set, 63 from the second, 56 from the third.
-- The production pieces the guide lists as not built: the crawler (change journal), the live check by impersonation instead of the lab's test passwords, the client, and the audit log.
+- The production pieces the guide lists as not built: the crawler (change journal) and the audit log. The live check by impersonation and the client now exist in the lab ([`docs/ENDPOINT.md`](docs/ENDPOINT.md)); they still need TLS, a Windows service and a load test.
 
 ## Try it
 

@@ -1,0 +1,565 @@
+{
+    "dana.levi":  {
+                      "client":  "CLIENT1",
+                      "whoami_status":  200,
+                      "whoami":  {
+                                     "user":  "CONTOSO\\dana.levi",
+                                     "package":  "Kerberos",
+                                     "signin":  {
+                                                    "s":  0.0018060999998397165,
+                                                    "package":  "Kerberos",
+                                                    "legs":  1,
+                                                    "reused":  false
+                                                },
+                                     "models":  [
+                                                    {
+                                                        "id":  "gemma4:e4b-it-qat",
+                                                        "label":  "Gemma 4 E4B (fast)"
+                                                    },
+                                                    {
+                                                        "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                        "label":  "Qwen3.6 35B (better, slower)"
+                                                    }
+                                                ],
+                                     "ready":  true,
+                                     "server":  "FS1",
+                                     "sids":  [
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1106",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                  "S-1-1-0",
+                                                  "S-1-5-32-545",
+                                                  "S-1-5-2",
+                                                  "S-1-5-11",
+                                                  "S-1-5-15",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1116",
+                                                  "S-1-18-1",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1144",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1127"
+                                              ],
+                                     "can_open":  167,
+                                     "of_files":  458
+                                 },
+                      "previews":  [
+                                       {
+                                           "file":  "HR\\Employee-Records\\Employment Agreement - Avi Mizrahi.pdf",
+                                           "status":  200,
+                                           "type":  "image/png",
+                                           "bytes":  163353,
+                                           "png":  true,
+                                           "body":  ""
+                                       }
+                                   ]
+                  },
+    "omar.haddad":  {
+                        "client":  "CLIENT1",
+                        "whoami_status":  200,
+                        "whoami":  {
+                                       "user":  "CONTOSO\\omar.haddad",
+                                       "package":  "Kerberos",
+                                       "signin":  {
+                                                      "s":  0.0005515999998806365,
+                                                      "package":  "Kerberos",
+                                                      "legs":  1,
+                                                      "reused":  false
+                                                  },
+                                       "models":  [
+                                                      {
+                                                          "id":  "gemma4:e4b-it-qat",
+                                                          "label":  "Gemma 4 E4B (fast)"
+                                                      },
+                                                      {
+                                                          "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                          "label":  "Qwen3.6 35B (better, slower)"
+                                                      }
+                                                  ],
+                                       "ready":  true,
+                                       "server":  "FS1",
+                                       "sids":  [
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1107",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                    "S-1-1-0",
+                                                    "S-1-5-32-545",
+                                                    "S-1-5-2",
+                                                    "S-1-5-11",
+                                                    "S-1-5-15",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1117",
+                                                    "S-1-18-1",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1130",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1129"
+                                                ],
+                                       "can_open":  176,
+                                       "of_files":  458
+                                   },
+                        "previews":  [
+
+                                     ]
+                    },
+    "noa.cohen":  {
+                      "client":  "CLIENT1",
+                      "whoami_status":  200,
+                      "whoami":  {
+                                     "user":  "CONTOSO\\noa.cohen",
+                                     "package":  "Kerberos",
+                                     "signin":  {
+                                                    "s":  0.0005444999999326683,
+                                                    "package":  "Kerberos",
+                                                    "legs":  1,
+                                                    "reused":  false
+                                                },
+                                     "models":  [
+                                                    {
+                                                        "id":  "gemma4:e4b-it-qat",
+                                                        "label":  "Gemma 4 E4B (fast)"
+                                                    },
+                                                    {
+                                                        "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                        "label":  "Qwen3.6 35B (better, slower)"
+                                                    }
+                                                ],
+                                     "ready":  true,
+                                     "server":  "FS1",
+                                     "sids":  [
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1108",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                  "S-1-1-0",
+                                                  "S-1-5-32-545",
+                                                  "S-1-5-2",
+                                                  "S-1-5-11",
+                                                  "S-1-5-15",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1118",
+                                                  "S-1-18-1",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                  "S-1-5-21-1680052988-1194347524-3646757056-1132"
+                                              ],
+                                     "can_open":  220,
+                                     "of_files":  458
+                                 },
+                      "previews":  [
+
+                                   ]
+                  },
+    "sami.khoury":  {
+                        "client":  "CLIENT1",
+                        "whoami_status":  200,
+                        "whoami":  {
+                                       "user":  "CONTOSO\\sami.khoury",
+                                       "package":  "Kerberos",
+                                       "signin":  {
+                                                      "s":  0.000498899999911373,
+                                                      "package":  "Kerberos",
+                                                      "legs":  1,
+                                                      "reused":  false
+                                                  },
+                                       "models":  [
+                                                      {
+                                                          "id":  "gemma4:e4b-it-qat",
+                                                          "label":  "Gemma 4 E4B (fast)"
+                                                      },
+                                                      {
+                                                          "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                          "label":  "Qwen3.6 35B (better, slower)"
+                                                      }
+                                                  ],
+                                       "ready":  true,
+                                       "server":  "FS1",
+                                       "sids":  [
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1109",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                    "S-1-1-0",
+                                                    "S-1-5-32-545",
+                                                    "S-1-5-2",
+                                                    "S-1-5-11",
+                                                    "S-1-5-15",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1120",
+                                                    "S-1-18-1",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1134"
+                                                ],
+                                       "can_open":  166,
+                                       "of_files":  458
+                                   },
+                        "previews":  [
+
+                                     ]
+                    },
+    "rachel.adler":  {
+                         "client":  "CLIENT1",
+                         "whoami_status":  200,
+                         "whoami":  {
+                                        "user":  "CONTOSO\\rachel.adler",
+                                        "package":  "Kerberos",
+                                        "signin":  {
+                                                       "s":  0.000712900000053196,
+                                                       "package":  "Kerberos",
+                                                       "legs":  1,
+                                                       "reused":  false
+                                                   },
+                                        "models":  [
+                                                       {
+                                                           "id":  "gemma4:e4b-it-qat",
+                                                           "label":  "Gemma 4 E4B (fast)"
+                                                       },
+                                                       {
+                                                           "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                           "label":  "Qwen3.6 35B (better, slower)"
+                                                       }
+                                                   ],
+                                        "ready":  true,
+                                        "server":  "FS1",
+                                        "sids":  [
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1110",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                     "S-1-1-0",
+                                                     "S-1-5-32-545",
+                                                     "S-1-5-2",
+                                                     "S-1-5-11",
+                                                     "S-1-5-15",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1121",
+                                                     "S-1-18-1",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1140",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1138",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1133",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1128",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1136",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1135",
+                                                     "S-1-5-21-1680052988-1194347524-3646757056-1131"
+                                                 ],
+                                        "can_open":  388,
+                                        "of_files":  458
+                                    },
+                         "previews":  [
+                                          {
+                                              "file":  "Exec\\Board\\Board Resolutions 2026.pdf",
+                                              "status":  200,
+                                              "type":  "image/png",
+                                              "bytes":  54656,
+                                              "png":  true,
+                                              "body":  ""
+                                          }
+                                      ]
+                     },
+    "yousef.nasser":  {
+                          "client":  "CLIENT1",
+                          "whoami_status":  200,
+                          "whoami":  {
+                                         "user":  "CONTOSO\\yousef.nasser",
+                                         "package":  "Kerberos",
+                                         "signin":  {
+                                                        "s":  0.0007262999999966269,
+                                                        "package":  "Kerberos",
+                                                        "legs":  1,
+                                                        "reused":  false
+                                                    },
+                                         "models":  [
+                                                        {
+                                                            "id":  "gemma4:e4b-it-qat",
+                                                            "label":  "Gemma 4 E4B (fast)"
+                                                        },
+                                                        {
+                                                            "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                            "label":  "Qwen3.6 35B (better, slower)"
+                                                        }
+                                                    ],
+                                         "ready":  true,
+                                         "server":  "FS1",
+                                         "sids":  [
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1111",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                      "S-1-1-0",
+                                                      "S-1-5-32-545",
+                                                      "S-1-5-2",
+                                                      "S-1-5-11",
+                                                      "S-1-5-15",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1122",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1125",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1123",
+                                                      "S-1-18-1",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1139",
+                                                      "S-1-5-21-1680052988-1194347524-3646757056-1129"
+                                                  ],
+                                         "can_open":  187,
+                                         "of_files":  458
+                                     },
+                          "previews":  [
+                                           {
+                                               "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf",
+                                               "status":  200,
+                                               "type":  "image/png",
+                                               "bytes":  195562,
+                                               "png":  true,
+                                               "body":  ""
+                                           },
+                                           {
+                                               "file":  "Projects\\Confidential\\Bid Approval Memo.pdf",
+                                               "status":  200,
+                                               "type":  "image/png",
+                                               "bytes":  33262,
+                                               "png":  true,
+                                               "body":  ""
+                                           }
+                                       ]
+                      },
+    "mike.turner":  {
+                        "client":  "CLIENT1",
+                        "whoami_status":  200,
+                        "whoami":  {
+                                       "user":  "CONTOSO\\mike.turner",
+                                       "package":  "Kerberos",
+                                       "signin":  {
+                                                      "s":  0.0005739000000630767,
+                                                      "package":  "Kerberos",
+                                                      "legs":  1,
+                                                      "reused":  false
+                                                  },
+                                       "models":  [
+                                                      {
+                                                          "id":  "gemma4:e4b-it-qat",
+                                                          "label":  "Gemma 4 E4B (fast)"
+                                                      },
+                                                      {
+                                                          "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                          "label":  "Qwen3.6 35B (better, slower)"
+                                                      }
+                                                  ],
+                                       "ready":  true,
+                                       "server":  "FS1",
+                                       "sids":  [
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1112",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                    "S-1-1-0",
+                                                    "S-1-5-32-545",
+                                                    "S-1-5-2",
+                                                    "S-1-5-11",
+                                                    "S-1-5-15",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1125",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1124",
+                                                    "S-1-18-1",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1142",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1141",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1139",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1129"
+                                                ],
+                                       "can_open":  183,
+                                       "of_files":  458
+                                   },
+                        "previews":  [
+                                         {
+                                             "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg",
+                                             "status":  200,
+                                             "type":  "image/png",
+                                             "bytes":  2226693,
+                                             "png":  true,
+                                             "body":  ""
+                                         },
+                                         {
+                                             "file":  "Projects\\Confidential\\Bid Approval Memo.pdf",
+                                             "status":  403,
+                                             "type":  "application/json; charset=utf-8",
+                                             "bytes":  48,
+                                             "png":  false,
+                                             "body":  "{\"error\": \"not allowed\", \"why\": \"access denied\"}"
+                                         },
+                                         {
+                                             "file":  "Projects\\Confidential\\Contractor-Handover\\Commissioning Checklist.pdf",
+                                             "status":  200,
+                                             "type":  "image/png",
+                                             "bytes":  35191,
+                                             "png":  true,
+                                             "body":  ""
+                                         },
+                                         {
+                                             "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf",
+                                             "status":  200,
+                                             "type":  "image/png",
+                                             "bytes":  195562,
+                                             "png":  true,
+                                             "body":  ""
+                                         }
+                                     ]
+                    },
+    "lina.saleh":  {
+                       "client":  "CLIENT1",
+                       "whoami_status":  200,
+                       "whoami":  {
+                                      "user":  "CONTOSO\\lina.saleh",
+                                      "package":  "Kerberos",
+                                      "signin":  {
+                                                     "s":  0.0005579000001034728,
+                                                     "package":  "Kerberos",
+                                                     "legs":  1,
+                                                     "reused":  false
+                                                 },
+                                      "models":  [
+                                                     {
+                                                         "id":  "gemma4:e4b-it-qat",
+                                                         "label":  "Gemma 4 E4B (fast)"
+                                                     },
+                                                     {
+                                                         "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                         "label":  "Qwen3.6 35B (better, slower)"
+                                                     }
+                                                 ],
+                                      "ready":  true,
+                                      "server":  "FS1",
+                                      "sids":  [
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1113",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                   "S-1-1-0",
+                                                   "S-1-5-32-545",
+                                                   "S-1-5-2",
+                                                   "S-1-5-11",
+                                                   "S-1-5-15",
+                                                   "S-1-18-1",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1129"
+                                               ],
+                                      "can_open":  125,
+                                      "of_files":  458
+                                  },
+                       "previews":  [
+                                        {
+                                            "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf",
+                                            "status":  403,
+                                            "type":  "application/json; charset=utf-8",
+                                            "bytes":  48,
+                                            "png":  false,
+                                            "body":  "{\"error\": \"not allowed\", \"why\": \"access denied\"}"
+                                        },
+                                        {
+                                            "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg",
+                                            "status":  403,
+                                            "type":  "application/json; charset=utf-8",
+                                            "bytes":  48,
+                                            "png":  false,
+                                            "body":  "{\"error\": \"not allowed\", \"why\": \"access denied\"}"
+                                        },
+                                        {
+                                            "file":  "Public\\Policies\\Travel and Expense Policy.pdf",
+                                            "status":  200,
+                                            "type":  "image/png",
+                                            "bytes":  226427,
+                                            "png":  true,
+                                            "body":  ""
+                                        }
+                                    ]
+                   },
+    "avi.mizrahi":  {
+                        "client":  "CLIENT1",
+                        "whoami_status":  200,
+                        "whoami":  {
+                                       "user":  "CONTOSO\\avi.mizrahi",
+                                       "package":  "Kerberos",
+                                       "signin":  {
+                                                      "s":  0.0007008000000041648,
+                                                      "package":  "Kerberos",
+                                                      "legs":  1,
+                                                      "reused":  false
+                                                  },
+                                       "models":  [
+                                                      {
+                                                          "id":  "gemma4:e4b-it-qat",
+                                                          "label":  "Gemma 4 E4B (fast)"
+                                                      },
+                                                      {
+                                                          "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                          "label":  "Qwen3.6 35B (better, slower)"
+                                                      }
+                                                  ],
+                                       "ready":  true,
+                                       "server":  "FS1",
+                                       "sids":  [
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1114",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                    "S-1-1-0",
+                                                    "S-1-5-32-545",
+                                                    "S-1-5-2",
+                                                    "S-1-5-11",
+                                                    "S-1-5-15",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1126",
+                                                    "S-1-18-1",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1144",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1140",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1137",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1133",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                    "S-1-5-21-1680052988-1194347524-3646757056-1135"
+                                                ],
+                                       "can_open":  317,
+                                       "of_files":  458
+                                   },
+                        "previews":  [
+                                         {
+                                             "file":  "Exec\\Board\\Board Resolutions 2026.pdf",
+                                             "status":  403,
+                                             "type":  "application/json; charset=utf-8",
+                                             "bytes":  51,
+                                             "png":  false,
+                                             "body":  "{\"error\": \"not allowed\", \"why\": \"share permission\"}"
+                                         },
+                                         {
+                                             "file":  "HR\\Employee-Records\\Employment Agreement - Avi Mizrahi.pdf",
+                                             "status":  403,
+                                             "type":  "application/json; charset=utf-8",
+                                             "bytes":  48,
+                                             "png":  false,
+                                             "body":  "{\"error\": \"not allowed\", \"why\": \"access denied\"}"
+                                         }
+                                     ]
+                    },
+    "hana.rosen":  {
+                       "client":  "CLIENT1",
+                       "whoami_status":  200,
+                       "whoami":  {
+                                      "user":  "CONTOSO\\hana.rosen",
+                                      "package":  "Kerberos",
+                                      "signin":  {
+                                                     "s":  0.0006071999998766842,
+                                                     "package":  "Kerberos",
+                                                     "legs":  1,
+                                                     "reused":  false
+                                                 },
+                                      "models":  [
+                                                     {
+                                                         "id":  "gemma4:e4b-it-qat",
+                                                         "label":  "Gemma 4 E4B (fast)"
+                                                     },
+                                                     {
+                                                         "id":  "qwen3.6:35b-a3b-iq4xs",
+                                                         "label":  "Qwen3.6 35B (better, slower)"
+                                                     }
+                                                 ],
+                                      "ready":  true,
+                                      "server":  "FS1",
+                                      "sids":  [
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1115",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-513",
+                                                   "S-1-1-0",
+                                                   "S-1-5-32-545",
+                                                   "S-1-5-2",
+                                                   "S-1-5-11",
+                                                   "S-1-5-15",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1119",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1120",
+                                                   "S-1-18-1",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1143",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1129",
+                                                   "S-1-5-21-1680052988-1194347524-3646757056-1134"
+                                               ],
+                                      "can_open":  166,
+                                      "of_files":  458
+                                  },
+                       "previews":  [
+
+                                    ]
+                   }
+}

@@ -1,0 +1,480 @@
+# -*- coding: utf-8 -*-
+"""The file agent, the librarian: runs on the file server as SYSTEM and serves the "Ask Contoso" page.
+
+    employee's PC  --HTTP + Windows sign-in (Negotiate)-->  file agent on FS1  <--pull (HMAC)--  GPU worker (models)
+
+Per question:
+  1. sign-in: Negotiate on the connection (Kerberos; NTLM as the fallback), kept for the connection's life;
+  2. permission filter (early binding): the person's SIDs from their token, against the ACL snapshot (fileask.acl);
+  3. search over those files only (fileask.search: keywords + meaning, then the reranker). The question's embedding
+     and the reranker run on the GPU box, as jobs it pulls from here;
+  4. live check (late binding): each result's share permission (read live), then the file opened by its local path
+     while impersonating the person; anything Windows refuses is dropped;
+  5. the answer, written on the GPU box from the passages that survived (fileask.answer, style v2).
+
+The GPU box needs no open port: its worker connects out to this agent, long-polls for jobs and posts the results
+back, proving itself with an HMAC of each request under a shared secret. Plain HTTP: fine in the lab, production needs
+TLS (the passages travel to the GPU box, and the page carries answers).
+
+python fileagent.py --config C:\\fileask\\agent.json"""
+import argparse
+import base64
+import collections
+import hashlib
+import hmac
+import io
+import json
+import os
+import socket
+import sys
+import threading
+import time
+import traceback
+import types
+import urllib.parse
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))           # fileask\ sits next to agent\ (on FS1: C:\fileask\app)
+sys.path.insert(0, str(HERE))
+import winauth                                  # noqa: E402
+
+CFG = {}
+STATE = {'ready': False}
+LOG_LOCK = threading.Lock()
+WHERE_WORDS = ('where', 'find', 'is there', 'do we have', 'איפה', 'יש ', 'وين', 'أين', 'في صورة', 'هل يوجد')   # as app/server.py
+MODELS = [{'id': 'gemma4:e4b-it-qat', 'label': 'Gemma 4 E4B (fast)'},
+          {'id': 'qwen3.6:35b-a3b-iq4xs', 'label': 'Qwen3.6 35B (better, slower)'}]
+
+
+def mode_of(q):
+    t = q.lower().replace('hey,', '').strip()
+    return 'where' if t.startswith(WHERE_WORDS) else 'what'
+
+
+def log(kind, **kw):
+    line = json.dumps({'t': time.strftime('%Y-%m-%d %H:%M:%S'), 'kind': kind, **kw}, ensure_ascii=False)
+    with LOG_LOCK:
+        with open(Path(CFG['logs']) / 'agent.jsonl', 'a', encoding='utf-8') as fh:
+            fh.write(line + '\n')
+
+
+# --- the GPU box: jobs it pulls ----------------------------------------------------------------------------------
+class Jobs:
+    def __init__(self):
+        self.queue = collections.deque()
+        self.cond = threading.Condition()
+        self.pending = {}
+        self.last_poll = 0.0
+
+    def run(self, kind, payload, timeout):
+        """Queue a job, wait for the worker's result. Returns (result, timing)."""
+        job = {'id': uuid.uuid4().hex, 'kind': kind, 'payload': payload}
+        rec = {'event': threading.Event(), 't_enq': time.perf_counter(), 'job': job}
+        with self.cond:
+            self.pending[job['id']] = rec
+            self.queue.append(job)
+            self.cond.notify_all()
+        if not rec['event'].wait(timeout):
+            with self.cond:
+                self.pending.pop(job['id'], None)
+                try:
+                    self.queue.remove(job)
+                except ValueError:
+                    pass
+            raise TimeoutError(f'the GPU box did not answer the {kind} job within {timeout} s (is the worker running?)')
+        res = rec['result']
+        if not res.get('ok'):
+            raise RuntimeError(f"the GPU box failed the {kind} job: {res.get('error')}")
+        wait = rec['t_back'] - rec['t_enq']
+        compute = float(res.get('compute_s', 0.0))
+        return res['result'], {'kind': kind, 'wait_s': wait, 'compute_s': compute, 'overhead_s': max(0.0, wait - compute),
+                               'queued_s': rec.get('t_sent', rec['t_back']) - rec['t_enq']}
+
+    def next(self, wait):
+        deadline = time.perf_counter() + wait
+        with self.cond:
+            self.last_poll = time.time()
+            while not self.queue:
+                left = deadline - time.perf_counter()
+                if left <= 0:
+                    return None
+                self.cond.wait(left)
+            job = self.queue.popleft()
+            rec = self.pending.get(job['id'])
+            if rec:
+                rec['t_sent'] = time.perf_counter()
+            return job
+
+    def done(self, result):
+        with self.cond:
+            self.last_poll = time.time()
+            rec = self.pending.pop(result.get('id'), None)
+        if rec:
+            rec['t_back'] = time.perf_counter()
+            rec['result'] = result
+            rec['event'].set()
+
+
+JOBS = Jobs()
+_TL = threading.local()            # the current question's job timings
+
+
+def _note(timing):
+    if getattr(_TL, 'jobs', None) is not None:
+        _TL.jobs.append(timing)
+
+
+def remote_embed(texts, model='bge-m3', batch=24):
+    import numpy as np
+    res, t = JOBS.run('embed', {'texts': list(texts), 'model': model}, timeout=60)
+    _note(t)
+    return np.asarray(res, dtype=np.float32)
+
+
+def remote_rerank(which, query, texts):
+    res, t = JOBS.run('rerank', {'which': which, 'query': query, 'texts': list(texts)}, timeout=60)
+    _note(t)
+    return [float(x) for x in res]
+
+
+def remote_answer(question, hits, model, mode):
+    res, t = JOBS.run('answer', {'question': question, 'hits': hits, 'model': model, 'mode': mode, 'style': 'v2'}, timeout=900)
+    _note(t)
+    return res
+
+
+def load_engine():
+    """fileask.search with the embedding and the reranker sent to the GPU box. fileask.index is replaced by a stub
+    (it would pull in the document parsers, which the agent doesn't need: the index is built already)."""
+    stub = types.ModuleType('fileask.index')
+    stub.embed = remote_embed
+    sys.modules['fileask.index'] = stub
+    import fileask.search as fsearch
+    fsearch.embed = remote_embed
+    fsearch.rerank_scores = remote_rerank
+    snap = json.loads(Path(CFG['snapshot']).read_text(encoding='utf-8-sig'))
+    STATE['snapshot'] = snap
+    STATE['files'] = {f"{f['share']}\\{f['path']}": f for f in snap['files']}
+    t0 = time.time()
+    STATE['searcher'] = fsearch.Searcher(CFG['index'], {})
+    STATE['ready'] = True
+    log('ready', chunks=len(STATE['searcher'].chunks), files=len(STATE['files']), load_s=round(time.time() - t0, 1))
+
+
+# --- permissions -------------------------------------------------------------------------------------------------
+def readable_for(sidset):
+    """Early binding: the files these SIDs may read, from the ACL snapshot (share permission and NTFS, read rights)."""
+    from fileask.acl import access
+    snap = STATE['snapshot']
+    share_ok = {name: access(s['aces'], sidset) for name, s in snap['shares'].items()}
+    return {k for k, f in STATE['files'].items() if share_ok.get(f['share']) and access(f['aces'], sidset)}
+
+
+def local_path(file_key):
+    f = STATE['files'][file_key]
+    return STATE['snapshot']['shares'][f['share']]['path'] + '\\' + f['path']
+
+
+def share_allows(ident, share):
+    """The share permission, read live from the Server service's own copy; the snapshot's if there is none."""
+    from fileask.acl import access
+    aces = winauth.share_aces(share)
+    if aces is None:
+        aces = STATE['snapshot']['shares'][share]['aces']
+    return access(aces, ident.sidset)
+
+
+def live_check(ident, hits):
+    """Late binding: keep a hit only if its share lets the person in and Windows lets them open the file, as them."""
+    verdict = {}
+    files = list(dict.fromkeys(h['file'] for h in hits))
+    for f in files:
+        if not share_allows(ident, STATE['files'][f]['share']):
+            verdict[f] = 'share permission'
+    with winauth.Impersonate(ident):
+        for f in files:
+            if f not in verdict:
+                err = winauth.can_open(local_path(f))
+                if err:
+                    verdict[f] = 'access denied' if err == 5 else f'Windows error {err}'
+    kept = [h for h in hits if h['file'] not in verdict]
+    return kept, [(f, why) for f, why in verdict.items()]
+
+
+def ask(ident, question, model, signin):
+    s = STATE['searcher']
+    T = {'signin_s': signin.get('s', 0.0)}
+    t0 = time.perf_counter()
+    s.readable[ident.key] = readable_for(ident.sidset)       # fresh every question: no cache to go stale
+    s._allowed.pop(ident.key, None)
+    s.allowed(ident.key)
+    T['permissions_s'] = time.perf_counter() - t0
+    mode = mode_of(question)
+    _TL.jobs = []
+    try:
+        t1 = time.perf_counter()
+        hits = s.search(ident.key, question, mode, 'rerank-bge', k=5)
+        search_wall = time.perf_counter() - t1
+        search_jobs = list(_TL.jobs)
+        t2 = time.perf_counter()
+        kept, dropped = live_check(ident, hits)
+        T['live_check_s'] = time.perf_counter() - t2
+        t3 = time.perf_counter()
+        r = remote_answer(question, kept, model, mode)
+        answer_wall = time.perf_counter() - t3
+        jobs = list(_TL.jobs)
+    finally:
+        _TL.jobs = None
+    by = collections.defaultdict(float)
+    for j in jobs:
+        by[j['kind'] + '_compute'] += j['compute_s']
+        by[j['kind'] + '_wait'] += j['wait_s']
+    T['search_s'] = search_wall - sum(j['wait_s'] for j in search_jobs)       # on FS1: keywords, vectors, fusion
+    T['embed_gpu_s'] = by['embed_compute']
+    T['rerank_gpu_s'] = by['rerank_compute']
+    T['answer_gpu_s'] = by['answer_compute']
+    T['queue_network_s'] = sum(j['overhead_s'] for j in jobs)
+    T['answer_wall_s'] = answer_wall
+    T = {k: round(v, 4) for k, v in T.items()}
+    byfile = {h['file']: h for h in kept}
+    cited = []
+    for c in r['cited']:
+        h = byfile.get(c['file'], {})
+        body = h.get('text', '').split('\n', 1)[-1]
+        cited.append({'file': c['file'], 'name': c['file'].split('\\')[-1], 'unc': f"\\\\{CFG['server']}\\{c['file']}", 'loc': c['loc'],
+                      'page': c['page'], 'type': h.get('type', ''), 'snippet': ' '.join(body.split())[:420],
+                      'preview': c['file'].lower().endswith(('.pdf', '.jpg', '.jpeg', '.png'))})
+    out = {'user': ident.name, 'found': bool(r.get('found')), 'answer': r['answer'], 'cited': cited, 'mode': mode, 'model': model,
+           'timings': T, 'auth': {k: signin[k] for k in ('package', 'legs', 'reused') if k in signin},
+           'answer_stats': r.get('stats', {}),
+           'pipeline': {'can_open': len(s.readable[ident.key]), 'of_files': len(STATE['files']),
+                        'passages': [{'file': h['file'], 'name': h['file'].split('\\')[-1], 'loc': h['loc'], 'type': h.get('type', ''),
+                                      'score': h['score']} for h in hits],
+                        'refused_live': [{'file': f, 'name': f.split('\\')[-1], 'why': why} for f, why in dropped],
+                        'live': True}}
+    log('ask', user=ident.name, package=signin.get('package'), question=question, model=model, found=out['found'],
+        cited=[c['file'] for c in cited], refused_live=[f for f, _ in dropped], timings=T)
+    return out
+
+
+def preview(ident, file_key, page):
+    """A PNG of the page or photo, read from the file while impersonating the person: Windows decides."""
+    if file_key not in STATE['files'] or not file_key.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
+        return None, 'not a previewable file'
+    if not share_allows(ident, STATE['files'][file_key]['share']):
+        return None, 'share permission'
+    try:
+        with winauth.Impersonate(ident):
+            with open(local_path(file_key), 'rb') as fh:
+                data = fh.read()
+    except PermissionError:
+        return None, 'access denied'
+    except OSError as ex:
+        return None, f'Windows error {getattr(ex, "winerror", "?")}'
+    from PIL import Image
+    if file_key.lower().endswith('.pdf'):
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(data)
+        try:
+            idx = min(max(int(page or 1), 1), len(doc)) - 1
+            im = doc[idx].render(scale=1.6).to_pil()
+        finally:
+            doc.close()
+    else:
+        im = Image.open(io.BytesIO(data))
+    im = im.convert('RGB')
+    im.thumbnail((1800, 1800))
+    buf = io.BytesIO()
+    im.save(buf, 'PNG')
+    return buf.getvalue(), None
+
+
+# --- the worker's proof: an HMAC of the request under the shared secret ------------------------------------------
+def worker_ok(method, path, headers, body):
+    try:
+        ts = int(headers.get('X-Fileask-Time', '0'))
+    except ValueError:
+        return False
+    if abs(time.time() - ts) > 300:
+        return False
+    msg = f"{method}\n{path}\n{ts}\n{hashlib.sha256(body).hexdigest()}".encode()
+    want = hmac.new(STATE['secret'], msg, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, headers.get('X-Fileask-Sig', ''))
+
+
+# --- HTTP ----------------------------------------------------------------------------------------------------------
+UNAUTH_PAGE = ("<!doctype html><meta charset=utf-8><title>Ask Contoso: sign-in needed</title>"
+               "<body style='font:15px system-ui;margin:40px'><h2>Windows sign-in did not happen</h2>"
+               "<p>This page signs you in with your Windows account automatically. Your browser did not send it, which "
+               "usually means this server is not in its Local intranet zone. Ask IT.</p></body>").encode('utf-8')
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'           # keep-alive: NTLM's legs, and one sign-in per connection
+    server_version = 'fileask-agent/1'
+    timeout = 300
+
+    def setup(self):
+        super().setup()
+        # headers and body go out as two writes; with Nagle's algorithm and the peer's delayed ACK that stalled every
+        # response by tens of milliseconds (about 60 ms per GPU job in the first full run)
+        self.request.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.ident = None
+        self.ctx = None
+        self.t_challenge = None
+
+    def finish(self):
+        try:
+            super().finish()
+        finally:
+            if self.ctx:
+                self.ctx.close()
+            if self.ident:
+                self.ident.close()
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype='application/json; charset=utf-8', extra=None):
+        data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def body(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        return self.rfile.read(n) if n else b''
+
+    def authenticate(self):
+        """The signed-in person, or None after answering 401. Returns (identity, sign-in facts, mutual-auth headers)."""
+        now = time.perf_counter()
+        h = self.headers.get('Authorization', '')
+        scheme, _, b64 = h.partition(' ')
+        if scheme.lower() not in ('negotiate', 'ntlm') or not b64.strip():
+            if self.ident:                                   # this connection signed in already
+                return self.ident, {'s': 0.0, 'package': self.ident.package, 'legs': 0, 'reused': True}, {}
+            self.t_challenge = now
+            self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate'})
+            return None, None, None
+        if self.ctx is None:
+            self.ctx = winauth.ServerContext(STATE['creds'])
+            if self.t_challenge is None:
+                self.t_challenge = now
+        try:
+            status, out = self.ctx.step(base64.b64decode(b64.strip()))
+        except Exception as ex:
+            log('signin-failed', error=str(ex), client=self.client_address[0])
+            self.ctx.close()
+            self.ctx = None
+            self.t_challenge = now
+            self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate'})
+            return None, None, None
+        if status == 'continue':                            # NTLM's challenge: same connection, next leg
+            self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()})
+            return None, None, None
+        ident = self.ctx.identity()
+        legs = self.ctx.legs
+        self.ctx.close()
+        self.ctx = None
+        if self.ident:
+            self.ident.close()
+        self.ident = ident
+        signin = {'s': time.perf_counter() - self.t_challenge, 'package': ident.package, 'legs': legs, 'reused': False}
+        self.t_challenge = None
+        log('signin', user=ident.name, package=ident.package, legs=legs, s=round(signin['s'], 4), client=self.client_address[0])
+        return ident, signin, ({'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()} if out else {})
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        if u.path == '/api/health':
+            return self.send(200, {'ok': True, 'ready': STATE['ready'], 'worker_seen_s': round(time.time() - JOBS.last_poll, 1) if JOBS.last_poll else None})
+        if u.path == '/worker/next':
+            if not worker_ok('GET', self.path, self.headers, b''):
+                return self.send(403, {'error': 'not the worker'})
+            job = JOBS.next(min(float(q.get('wait', 20)), 30))
+            return self.send(200, job) if job else self.send(204, b'', 'text/plain')
+        ident, signin, mutual = self.authenticate()
+        if not ident:
+            return
+        if u.path in ('/', '/index.html'):
+            return self.send(200, (HERE / 'app.html').read_bytes(), 'text/html; charset=utf-8', mutual)
+        if u.path == '/api/whoami':
+            info = {'user': ident.name, 'package': ident.package, 'signin': signin, 'models': MODELS, 'ready': STATE['ready'], 'server': CFG['server'],
+                    'sids': ident.sids}                      # the caller's own token, as Windows built it here
+            if STATE['ready']:
+                info['can_open'] = len(readable_for(ident.sidset))
+                info['of_files'] = len(STATE['files'])
+            return self.send(200, info, extra=mutual)
+        if u.path == '/api/preview':
+            if not STATE['ready']:
+                return self.send(503, {'error': 'still loading'}, extra=mutual)
+            png, why = preview(ident, q.get('file', ''), q.get('page', '1'))
+            log('preview', user=ident.name, file=q.get('file', ''), allowed=bool(png), why=why)
+            return self.send(200, png, 'image/png', mutual) if png else self.send(403, {'error': 'not allowed', 'why': why}, extra=mutual)
+        return self.send(404, {'error': 'not found'}, extra=mutual)
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        data = self.body()                                   # always read it: the connection stays in step
+        if u.path == '/worker/result':
+            if not worker_ok('POST', self.path, self.headers, data):
+                return self.send(403, {'error': 'not the worker'})
+            JOBS.done(json.loads(data))
+            return self.send(200, {'ok': True})
+        ident, signin, mutual = self.authenticate()
+        if not ident:
+            return
+        if u.path != '/api/ask':
+            return self.send(404, {'error': 'not found'}, extra=mutual)
+        if not STATE['ready']:
+            return self.send(503, {'error': 'still loading, try again in a few seconds'}, extra=mutual)
+        t_req = time.perf_counter() - signin.get('s', 0.0)
+        try:
+            req = json.loads(data or b'{}')
+            question = (req.get('question') or '').strip()[:1000]
+            model = req.get('model') if req.get('model') in [m['id'] for m in MODELS] else MODELS[0]['id']
+            if not question:
+                return self.send(400, {'error': 'ask a question'}, extra=mutual)
+            out = ask(ident, question, model, signin)
+            out['timings']['server_total_s'] = round(time.perf_counter() - t_req, 4)
+            return self.send(200, out, extra=mutual)
+        except Exception as ex:
+            log('error', user=ident.name, error=f'{type(ex).__name__}: {ex}', trace=traceback.format_exc()[-2000:])
+            return self.send(500, {'error': f'{type(ex).__name__}: {ex}'}, extra=mutual)
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError)):
+            return                                          # a client went away: not an error
+        super().handle_error(request, client_address)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--config', required=True)
+    a = ap.parse_args()
+    CFG.update(json.loads(Path(a.config).read_text(encoding='utf-8-sig')))
+    Path(CFG['logs']).mkdir(parents=True, exist_ok=True)
+    STATE['secret'] = Path(CFG['worker_key']).read_text(encoding='ascii').strip().encode()
+    STATE['creds'] = winauth.Credentials('Negotiate')
+    srv = Server(('0.0.0.0', int(CFG['port'])), Handler)
+    srv.daemon_threads = True
+    log('start', port=CFG['port'], pid=os.getpid(), python=sys.version.split()[0])
+    threading.Thread(target=load_engine, daemon=True).start()
+    srv.serve_forever()
+
+
+if __name__ == '__main__':
+    main()

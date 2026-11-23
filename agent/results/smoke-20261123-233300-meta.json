@@ -1,0 +1,10 @@
+{
+    "tag":  "smoke",
+    "started":  "2026-11-23T23:33:02",
+    "ended":  "2026-11-23T23:34:34",
+    "model":  "gemma4:e4b-it-qat",
+    "url":  "http://fs1:8080",
+    "questions":  2,
+    "playground_cpu_s":  2.53,
+    "gpu_log":  "smoke-20261123-233300-gpu.csv"
+}

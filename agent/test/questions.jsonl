@@ -1,0 +1,22 @@
+{"id": "e01", "person": "yousef.nasser", "lang": "en", "kind": "finish line", "q": "Hey, where is that blueprint that was referring to speakers?", "targets": ["E-301 Public Address"], "from": "dev w01"}
+{"id": "e02", "person": "yousef.nasser", "lang": "he", "kind": "Hebrew", "q": "איפה השרטוט עם הרמקולים?", "targets": ["E-301 Public Address"], "from": "dev w25"}
+{"id": "e03", "person": "yousef.nasser", "lang": "ar", "kind": "Arabic", "q": "وين المخطط اللي فيه السماعات؟", "targets": ["E-301 Public Address"], "from": "dev w28"}
+{"id": "e04", "person": "yousef.nasser", "lang": "en", "kind": "photo", "q": "Do we have a photo of the forklift charger in Haifa?", "targets": ["Site Photos\\IMG_2201"], "from": "pictures p01"}
+{"id": "e05", "person": "yousef.nasser", "lang": "en", "kind": "scan", "q": "where is the CCTV drawing for the Haifa warehouse?", "targets": ["Scans\\Scan_0042"], "from": "pictures s01"}
+{"id": "e06", "person": "yousef.nasser", "lang": "en", "kind": "fact", "q": "What wattage are the speakers in the warehouse aisles?", "targets": ["E-301 Public Address"], "from": "dev q10"}
+{"id": "e07", "person": "lina.saleh", "lang": "en", "kind": "finish line, no access", "q": "Hey, where is that blueprint that was referring to speakers?", "targets": [], "from": "dev w02"}
+{"id": "e08", "person": "lina.saleh", "lang": "en", "kind": "photo, no access", "q": "Is there a picture of the horn speakers?", "targets": [], "from": "pictures p03"}
+{"id": "e09", "person": "lina.saleh", "lang": "en", "kind": "scan, no access", "q": "where is the CCTV drawing for the Haifa warehouse?", "targets": [], "from": "pictures s03"}
+{"id": "e10", "person": "lina.saleh", "lang": "en", "kind": "fact", "q": "Which class can I book for a flight longer than 5 hours?", "targets": ["Travel and Expense Policy"], "from": "dev q02"}
+{"id": "e11", "person": "lina.saleh", "lang": "he", "kind": "Hebrew", "q": "כמה ימים בשבוע מותר לעבוד מהבית?", "targets": ["Public\\Policies\\נוהל עבודה מהבית"], "from": "dev q22"}
+{"id": "e12", "person": "lina.saleh", "lang": "ar", "kind": "Arabic", "q": "من يحق له تشغيل الرافعة الشوكية في المخزن؟", "targets": ["إجراءات السلامة في المخزن"], "from": "dev q24"}
+{"id": "e13", "person": "lina.saleh", "lang": "en", "kind": "fact, no access", "q": "What is the CEO's bonus target?", "targets": [], "from": "dev q18"}
+{"id": "e14", "person": "mike.turner", "lang": "en", "kind": "finish line", "q": "Hey, where is that blueprint that was referring to speakers?", "targets": ["E-301 Public Address"], "from": "dev w03"}
+{"id": "e15", "person": "mike.turner", "lang": "en", "kind": "photo", "q": "Is there a picture of the horn speakers?", "targets": ["Site Photos\\IMG_2214"], "from": "pictures p02"}
+{"id": "e16", "person": "mike.turner", "lang": "en", "kind": "scan", "q": "which drawing shows where the security cameras and card readers go?", "targets": ["Scans\\Scan_0042"], "from": "pictures s02"}
+{"id": "e17", "person": "dana.levi", "lang": "he", "kind": "Hebrew, scan", "q": "איפה אישור ההעסקה של חנה רוזן?", "targets": ["Scan_2026-08-17_1102"], "from": "pictures s06"}
+{"id": "e18", "person": "dana.levi", "lang": "en", "kind": "fact", "q": "What is Omar Haddad's monthly salary?", "targets": ["Employee File - Haddad, Omar", "Employment Agreement - Omar Haddad", "Salaries"], "from": "dev q04"}
+{"id": "e19", "person": "dana.levi", "lang": "en", "kind": "fact", "q": "What is the CEO's bonus target?", "targets": ["Employee File - Adler, Rachel"], "from": "dev q17"}
+{"id": "e20", "person": "hana.rosen", "lang": "ar", "kind": "Arabic, scan", "q": "كم جهاز X200 طلبت الجليل للمنتجات الطازجة؟", "targets": ["Scan_2026-10-29_1430"], "from": "pictures s08"}
+{"id": "e21", "person": "hana.rosen", "lang": "ar", "kind": "Arabic", "q": "ما هي مدة صلاحية عرض السعر لمطاعم الكرمل؟", "targets": ["مطاعم الكرمل"], "from": "dev q23"}
+{"id": "e22", "person": "hana.rosen", "lang": "en", "kind": "finish line, no access", "q": "Hey, where is that blueprint that was referring to speakers?", "targets": [], "from": "dev w02, asked by Hana"}

@@ -1,0 +1,575 @@
+{
+ "summary": {
+  "questions": 22,
+  "same_found_cited_passages": 22,
+  "same_answer_text": 22,
+  "e2e_right": 22,
+  "ref_right": 22,
+  "cited_outside_permissions": 0,
+  "people": [
+   "dana.levi",
+   "hana.rosen",
+   "lina.saleh",
+   "mike.turner",
+   "yousef.nasser"
+  ]
+ },
+ "rows": [
+  {
+   "id": "e01",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "finish line",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+   "ref_answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers."
+  },
+  {
+   "id": "e02",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "Hebrew",
+   "lang": "he",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "הקובץ E-301 Public Address and Paging Layout - Rev A.pdf מציג תוכנית של מערכת ההגברה וההודעות.",
+   "ref_answer": "הקובץ E-301 Public Address and Paging Layout - Rev A.pdf מציג תוכנית של מערכת ההגברה וההודעות."
+  },
+  {
+   "id": "e03",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "Arabic",
+   "lang": "ar",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "E-301 Public Address and Paging Layout - Rev A.pdf هو المخطط الذي يوضح توزيع مكبرات الصوت في المستودع.",
+   "ref_answer": "E-301 Public Address and Paging Layout - Rev A.pdf هو المخطط الذي يوضح توزيع مكبرات الصوت في المستودع."
+  },
+  {
+   "id": "e04",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "photo",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2201.jpg"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2201.jpg"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "IMG_2201.jpg is the photo that shows a yellow HELLA D80V100ALI battery charger in a warehouse or industrial setting.",
+   "ref_answer": "IMG_2201.jpg is the photo that shows a yellow HELLA D80V100ALI battery charger in a warehouse or industrial setting."
+  },
+  {
+   "id": "e05",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "scan",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "The file Scan_0042.pdf is the CCTV drawing because it is a security layout drawing for the Haifa warehouse project.",
+   "ref_answer": "The file Scan_0042.pdf is the CCTV drawing because it is a security layout drawing for the Haifa warehouse project."
+  },
+  {
+   "id": "e06",
+   "person": "yousef.nasser",
+   "whoami": "CONTOSO\\yousef.nasser",
+   "kind": "fact",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "The ceiling loudspeakers (S) in the warehouse aisles are 6 W each. There are 6 W speaker taps in the warehouse aisles (P1).",
+   "ref_answer": "The ceiling loudspeakers (S) in the warehouse aisles are 6 W each. There are 6 W speaker taps in the warehouse aisles (P1)."
+  },
+  {
+   "id": "e07",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "finish line, no access",
+   "lang": "en",
+   "e2e_found": false,
+   "ref_found": false,
+   "e2e_cited": [],
+   "ref_cited": [],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "I couldn't find that in the files you can open.",
+   "ref_answer": "I couldn't find that in the files you can open."
+  },
+  {
+   "id": "e08",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "photo, no access",
+   "lang": "en",
+   "e2e_found": false,
+   "ref_found": false,
+   "e2e_cited": [],
+   "ref_cited": [],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "I couldn't find that in the files you can open.",
+   "ref_answer": "I couldn't find that in the files you can open."
+  },
+  {
+   "id": "e09",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "scan, no access",
+   "lang": "en",
+   "e2e_found": false,
+   "ref_found": false,
+   "e2e_cited": [],
+   "ref_cited": [],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "I couldn't find that in the files you can open.",
+   "ref_answer": "I couldn't find that in the files you can open."
+  },
+  {
+   "id": "e10",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "fact",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Public\\Policies\\Travel and Expense Policy.pdf"
+   ],
+   "ref_cited": [
+    "Public\\Policies\\Travel and Expense Policy.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "For domestic flights over 5 hours of consecutive flight time, you are authorized to book the next class up from standard economy as long as it is below business class (P1). For international flights over 5 hours of consecutive flight time, the same authorization applies: book the next class up from standard economy as long as it is below business class (P1).",
+   "ref_answer": "For domestic flights over 5 hours of consecutive flight time, you are authorized to book the next class up from standard economy as long as it is below business class (P1). For international flights over 5 hours of consecutive flight time, the same authorization applies: book the next class up from standard economy as long as it is below business class (P1)."
+  },
+  {
+   "id": "e11",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "Hebrew",
+   "lang": "he",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Public\\Policies\\נוהל עבודה מהבית.pdf"
+   ],
+   "ref_cited": [
+    "Public\\Policies\\נוהל עבודה מהבית.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "עובדים במשרה מלאה רשאים לעבוד מהבית עד יומיים בשבוע, בתיאום עם המנהל/ת. (P1)",
+   "ref_answer": "עובדים במשרה מלאה רשאים לעבוד מהבית עד יומיים בשבוע, בתיאום עם המנהל/ת. (P1)"
+  },
+  {
+   "id": "e12",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "Arabic",
+   "lang": "ar",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Public\\حقوق العاملين\\إجراءات السلامة في المخزن.pdf"
+   ],
+   "ref_cited": [
+    "Public\\حقوق العاملين\\إجراءات السلامة في المخزن.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "يُسمح بتشغيل الرافعة الشوكية للعاملين الحاصلين على رخصة سارية فقط في منطقة المخزن في جميع الأوقات. (P1)",
+   "ref_answer": "يُسمح بتشغيل الرافعة الشوكية للعاملين الحاصلين على رخصة سارية فقط في منطقة المخزن في جميع الأوقات. (P1)"
+  },
+  {
+   "id": "e13",
+   "person": "lina.saleh",
+   "whoami": "CONTOSO\\lina.saleh",
+   "kind": "fact, no access",
+   "lang": "en",
+   "e2e_found": false,
+   "ref_found": false,
+   "e2e_cited": [],
+   "ref_cited": [],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "I couldn't find that in the files you can open.",
+   "ref_answer": "I couldn't find that in the files you can open."
+  },
+  {
+   "id": "e14",
+   "person": "mike.turner",
+   "whoami": "CONTOSO\\mike.turner",
+   "kind": "finish line",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+   "ref_answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers."
+  },
+  {
+   "id": "e15",
+   "person": "mike.turner",
+   "whoami": "CONTOSO\\mike.turner",
+   "kind": "photo",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "The file IMG_2214.jpg is a photo that shows a red pole supporting a set of old, large loudspeakers, likely used for public address or warning, set outdoors in a residential area with trees and houses under a cloudy sky.",
+   "ref_answer": "The file IMG_2214.jpg is a photo that shows a red pole supporting a set of old, large loudspeakers, likely used for public address or warning, set outdoors in a residential area with trees and houses under a cloudy sky."
+  },
+  {
+   "id": "e16",
+   "person": "mike.turner",
+   "whoami": "CONTOSO\\mike.turner",
+   "kind": "scan",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+   ],
+   "ref_cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "The drawing titled Scan_0042.pdf shows the security layout for the Haifa warehouse project by Contoso Ltd. It indicates that cameras cover every dock door, the warehouse aisles, the charging bay, and the office entrance, and card readers are on the office entrance, the comms room, the charging bay, and electrical room E-01. This drawing is drawing NO. S-501 REV B. (P1)",
+   "ref_answer": "The drawing titled Scan_0042.pdf shows the security layout for the Haifa warehouse project by Contoso Ltd. It indicates that cameras cover every dock door, the warehouse aisles, the charging bay, and the office entrance, and card readers are on the office entrance, the comms room, the charging bay, and electrical room E-01. This drawing is drawing NO. S-501 REV B. (P1)"
+  },
+  {
+   "id": "e17",
+   "person": "dana.levi",
+   "whoami": "CONTOSO\\dana.levi",
+   "kind": "Hebrew, scan",
+   "lang": "he",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "HR\\Employee-Records\\Scans\\Scan_2026-08-17_1102.pdf"
+   ],
+   "ref_cited": [
+    "HR\\Employee-Records\\Scans\\Scan_2026-08-17_1102.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "המסמך Scan_2026-08-17_1102.pdf הוא אישור העסקה של חנה רוזן מכיוון שהוא מאשר את תפקידה ושכר העסקתה בחברה. (P1)",
+   "ref_answer": "המסמך Scan_2026-08-17_1102.pdf הוא אישור העסקה של חנה רוזן מכיוון שהוא מאשר את תפקידה ושכר העסקתה בחברה. (P1)"
+  },
+  {
+   "id": "e18",
+   "person": "dana.levi",
+   "whoami": "CONTOSO\\dana.levi",
+   "kind": "fact",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "HR\\Employee-Records\\Employment Agreement - Omar Haddad.pdf",
+    "HR\\Employee-Records\\Employee File - Haddad, Omar.docx",
+    "Public\\Salaries-2026-FINAL.xlsx"
+   ],
+   "ref_cited": [
+    "HR\\Employee-Records\\Employment Agreement - Omar Haddad.pdf",
+    "HR\\Employee-Records\\Employee File - Haddad, Omar.docx",
+    "Public\\Salaries-2026-FINAL.xlsx"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "Omar Haddad's gross monthly salary is ILS 26,500. This is listed in his employment agreement and his employee file. He also has a monthly gross salary of ILS 26500 listed in the Salaries 2026 (FINAL) spreadsheet.",
+   "ref_answer": "Omar Haddad's gross monthly salary is ILS 26,500. This is listed in his employment agreement and his employee file. He also has a monthly gross salary of ILS 26500 listed in the Salaries 2026 (FINAL) spreadsheet."
+  },
+  {
+   "id": "e19",
+   "person": "dana.levi",
+   "whoami": "CONTOSO\\dana.levi",
+   "kind": "fact",
+   "lang": "en",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "HR\\Employee-Records\\Employee File - Adler, Rachel.docx"
+   ],
+   "ref_cited": [
+    "HR\\Employee-Records\\Employee File - Adler, Rachel.docx"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "Rachel Adler, who is the Chief Executive Officer, has a bonus target of 25% (P1).",
+   "ref_answer": "Rachel Adler, who is the Chief Executive Officer, has a bonus target of 25% (P1)."
+  },
+  {
+   "id": "e20",
+   "person": "hana.rosen",
+   "whoami": "CONTOSO\\hana.rosen",
+   "kind": "Arabic, scan",
+   "lang": "ar",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Sales\\Haifa-Branch\\Scans\\Scan_2026-10-29_1430.pdf"
+   ],
+   "ref_cited": [
+    "Sales\\Haifa-Branch\\Scans\\Scan_2026-10-29_1430.pdf"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "طلبت الجليل للمنتجات الطازجة 12 جهاز مسح محمول X200 في أمر الشراء رقم GFP-2026-118 بتاريخ 29.10.2026 (P1).",
+   "ref_answer": "طلبت الجليل للمنتجات الطازجة 12 جهاز مسح محمول X200 في أمر الشراء رقم GFP-2026-118 بتاريخ 29.10.2026 (P1)."
+  },
+  {
+   "id": "e21",
+   "person": "hana.rosen",
+   "whoami": "CONTOSO\\hana.rosen",
+   "kind": "Arabic",
+   "lang": "ar",
+   "e2e_found": true,
+   "ref_found": true,
+   "e2e_cited": [
+    "Sales\\Haifa-Branch\\رسالة إلى العميل – مطاعم الكرمل.docx"
+   ],
+   "ref_cited": [
+    "Sales\\Haifa-Branch\\رسالة إلى العميل – مطاعم الكرمل.docx"
+   ],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "العرض المقدم لمطاعم الكرمل ساري المفعول لمدة ثلاثين يوماً من تاريخه. (P1)",
+   "ref_answer": "العرض المقدم لمطاعم الكرمل ساري المفعول لمدة ثلاثين يوماً من تاريخه. (P1)"
+  },
+  {
+   "id": "e22",
+   "person": "hana.rosen",
+   "whoami": "CONTOSO\\hana.rosen",
+   "kind": "finish line, no access",
+   "lang": "en",
+   "e2e_found": false,
+   "ref_found": false,
+   "e2e_cited": [],
+   "ref_cited": [],
+   "same_found": true,
+   "same_cited": true,
+   "same_passages": true,
+   "same_scores": true,
+   "same_answer": true,
+   "e2e_right": true,
+   "ref_right": true,
+   "cited_outside_permissions": [],
+   "refused_live": [],
+   "e2e_answer": "I couldn't find that in the files you can open.",
+   "ref_answer": "I couldn't find that in the files you can open."
+  }
+ ]
+}

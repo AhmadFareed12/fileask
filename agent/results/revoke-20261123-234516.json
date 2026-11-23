@@ -1,0 +1,102 @@
+[
+    {
+        "step":  "1. before",
+        "found":  true,
+        "answer":  "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+        "cited":  [
+                      "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+                  ],
+        "passages":  [
+                         "E-301 Public Address and Paging Layout - Rev A.pdf",
+                         "F-401 Fire Alarm and Detection Layout - Rev B.pdf",
+                         "Travel and Expense Policy.pdf",
+                         "IMG_2214.jpg",
+                         "Scan_0042.pdf"
+                     ],
+        "refused_live":  [
+
+                         ],
+        "can_open":  187,
+        "preview_status":  200,
+        "timings":  {
+                        "signin_s":  0.0006,
+                        "permissions_s":  0.0027,
+                        "live_check_s":  0.0003,
+                        "search_s":  0.0034,
+                        "embed_gpu_s":  2.3041,
+                        "rerank_gpu_s":  0.4435,
+                        "answer_gpu_s":  10.5929,
+                        "queue_network_s":  0.2241,
+                        "answer_wall_s":  10.6588,
+                        "server_total_s":  13.5721
+                    }
+    },
+    {
+        "step":  "2. after the revoke",
+        "found":  true,
+        "answer":  "The file F-401 Fire Alarm and Detection Layout - Rev B.pdf refers to speakers because it includes a legend for SB which stands for sounder-beacon. (P1)",
+        "cited":  [
+                      "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\F-401 Fire Alarm and Detection Layout - Rev B.pdf"
+                  ],
+        "passages":  [
+                         "E-301 Public Address and Paging Layout - Rev A.pdf",
+                         "F-401 Fire Alarm and Detection Layout - Rev B.pdf",
+                         "Travel and Expense Policy.pdf",
+                         "IMG_2214.jpg",
+                         "Scan_0042.pdf"
+                     ],
+        "refused_live":  [
+                             {
+                                 "file":  "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf",
+                                 "name":  "E-301 Public Address and Paging Layout - Rev A.pdf",
+                                 "why":  "access denied"
+                             }
+                         ],
+        "can_open":  187,
+        "preview_status":  403,
+        "timings":  {
+                        "signin_s":  0.0006,
+                        "permissions_s":  0.0016,
+                        "live_check_s":  0.0004,
+                        "search_s":  0.0029,
+                        "embed_gpu_s":  1.4402,
+                        "rerank_gpu_s":  1.2534,
+                        "answer_gpu_s":  1.244,
+                        "queue_network_s":  0.1985,
+                        "answer_wall_s":  1.3097,
+                        "server_total_s":  4.1422
+                    }
+    },
+    {
+        "step":  "3. after removing it",
+        "found":  true,
+        "answer":  "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+        "cited":  [
+                      "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+                  ],
+        "passages":  [
+                         "E-301 Public Address and Paging Layout - Rev A.pdf",
+                         "F-401 Fire Alarm and Detection Layout - Rev B.pdf",
+                         "Travel and Expense Policy.pdf",
+                         "IMG_2214.jpg",
+                         "Scan_0042.pdf"
+                     ],
+        "refused_live":  [
+
+                         ],
+        "can_open":  187,
+        "preview_status":  200,
+        "timings":  {
+                        "signin_s":  0.0005,
+                        "permissions_s":  0.0012,
+                        "live_check_s":  0.0003,
+                        "search_s":  0.0028,
+                        "embed_gpu_s":  0.0404,
+                        "rerank_gpu_s":  1.2339,
+                        "answer_gpu_s":  0.9412,
+                        "queue_network_s":  0.1889,
+                        "answer_wall_s":  1.0091,
+                        "server_total_s":  2.4098
+                    }
+    }
+]

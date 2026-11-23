@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Contoso</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#6b7280; --line:#e5e7eb; --accent:#2f5bea; --ok:#11845b; --no:#b42318; --soft:#eef2ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--mute); font-size:13px; }
+  header .spacer { flex:1; }
+  select, input, button { font:inherit; }
+  select { padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  label.toggle { display:flex; align-items:center; gap:6px; color:var(--mute); font-size:14px; cursor:pointer; }
+  .me { display:flex; align-items:center; gap:10px; padding:5px 12px 5px 6px; border:1px solid var(--line); border-radius:999px; background:var(--bg); }
+  .me .avatar { width:30px; height:30px; font-size:12px; }
+  .me .who { line-height:1.2; font-size:13px; }
+  .me .who b { display:block; font-size:14px; }
+  .me .who span { color:var(--mute); font-size:12px; }
+  .avatar { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:600; font-size:13px; flex:none; background:var(--accent); }
+  main { padding:20px 24px; max-width:1100px; margin:0 auto; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .ask { display:flex; gap:10px; }
+  .ask input { flex:1; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:16px; background:#fff; }
+  .ask button { padding:0 22px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  .ask button:disabled { opacity:.5; cursor:default; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { padding:5px 10px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; font-size:13px; color:#374151; }
+  .chip:hover, .chip:focus-visible { border-color:#c7d2fe; background:var(--soft); outline:none; }
+  .results { display:grid; gap:16px; margin-top:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .card .top { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .card .q { font-weight:600; }
+  .badge { margin-left:auto; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .badge.found { color:var(--ok); background:#e7f6ee; }
+  .badge.none { color:var(--no); background:#fdecea; }
+  .badge.wait { color:var(--mute); background:var(--bg); }
+  .answer { font-size:16px; white-space:pre-wrap; }
+  .cite { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .cite .name { font-weight:600; word-break:break-word; }
+  .cite .pathrow { display:flex; align-items:center; gap:8px; margin-top:2px; }
+  .cite .path { color:var(--mute); font-size:12px; word-break:break-all; font-family:Consolas, "Cascadia Mono", monospace; }
+  .cite .loc { color:var(--mute); font-size:12px; }
+  .cite .snip { color:#374151; font-size:13px; margin-top:6px; background:var(--bg); padding:8px 10px; border-radius:8px; }
+  .cite button, .copy { margin-top:6px; padding:4px 10px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-size:13px; }
+  .copy { margin-top:0; padding:2px 8px; font-size:12px; flex:none; }
+  .meta { margin-top:10px; color:var(--mute); font-size:12px; }
+  .pipe { margin-top:12px; font-size:13px; background:#fbfbfc; border:1px dashed var(--line); border-radius:10px; padding:10px 12px; }
+  .pipe ol { margin:6px 0 0 18px; padding:0; }
+  .pipe li { margin:2px 0; }
+  .muted { color:var(--mute); }
+  .spinner { width:16px; height:16px; border:2px solid #c7d2fe; border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; display:inline-block; vertical-align:-3px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #modal { position:fixed; inset:0; background:rgba(15,23,42,.7); display:none; align-items:center; justify-content:center; padding:24px; z-index:20; }
+  #modal img { max-width:96vw; max-height:92vh; border-radius:8px; background:#fff; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  #modal .msg { background:#fff; padding:18px 22px; border-radius:10px; }
+  #status { color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ask Contoso</h1>
+    <div class="sub">Answers come only from files you can open on Contoso's file server.</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="status"><span class="spinner"></span> signing in...</span>
+  <div class="me" id="me" style="display:none"><div class="avatar" id="meav"></div><div class="who"><b id="mename"></b><span id="mesub"></span></div></div>
+  <select id="model" title="The reader: the model that writes the answer"></select>
+  <label class="toggle"><input type="checkbox" id="explain"> show the pipeline</label>
+</header>
+<main>
+  <div class="panel">
+    <div class="ask">
+      <input id="q" dir="auto" placeholder="Ask anything, in English, Hebrew or Arabic..." autocomplete="off" autofocus>
+      <button id="go">Ask</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="results" id="results"></div>
+</main>
+<div id="modal" onclick="this.style.display='none'"><img id="modalimg" alt=""><div class="msg" id="modalmsg" style="display:none"></div></div>
+<script>
+const EXAMPLES = [
+  'Hey, where is that blueprint that was referring to speakers?',
+  'Is there a picture of the horn speakers?',
+  'Where is the CCTV drawing for the Haifa warehouse?',
+  'What does Omar earn?',
+  'איפה אישור ההעסקה של חנה רוזן?',
+  'كم جهاز X200 طلبت الجليل للمنتجات الطازجة؟',
+  'What are the new parking rules from January?',
+];
+let me = null, busy = false;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = s => (s == null ? '-' : (s < 0.1 ? (s * 1000).toFixed(0) + ' ms' : s.toFixed(2) + ' s'));
+
+function copyText(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1200); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); return; }
+  const ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select(); try { document.execCommand('copy'); done(); } finally { ta.remove(); }
+}
+
+function renderChips() {
+  const box = $('chips');
+  for (const q of EXAMPLES) { const c = el('button', 'chip', q); c.type = 'button'; c.dir = 'auto'; c.onclick = () => { $('q').value = q; go(); }; box.append(c); }
+}
+
+function showPreview(c) {
+  $('modalmsg').style.display = 'none'; $('modalimg').style.display = '';
+  const img = $('modalimg');
+  img.onerror = () => { img.style.display = 'none'; $('modalmsg').textContent = "Windows says you can't open this file, so there is no preview."; $('modalmsg').style.display = ''; };
+  img.src = `/api/preview?file=${encodeURIComponent(c.file)}&page=${c.page || 1}`;
+  $('modal').style.display = 'flex';
+}
+
+function render(question, r) {
+  const card = el('div', 'card');
+  const top = el('div', 'top'); const q = el('div', 'q', question); q.dir = 'auto'; top.append(q);
+  top.append(el('span', 'badge ' + (r.found ? 'found' : 'none'), r.found ? 'FOUND' : 'NOT FOUND'));
+  card.append(top);
+  const ans = el('div', 'answer', r.answer); ans.dir = 'auto'; card.append(ans);
+  for (const c of r.cited) {
+    const box = el('div', 'cite');
+    box.append(el('div', 'name', c.name));
+    const row = el('div', 'pathrow'); const p = el('span', 'path', c.unc); p.dir = 'ltr';
+    const b = el('button', 'copy', 'Copy path'); b.onclick = () => copyText(c.unc, b);
+    row.append(p, b); box.append(row);
+    box.append(el('div', 'loc', `${c.loc}${c.type ? ' · ' + c.type : ''}`));
+    if (c.snippet) { const s = el('div', 'snip', c.snippet); s.dir = 'auto'; box.append(s); }
+    if (c.preview) {
+      const pb = el('button', null, c.file.toLowerCase().endsWith('.pdf') ? 'Show the page' : 'Show the photo');
+      pb.onclick = () => showPreview(c); box.append(pb);
+    }
+    card.append(box);
+  }
+  const t = r.timings || {};
+  card.append(el('div', 'meta', `sign-in ${fmt(t.signin_s)} · permissions ${fmt(t.permissions_s)} · search ${fmt(t.search_s)} · ` +
+    `embedding ${fmt(t.embed_gpu_s)} and reranker ${fmt(t.rerank_gpu_s)} on the GPU box · live check ${fmt(t.live_check_s)} · ` +
+    `answer ${fmt(t.answer_gpu_s)} on the GPU box · queue and network ${fmt(t.queue_network_s)} · total on the server ${fmt(t.server_total_s)}`));
+  if ($('explain').checked && r.pipeline) {
+    const p = r.pipeline, box = el('div', 'pipe');
+    box.append(el('div', null, `You can open ${p.can_open} of the ${p.of_files} files. The search ran over those only.`));
+    box.append(el('div', null, 'Live check: each result opened as you, by Windows, on the file server' +
+      (p.refused_live.length ? '; refused: ' + p.refused_live.map(x => `${x.name} (${x.why})`).join(', ') : '; nothing refused') + '.'));
+    box.append(el('div', null, `The reader (${r.model}) got ${p.passages.length - p.refused_live.length} of these passages:`));
+    const ol = el('ol');
+    for (const x of p.passages) { const li = el('li', null, `${x.name} · ${x.loc}${x.type ? ' · ' + x.type : ''} · relevance ${Number(x.score).toFixed(3)}`); li.dir = 'auto'; ol.append(li); }
+    if (!p.passages.length) ol.append(el('li', 'muted', '(none)'));
+    box.append(ol);
+    if (r.auth) box.append(el('div', 'muted', `Signed in with ${r.auth.package}${r.auth.reused ? ' (this connection, earlier)' : ''}.`));
+    card.append(box);
+  }
+  return card;
+}
+
+async function go() {
+  const question = $('q').value.trim();
+  if (!question || busy) return;
+  busy = true; $('go').disabled = true;
+  const box = $('results');
+  const wait = el('div', 'card'); const top = el('div', 'top'); const q = el('div', 'q', question); q.dir = 'auto';
+  const b = el('span', 'badge wait'); b.innerHTML = '<span class="spinner"></span>'; top.append(q, b);
+  wait.append(top, el('div', 'muted', 'Searching only the files you can open...'));
+  box.prepend(wait);
+  try {
+    const res = await fetch('/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question, model: $('model').value})});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    wait.replaceWith(render(question, data));
+  } catch (e) {
+    wait.replaceWith(el('div', 'card', 'Something went wrong: ' + e.message));
+  } finally { busy = false; $('go').disabled = false; }
+}
+
+async function init() {
+  for (let i = 0; i < 120; i++) {
+    try {
+      const info = await (await fetch('/api/whoami')).json();
+      if (!me) {
+        me = info;
+        const short = info.user.split('\\').pop();
+        $('meav').textContent = short.split('.').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        $('mename').textContent = 'Signed in as ' + info.user;
+        $('me').style.display = 'flex';
+        $('model').innerHTML = '';
+        for (const m of info.models) { const o = el('option', null, m.label); o.value = m.id; $('model').append(o); }
+      }
+      if (info.ready) {
+        $('mesub').textContent = `with Windows (${info.package}) · can open ${info.can_open} of ${info.of_files} files`;
+        $('status').textContent = '';
+        const params = new URLSearchParams(location.search);
+        if (params.get('explain')) $('explain').checked = true;
+        if (params.get('q')) { $('q').value = params.get('q'); go(); }
+        return;
+      }
+      $('status').innerHTML = '<span class="spinner"></span> the file agent is loading...';
+    } catch (e) { $('status').textContent = 'cannot reach the file agent'; }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+$('go').onclick = go;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').style.display = 'none'; });
+renderChips(); init();
+</script>
+</body>
+</html>
