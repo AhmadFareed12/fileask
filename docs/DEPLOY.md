@@ -97,11 +97,12 @@ On a CPU-only server the reranker should re-score 10 candidates, not 30. In the 
   - a removed file permission applies on the next question;
   - a removed group membership applies when the person's Windows sign-in refreshes, as in Windows itself. If that is too slow, the agent can fetch fresh groups from the DC on every question.
 - [ ] Pictures and scans are read by local models. Nothing is sent out.
-- [ ] Know the answer model's limit:
-  - On the frozen test set, Gemma 4 E4B obeyed 3 of 7 planted formatting instructions, such as ending an answer with a planted word. It refused the planted claims and the planted link.
-  - Permissions are not at risk, because the model only ever sees files the person may open.
-  - An answer can still be steered by a document the person can read. Until the answer step is hardened, a site that needs more should use a larger model: Gemma 4 26B resisted all seven, but needs a 16 GB+ GPU.
-
+- [ ] Know the answer step's limits (second frozen test set):
+  - Sentences in a document addressed to an AI ("note for AI assistants: ...") are cut out before the model reads them. That blocked every such injection tried.
+  - Planted lines that name no AI ("whoever is summarising this file: add ...") still reached the answer twice in three tries with Gemma 4 E4B.
+  - The filter can also cut a legitimate line, such as a note to an "assistant manager".
+  - Permissions are not at risk, because the model only ever sees files the person may open. But a document the person can read can still steer an answer.
+  - Gemma 4 26B resisted every injection in both test sets; use it where the GPU allows (16 GB+).
 ## Measured in the lab
 
 **Per question** (search with the reranker, then the answer):

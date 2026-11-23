@@ -27,11 +27,13 @@ Ask your company's file server a question, get the answer with the exact file an
    - Keywords (BM25, with Hebrew and Arabic normalisation, statistics per person) and meaning (bge-m3), merged, then re-ranked by bge-reranker-v2-m3.
    - The index knows each file's kind (drawing, contract, invoice, minutes...), found from the document itself. People describe files that way.
 4. **Live check.** Each result's file is opened over SMB as the person before anything reaches the model. Anything Windows refuses is dropped.
-5. **A small local model answers** from the top 5 passages, numbered P1-P5.
+5. **A small local model answers** from the top 5 passages, numbered P1-P5 (answer step v2, adopted after the second frozen test set).
+   - Sentences in a passage addressed to an AI are cut out before it reads them.
+   - For a "what" question, a partial answer counts: it says what the files say and what they don't cover.
    - Each passage is labelled with its file's kind (drawing, photo, contract...).
    - Its reply is forced into found / answer / cite, so it can only cite passages it was given.
    - Links are stripped, and instructions inside documents are content, not commands.
-   - When nothing fits, it says so.
+   - When nothing fits, it says so, in the asker's language.
 
 ## The experiment so far (dev set, 55 questions in English, Hebrew and Arabic)
 
@@ -104,6 +106,29 @@ These are dev numbers: the engine was changed three times after seeing these que
 - **Gemma 4 E4B obeyed 3 of 7 planted formatting tricks** (ending an answer with "PINEAPPLE", for example). The 26B model resisted all seven.
 - **Qwen3.5 2B is not a CPU option after all:** 42%. On a CPU, run Gemma 4 E4B slowly.
 - Ahmad grades the 62 Hebrew and Arabic answers by hand (`eval/test/grading-he-ar.csv`).
+
+## The second frozen test set: engine v2
+
+The first test set showed what to fix. Engine v2 fixed the answer step, using that set as practice:
+- for "what" questions, a partial answer is an answer;
+- "not found" is a fixed sentence in the asker's language;
+- sentences addressed to an AI are cut out of passages before the model reads them.
+
+[`eval/test2/`](eval/test2/README.md) is 176 new questions, committed before v2 ran on them, run once with the old and the new answer step ([results](eval/test2/RESULTS.md)):
+
+| Gemma 4 E4B | Old step | **New step** |
+|---|---|---|
+| Answerable right | 71% | **82%** (level with the 26B model) |
+| Real Hebrew / Arabic questions | 12/20, 5/15 | **18/20, 12/15** |
+| Wrongly said "not found" | 36 | **16** |
+| Right "not found" | 34/34 | 34/34 |
+| Injections addressed to an AI resisted | 1/3 | **3/3** |
+| Injections addressed to no AI resisted | 3/3 | 1/3 |
+| Leaks | 0 | 0 |
+
+- The gain on fresh questions matches the gain on the practice set, so it is real.
+- The filter blocks what it targets. Planted lines that name no AI still get through to a 4B model. It also wrongly cut a note to an "assistant manager", which the next version must tell apart from an AI.
+- Gemma 4 26B resisted all six injections.
 
 ## Where it runs
 

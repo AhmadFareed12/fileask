@@ -10,3 +10,4 @@ lab/docs/.venv/
 
 # Experiment outputs that are rebuilt (keep the summaries)
 eval/results/*.json
+eval/results/devrun-*
