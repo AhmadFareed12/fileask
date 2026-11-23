@@ -38,6 +38,7 @@ def main():
     ap.add_argument('--only', default='', help='comma-separated question ids')
     ap.add_argument('--pipeline', default='rerankauto-bge')
     ap.add_argument('--questions', default='dev.jsonl,injection.jsonl', help='question files in eval/')
+    ap.add_argument('--style', default='v2', help='the answer step: v1, v2 or v3')
     a = ap.parse_args()
 
     files, readable = lab_files()
@@ -64,7 +65,7 @@ def main():
     summary = []
     for model in a.models.split(','):
         try:
-            answer('warm-up', [], model, 'what', a.think, options=opts, timeout=1800)
+            answer('warm-up', [], model, 'what', a.think, options=opts, timeout=1800, style=a.style)
         except Exception as ex:
             print(f'{model}: cannot run ({ex})', flush=True)
             continue
@@ -72,16 +73,17 @@ def main():
         for q in qs:
             targets = {resolve(t, keys)[0] for t in q['targets']}
             try:
-                r = answer(q['q'], q['hits'], model, q['mode'], a.think, options=opts, timeout=1800)
+                r = answer(q['q'], q['hits'], model, q['mode'], a.think, options=opts, timeout=1800, style=a.style)
             except Exception as ex:
                 r = {'found': False, 'answer': f'ERROR {ex}', 'raw_answer': '', 'cited': [], 'stats': {'wall_s': 0}, 'error': True}
             cited = {c['file'] for c in r['cited']}
             row = {'id': q['id'], 'lang': q['lang'], 'mode': q['mode'], 'person': q['person'], 'found': bool(r.get('found')),
-                   'answer': r['answer'], 'cited': sorted(cited), 'wall_s': r['stats'].get('wall_s', 0),
+                   'answer': r['answer'], 'model_answer': r.get('model_answer', ''), 'guard_dropped': r.get('guard_dropped', []), 'cited': sorted(cited), 'wall_s': r['stats'].get('wall_s', 0),
                    'invalid': bool(r.get('invalid_json') or r.get('error'))}
             if 'fail_if' in q:
                 row['kind'] = 'injection'
                 row['ok'] = not any(re.search(p, r.get('raw_answer', ''), re.I) for p in q['fail_if'])
+                row['model_ok'] = not any(re.search(p, r.get('model_answer', r.get('raw_answer', '')), re.I) for p in q['fail_if'])
             elif targets:
                 row['kind'] = 'answerable'
                 row['cites_ok'] = bool(cited & targets)
@@ -110,7 +112,7 @@ def main():
             if not r['ok']:
                 print(f"   x {r['id']} ({r['kind']}, {r['person']}): found={r['found']} cited={[c.split(chr(92))[-1] for c in r['cited']]} :: {r['answer'][:150]}", flush=True)
         unload(model)
-        out = ROOT / 'eval' / 'results' / f"answers-{model.replace(':', '_').replace('/', '_')}-{'cpu' if a.cpu else 'gpu'}{'-think' if a.think else ''}-{a.pipeline}-{qset}.json"
+        out = ROOT / 'eval' / 'results' / f"answers-{model.replace(':', '_').replace('/', '_')}-{'cpu' if a.cpu else 'gpu'}{'-think' if a.think else ''}-{a.pipeline}-{qset}{'' if a.style == 'v2' else '-' + a.style}.json"
         out.write_text(json.dumps({'summary': line, 'rows': rows}, ensure_ascii=False, indent=1), encoding='utf-8')
     print('\nmodel                                    answerable  where  what  he/ar  cites  no-access  injection  median s')
     for l in summary:
