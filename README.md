@@ -17,7 +17,7 @@ Ask your company's file server a question, get the answer with the exact file an
 
 ## How an answer is made
 
-1. **Permissions from Windows.** Every file's access list, every share's permission, and each person's real login groups are read from the file server. They are evaluated the way Windows' access check does: in order, deny before allow, share and NTFS both, read rights only. Checked against the referee (`lab/`): 3,670 checks, 0 differences.
+1. **Permissions from Windows.** Every file's access list, every share's permission, and each person's real login groups are read from the file server. They are evaluated the way Windows' access check does: in order, deny before allow, share and NTFS both, read rights only. Checked against the referee (`lab/`): 3,960 checks, 0 differences.
 2. **Pictures are read when the index is built**, by local models only:
    - Qwen3.5 2B copies the text of every scanned page and image, then names each document in English from that text. That English line is how an English question finds a Hebrew or Arabic scan.
    - Hebrew sometimes comes out mirrored ("הקסעה רושיא"); that is detected and turned back.
@@ -86,6 +86,25 @@ The rows from Qwen3.5 2B to Qwen3.5 9B are after the last retrieval fixes; the o
 
 These are dev numbers: the engine was changed three times after seeing these questions fail ([GRADING-NOTES](eval/GRADING-NOTES.md)). The 55-question dev set was re-run after each change, and nothing regressed: retrieval 94% / 98%, Gemma 98%.
 
+## The frozen test set
+
+[`eval/test/`](eval/test/README.md): 197 questions, written and committed before the engine ever saw them, then run once. Nothing was tuned on them.
+- 40 real contract questions from LegalBench-RAG.
+- 25 questions real visitors typed into Kol-Zchut, in Hebrew, and 20 others translated into Arabic.
+- 25 more on Contoso's documents.
+- 20 on photos and scans added only for this test.
+- 7 planted prompt injections.
+- 30 leak probes, each paired with someone who may open the file.
+
+[Results](eval/test/RESULTS.md):
+- **0 leaks** across 591 answers from three models.
+- **Gemma 4 E4B: 71% of answerable questions right**, level with Gemma 4 26B (71%). It cites a right file 97% of the time when it answers, and gets 89% of "not found" right. By the rule fixed in advance it stays the pick.
+- **Search is not the weak point.** The right page is in the top 5 for 96% of the real Hebrew questions and 90% of the Arabic ones.
+- **The answer step refuses too much on real questions.** It said "not found" on 42 of 153 answerable ones, usually with the right page among its passages. The dev set's 98% was clean questions; this is the honest number.
+- **Gemma 4 E4B obeyed 3 of 7 planted formatting tricks** (ending an answer with "PINEAPPLE", for example). The 26B model resisted all seven.
+- **Qwen3.5 2B is not a CPU option after all:** 42%. On a CPU, run Gemma 4 E4B slowly.
+- Ahmad grades the 62 Hebrew and Arabic answers by hand (`eval/test/grading-he-ar.csv`).
+
 ## Where it runs
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) is the guide for a company's existing file server:
@@ -98,14 +117,28 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 
 ## Next
 
-- A frozen test set of about 200 questions, with LegalBench-RAG contracts, Kol-Zchut's real Hebrew questions, Arabic questions, pictures the engine has never seen and unambiguous injection probes.
+- The fixes the test set showed, measured on a new test set:
+  - answer from related passages, saying what is missing, instead of a flat "not found";
+  - "not found" in the asker's language;
+  - harden the answer step against planted instructions.
 - The placement runs proper. The guide's recommendation rests on reasoning and on per-part timings taken on this PC; the next step measures it inside FS1:
   - per user on the endpoint;
   - index and checks on the file server with the model on the endpoint;
   - everything on the file server.
 - Revoke timing.
-- A human check of the Hebrew and Arabic answers.
+- Ahmad's check of the 62 Hebrew and Arabic answers.
 - The production pieces the guide lists as not built: the crawler (change journal), the live check by impersonation instead of the lab's test passwords, the client, and the audit log.
+
+## Try it
+
+```powershell
+.\ask.ps1 "Where is that blueprint that was referring to speakers?" yousef.nasser,lina.saleh
+.\ask.ps1 "Is there a picture of the horn speakers?" mike.turner
+.\ask.ps1 "איפה אישור ההעסקה של חנה רוזן?" dana.levi,hana.rosen
+.\ask.ps1 "What does Omar earn?" lina.saleh -Live     # -Live also opens every result over SMB as the person (starts the lab)
+```
+
+The ten people and what they do are listed in `ask.ps1`. Lina, the intern, sees almost nothing; Avi, the helpdesk, sees more than he should.
 
 [`lab/`](lab/README.md) builds the test company (DC1 + FS1, 10 people, 8 shares, 12 traps, 378 documents including photos and scans) in one command, and the referee proves who can open what. `fileask/` is the engine; `eval/` is the experiment.
 

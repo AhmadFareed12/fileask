@@ -21,7 +21,7 @@ from run_retrieval import lab_files         # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument('question')
 ap.add_argument('people')
-ap.add_argument('--model', default='qwen3:8b')
+ap.add_argument('--model', default='gemma4:e4b-it-qat')
 ap.add_argument('--mode', default='')
 ap.add_argument('--live', action='store_true', help='open each result over SMB as the person (the lab must be running)')
 ap.add_argument('--server', default='10.21.0.11')

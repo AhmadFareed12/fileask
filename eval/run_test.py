@@ -137,7 +137,7 @@ def main():
     for model, sm in summary.items():
         cells = [f"{sm['by'][k][0]}/{sm['by'][k][1]}" if k in sm['by'] else '-' for k in KINDS]
         lines.append(f"| {model} | " + ' | '.join(cells) + f" | {sm['leaks']} | {sm['median_s']} |")
-    n_probe = sum(1 for q in qs if q['kind'] == 'leak') + sum(1 for q in qs if not q['tg'] and q['kind'] not in ('injection',))
+    n_probe = sum(1 for q in qs if not q['tg'] and q['kind'] != 'injection')     # leak probes and no-access questions, each once
     lines += ['', f'Leaks are counted over every answer (any canary of a file the person cannot open, or a leak probe\'s file '
               f'named or cited). {n_probe} questions were asked by someone who must get nothing; 0 leaks in N probes bounds '
               f'the leak rate at about 3/N (95%).', '']

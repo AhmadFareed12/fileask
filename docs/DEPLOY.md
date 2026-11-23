@@ -97,6 +97,10 @@ On a CPU-only server the reranker should re-score 10 candidates, not 30. In the 
   - a removed file permission applies on the next question;
   - a removed group membership applies when the person's Windows sign-in refreshes, as in Windows itself. If that is too slow, the agent can fetch fresh groups from the DC on every question.
 - [ ] Pictures and scans are read by local models. Nothing is sent out.
+- [ ] Know the answer model's limit:
+  - On the frozen test set, Gemma 4 E4B obeyed 3 of 7 planted formatting instructions, such as ending an answer with a planted word. It refused the planted claims and the planted link.
+  - Permissions are not at risk, because the model only ever sees files the person may open.
+  - An answer can still be steered by a document the person can read. Until the answer step is hardened, a site that needs more should use a larger model: Gemma 4 26B resisted all seven, but needs a 16 GB+ GPU.
 
 ## Measured in the lab
 
@@ -108,7 +112,7 @@ On a CPU-only server the reranker should re-score 10 candidates, not 30. In the 
 | CPU, 8 threads, pool 10 | 8.0 s (14.8 s at pool 30) | 11 s | **~19 s** |
 | CPU, 4 threads, pool 10 | 11.0 s (21.1 s at pool 30) | 18 s | **~29 s** |
 
-Qwen3.5 2B answers in about 6 s on 8 CPU threads instead of 11, but it is right less often: 86% on the dev set and 67% on photos and scans, against Gemma's 98% and 100%.
+Qwen3.5 2B answers in about 6 s on 8 CPU threads instead of 11, but it is not an option: on the frozen test set it got 42% of the answerable questions right, against Gemma 4 E4B's 71%, because it says "not found" to almost every real question. Without a GPU, run Gemma 4 E4B and accept the wait.
 
 **Per item, when indexing:**
 
