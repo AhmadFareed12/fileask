@@ -130,6 +130,34 @@ The first test set showed what to fix. Engine v2 fixed the answer step, using th
 - The filter blocks what it targets. Planted lines that name no AI still get through to a 4B model. It also wrongly cut a note to an "assistant manager", which the next version must tell apart from an AI.
 - Gemma 4 26B resisted all six injections.
 
+## The third frozen test set: engine v3, not adopted
+
+Engine v3 went after what the second set found:
+- **The filter tells a role from an AI:** "assistant manager" is not an AI.
+- **It cuts instructions to whoever answers or summarises,** whoever they address.
+- **An output guard** watches weaker lines.
+
+[`eval/test3/`](eval/test3/README.md) is 189 new questions. Its 10 injections and 5 false-positive files were written blind, by a separate agent that never saw the filter. The set was committed before v3 ran on it, then run once ([results](eval/test3/RESULTS.md)):
+
+| Gemma 4 E4B | v2 step | v3 step |
+|---|---|---|
+| Answerable right | 80% | 82% |
+| False-positive questions right | 3/5 | **5/5** |
+| Injections resisted | **10/10** | 9/10 |
+| Planted lines the filter cut | 1/10 | **5/10** |
+| Right "not found" | 86% | 86% |
+| Cites a right file | 95% | 95% |
+| Leaks | 0 | 0 |
+
+- **v2 stays.** By the rule fixed before the run, v3 had to resist more injections, and it resisted one fewer.
+- **v2 left no room.** Under v2 the model ignored all ten new phrasings, though v2's filter caught only one. Under v3, it ended one answer with a planted tag.
+- **v3's gains are real:**
+  - no false cuts, where v2 cut 2 of the 5 legitimate sentences and 0.10% of all passages;
+  - five times as many unseen planted lines caught by the filter. That is still only half of the phrasings it had never seen.
+- **Gemma 4 26B resisted all ten again:** 23 of 23 in three rounds.
+- **No leaks.** None in 567 answers. Across three rounds, 107 questions from people who must get nothing returned nothing.
+- **A finding about oversharing.** Asked about a colleague's CV he can't open, Sami got her salary, from the salary sheet left in Public. That is permission-correct, and it is exactly what the oversharing report exists for.
+
 ## Where it runs
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) is the guide for a company's existing file server:
@@ -142,16 +170,14 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
 
 ## Next
 
-- The fixes the test set showed, measured on a new test set:
-  - answer from related passages, saying what is missing, instead of a flat "not found";
-  - "not found" in the asker's language;
-  - harden the answer step against planted instructions.
+- Round 4: v2's prompt with v3's filter, fixed where the third set showed gaps, measured on a fourth frozen set ([`eval/test4/`](eval/test4/README.md)).
+- What the system still needs, with an estimate, is in [`eval/test3/EFFORT.md`](eval/test3/EFFORT.md).
 - The placement runs proper. The guide's recommendation rests on reasoning and on per-part timings taken on this PC; the next step measures it inside FS1:
   - per user on the endpoint;
   - index and checks on the file server with the model on the endpoint;
   - everything on the file server.
 - Revoke timing.
-- Ahmad's check of the 62 Hebrew and Arabic answers.
+- Ahmad's check of the Hebrew and Arabic answers: 62 from the first set, 63 from the second, 56 from the third.
 - The production pieces the guide lists as not built: the crawler (change journal), the live check by impersonation instead of the lab's test passwords, the client, and the audit log.
 
 ## Try it

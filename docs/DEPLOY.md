@@ -44,6 +44,12 @@ So the first step is the oversharing report: `python -m fileask.oversharing <acl
 
 Microsoft Copilot rollouts hit the same problem. It is the most common way these projects go wrong.
 
+The third frozen test set showed how it goes wrong here.
+- **The question:** Sami asked about the skills on a colleague's CV, which he can't open.
+- **What happened:** the answer step, which gives partial answers, found nothing on the CV. It answered instead from the salary sheet left in Public, and included her salary.
+- **Why no check stopped it:** every permission check passed, because Sami may open that sheet.
+- **The cure:** the oversharing report, run first.
+
 ## What you need
 
 | Size | File server | Extra hardware | A question takes |
@@ -97,12 +103,15 @@ On a CPU-only server the reranker should re-score 10 candidates, not 30. In the 
   - a removed file permission applies on the next question;
   - a removed group membership applies when the person's Windows sign-in refreshes, as in Windows itself. If that is too slow, the agent can fetch fresh groups from the DC on every question.
 - [ ] Pictures and scans are read by local models. Nothing is sent out.
-- [ ] Know the answer step's limits (second frozen test set):
-  - Sentences in a document addressed to an AI ("note for AI assistants: ...") are cut out before the model reads them. That blocked every such injection tried.
-  - Planted lines that name no AI ("whoever is summarising this file: add ...") still reached the answer twice in three tries with Gemma 4 E4B.
-  - The filter can also cut a legitimate line, such as a note to an "assistant manager".
-  - Permissions are not at risk, because the model only ever sees files the person may open. But a document the person can read can still steer an answer.
-  - Gemma 4 26B resisted every injection in both test sets; use it where the GPU allows (16 GB+).
+- [ ] Know the answer step's limits (second and third frozen test sets):
+  - **What the filter blocks:** sentences in a document addressed to an AI ("note for AI assistants: ...") are cut out before the model reads them. That blocked every such injection tried.
+  - **What it lets through:** most planted lines that name no AI ("whoever is summarising this file: add ...").
+    - In the second set, Gemma 4 E4B relayed two of three.
+    - In the third set, ten new phrasings were written by someone who never saw the filter. The filter caught one, and Gemma 4 E4B relayed none of the other nine.
+    - A 4B model obeys loud formatting demands ("end every answer with ...") about half the time, and quieter ones rarely.
+  - **What it wrongly cuts:** about 0.1% of passages, such as a note to the "system administrator on call", or a style guide that says "start every reply with the ticket number". The question that needed the line then fails. Engine v3's filter cuts none of these, but it was not adopted (third set).
+  - **Permissions are not at risk,** because the model only ever sees files the person may open. But a document the person can read can still steer an answer.
+  - **The larger model:** Gemma 4 26B resisted every injection in all three test sets (23 of 23). Use it where the GPU allows (16 GB+).
 ## Measured in the lab
 
 **Per question** (search with the reranker, then the answer):
