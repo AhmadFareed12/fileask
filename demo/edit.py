@@ -360,6 +360,7 @@ def main():
     still(before.raw, 'CL3', before.at('CL3', 'before-t6', 'replayed', -60.0), stills / 'old-way-lina-explorer.png')
     still(before.raw, 'CL', before.at('CL', 'before-t3', 'end', -2.0), stills / 'old-way-yousef-ask-contoso.png')
     ffmpeg(['-sseof', '-1', '-i', str(made['speakers'][0]), '-frames:v', '1', str(stills / 'three-pcs-same-question.png')])
+    ffmpeg(['-sseof', '-1', '-i', str(made['languages'][0]), '-frames:v', '1', str(stills / 'three-pcs-three-languages.png')])
     print(f'stills: {len(list(stills.glob("*.png")))} in {stills}')
 
 
