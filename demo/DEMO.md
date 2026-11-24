@@ -87,6 +87,17 @@ Each badge has its own colour.
 - **The PCs** are Windows Server 2025 with the desktop, from the lab's evaluation ISO, standing in for Windows 11. In a company, a Group Policy would put Ask Contoso on every desktop. Here the build script does.
 - **Contoso, its people and its documents are made up.** The public documents come from open sources (`lab/manifest/sources.csv`).
 
+## Screenshots from the test run (2026-11-24)
+
+The PCs' own screens, at 1280×1024. Mike's answers were taken before contractors got their own colour.
+
+| Scene | Yousef (CLIENT1) | Mike (CLIENT2) | Lina (CLIENT3) |
+|---|---|---|---|
+| 1. Who is asking | ![](../docs/img/demo-1-yousef-badge.png) | ![](../docs/img/demo-1-mike-badge.png) | ![](../docs/img/demo-1-lina-badge.png) |
+| 2. The speaker drawing | (as Mike) | ![](../docs/img/demo-2-mike-found.png) | ![](../docs/img/demo-2-lina-not-found.png) |
+| 3. The Ashdod margin | ![](../docs/img/demo-3-yousef-margin.png) | ![](../docs/img/demo-3-mike-wall.png) | (not found) |
+| 7. Access revoked, live | ![](../docs/img/demo-7-yousef-revoked.png) | | |
+
 ## Stop
 
 Press Enter in the demo window, or run `.\demo.ps1 -Stop`. The worker stops and DC1, FS1 and the three PCs go back to "ready".
