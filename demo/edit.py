@@ -25,7 +25,9 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(HERE))
 from fileask.config import CACHE  # noqa: E402
+import explainer  # noqa: E402            the animated "How it works", "And it's code" and "What is RAG?"
 
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 W, H, FPS = 1920, 1080, 30
@@ -222,7 +224,10 @@ def main():
     ap.add_argument('--film', default=str(CACHE / 'film'), help='the take for the before scenes (and the rest, by default)')
     ap.add_argument('--app-film', default='', help='another take for the app scenes (badges ... revoke), if that one is better')
     ap.add_argument('--out', default=str(HERE / 'media'))
+    ap.add_argument('--reuse', action='store_true', help='keep segments already cut (work\\<name>.mp4) unless named in --redo')
+    ap.add_argument('--redo', default='', help='comma-separated segments to cut again, with --reuse')
     a = ap.parse_args()
+    redo = {x.strip() for x in a.redo.split(',') if x.strip()}
     film, out = Path(a.film), Path(a.out)
     work, stills = film / 'work', out / 'stills'
     for p in (work, out, stills):
@@ -238,6 +243,10 @@ def main():
     plan.append(('intro', 'card', dict(title='Ask Contoso', dur=4.5,
                  sub="Ask the company's file server in plain words, and get answers only from files you're allowed to open.",
                  foot='A prototype. Everything runs on one PC: local models, no cloud, no API keys. Contoso is fictional.')))
+    plan.append(('how', 'anim', dict(fn='flow')))
+    plan.append(('code', 'anim', dict(fn='code')))
+    plan.append(('demo', 'card', dict(title='The demo', dur=3.5,
+                 sub='Three real Windows PCs in a test company, each signed in as a different employee, asking the same file server.')))
     plan.append(('badges', 'tri', dict(scene='badges', title='Three employees. Three PCs.',
                  caption='Each one signed in with their own Windows account. The badge comes from Active Directory: who they are, '
                          'and how many of the 503 files on the server they may open.')))
@@ -278,14 +287,20 @@ def main():
         'Ask Contoso: under 10 seconds for all six.',
         "0 answers from files the person can't open, in 2,198 answers over four test rounds."),
         foot='Method and limits: demo/newcomer/RESULTS.md and eval/.')))
+    plan.append(('rag', 'anim', dict(fn='rag')))
     plan.append(('outro', 'card', dict(title='Ask Contoso', dur=5.0,
                  sub='Windows decides who sees what. Local models on one 8 GB GPU. English, Hebrew and Arabic. Photos and scans read by a local model.',
                  foot='A prototype by Ahmad Fareed. Contoso, its people and its documents are made up.')))
 
     made, srt, t = {}, [], 0.0
     for name, kind, s in plan:
-        png, mp4 = work / f'{name}.png', work / f'{name}.mp4'
-        if kind == 'card':
+        png, mp4, side = work / f'{name}.png', work / f'{name}.mp4', work / f'{name}.json'
+        if a.reuse and name not in redo and mp4.exists() and side.exists():      # cut before: keep it
+            meta = json.loads(side.read_text(encoding='utf-8'))
+            dur, text = meta['dur'], meta['text']
+        elif kind == 'anim':
+            dur, text = getattr(explainer, s['fn'])(mp4)
+        elif kind == 'card':
             card(png, s['title'], s.get('sub', ''), s.get('lines', ()), s.get('foot', ''))
             dur = s['dur']
             seg_card(png, dur, mp4)
@@ -313,6 +328,7 @@ def main():
             dur = length / speed
             seg_solo(png, role, tk.rt(role, h0), dur, mp4, tk.raw, speed)
             text = s['title'] + '. ' + s['caption']
+        side.write_text(json.dumps({'dur': dur, 'text': text}, ensure_ascii=False), encoding='utf-8')
         made[name] = (mp4, dur)
         srt.append((t, t + dur, text))
         t += dur
@@ -327,6 +343,7 @@ def main():
     join([p[0] for p in plan], out / 'ask-contoso-demo.mp4')
     join(['intro', 'badges', 'speakers', 'lina', 'outro'], out / 'clip-same-question.mp4')
     join(['old-way', 't3-explorer', 't3-ask', 'numbers'], out / 'clip-before-after.mp4')
+    join(['how', 'code', 'rag', 'outro'], out / 'clip-how-it-works.mp4')
     (out / 'ask-contoso-demo.srt').write_text(
         ''.join(f'{i}\n{srt_time(a_)} --> {srt_time(b_)}\n{txt}\n\n' for i, (a_, b_, txt) in enumerate(srt, 1)), encoding='utf-8')
 

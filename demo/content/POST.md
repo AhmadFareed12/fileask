@@ -1,6 +1,6 @@
 # LinkedIn post (draft)
 
-Attach: `demo/media/clip-same-question.mp4` (about 40 s), or the full `ask-contoso-demo.mp4`.
+Attach: `demo/media/clip-same-question.mp4` (36 s), or the full `ask-contoso-demo.mp4` (4:29, with "How it works" and "What is RAG?"). For a post about the technology itself, use `clip-how-it-works.mp4` (82 s).
 Second option for the image: `demo/media/stills/three-pcs-same-question.png`.
 
 ---
