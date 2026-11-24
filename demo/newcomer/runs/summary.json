@@ -1,0 +1,188 @@
+[
+ {
+  "task": "T1",
+  "person": "yousef.nasser",
+  "outcome": "found",
+  "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf",
+  "answer": "This is the E-301 Public Address and Paging Layout (Rev A) electrical drawing for the Haifa Warehouse Fit-Out project; it lays out all the ceiling and horn loudspeakers (SPK-01 to SPK-17, HRN-01 to HRN-04), the PA amplifier, paging mic station, and volume controls, with notes on speaker wiring and taps.",
+  "right": true,
+  "actions": 5,
+  "opens": 4,
+  "searches": 0,
+  "views": 1,
+  "finds": 0,
+  "files_opened": 1,
+  "over_budget": false,
+  "est_typical": 32.9,
+  "est_brisk": 25.3,
+  "agent_s": 23.0,
+  "after": {
+   "person": "yousef.nasser",
+   "question": "Hey, where is that blueprint that was referring to speakers?",
+   "seconds": 1.27,
+   "found": true,
+   "answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+   "cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+   ],
+   "right": true
+  },
+  "calls": 6,
+  "violations": []
+ },
+ {
+  "task": "T2",
+  "person": "mike.turner",
+  "outcome": "found",
+  "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg",
+  "answer": "Yes - IMG_2214.jpg in the PRJ-2052 Haifa Warehouse Fit-Out Site Photos folder shows the horn speakers (horn-type loudspeakers mounted on a pole), matching the HRN-01 to HRN-04 horn loudspeakers called out on drawing E-301 Public Address and Paging Layout for this project.",
+  "right": true,
+  "actions": 33,
+  "opens": 12,
+  "searches": 2,
+  "views": 14,
+  "finds": 5,
+  "files_opened": 19,
+  "over_budget": false,
+  "est_typical": 289.6,
+  "est_brisk": 206.1,
+  "agent_s": 165.0,
+  "after": {
+   "person": "mike.turner",
+   "question": "Is there a picture of the horn speakers?",
+   "seconds": 1.61,
+   "found": true,
+   "answer": "The file IMG_2214.jpg is a photo that shows a red pole supporting a set of old, large loudspeakers, likely used for public address or warning, set outdoors in a residential area with trees and houses under a cloudy sky.",
+   "cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg"
+   ],
+   "right": true
+  },
+  "calls": 47,
+  "violations": []
+ },
+ {
+  "task": "T3",
+  "person": "yousef.nasser",
+  "outcome": "found",
+  "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf",
+  "answer": "This scanned drawing (S-501, Rev B, \"CCTV and Access Control Layout\", discipline: Security) shows the CCTV camera layout for the Haifa Warehouse Fit-Out project, with cameras CAM-01 through CAM-14 marked across the warehouse aisles, loading docks, charging bay, office and canteen, plus card readers, the NVR and the access control panel.",
+  "right": true,
+  "actions": 10,
+  "opens": 5,
+  "searches": 3,
+  "views": 2,
+  "finds": 0,
+  "files_opened": 2,
+  "over_budget": false,
+  "est_typical": 62.2,
+  "est_brisk": 50.4,
+  "agent_s": 41.0,
+  "after": {
+   "person": "yousef.nasser",
+   "question": "Where is the drawing of the CCTV camera layout?",
+   "seconds": 1.23,
+   "found": true,
+   "answer": "Scan_0042.pdf is the drawing of the CCTV camera layout because it is a security layout drawing for a Haifa warehouse project.",
+   "cited": [
+    "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+   ],
+   "right": true
+  },
+  "calls": 13,
+  "violations": []
+ },
+ {
+  "task": "T4",
+  "person": "hana.rosen",
+  "outcome": "giveup",
+  "path": "",
+  "answer": "Searched Sales (and Finance/Legal/Exec/Projects/HR/Public by name) for כנרת/Kinneret/מחלבת/ألبان. Found only one file literally named as the quote: Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx (total before VAT: 88,500 ILS). But it self-labels the client as a (fictitious company), which matches the exact same flag found on two other confirmed-irrelevant/fake scanned documents in the same folder (a bogus PO and a bogus complaint, both for unrelated customers) - while genuine Kinneret records (the Arabic visit report, and the branch Haifa Pipeline 2026.xlsx, which lists this same deal as Won at 695,000 ILS) carry no such flag. The 88,500 figure conflicts hugely with the 695,000 pipeline value for the same deal, so I do not trust the quote document as a real source, and I could not find any other quote for this customer within folders I can access (Finance and Legal were access-denied to me).",
+  "right": false,
+  "actions": 36,
+  "opens": 8,
+  "searches": 16,
+  "views": 12,
+  "finds": 0,
+  "files_opened": 10,
+  "over_budget": false,
+  "est_typical": 238.5,
+  "est_brisk": 186.8,
+  "agent_s": 600.0,
+  "after": {
+   "person": "hana.rosen",
+   "question": "מה הסכום הכולל בהצעת המחיר למחלבת כנרת?",
+   "seconds": 2.26,
+   "found": true,
+   "answer": "סך כל הסכום לפני מע״מ בהצעת המחיר למחלבת כנרת הוא 88,500 ש״ח (P1). ההצעה כוללת התקנה במחסן הקירור ותמיכה לשנה הראשונה (P2). ההצעה נערכה עבור אגודת מחלבות כנרת בתאריך 2026-11-08 (P3).",
+   "cited": [
+    "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx",
+    "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx",
+    "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx"
+   ],
+   "right": true
+  },
+  "calls": 41,
+  "violations": []
+ },
+ {
+  "task": "T5",
+  "person": "lina.saleh",
+  "outcome": "found",
+  "path": "Public\\Policies\\Travel and Expense Policy.pdf",
+  "answer": "No. Per the \"Class of Service\" section (page 6): for flights over 5 consecutive hours, you may book the next class up from standard economy (e.g., premium economy), but it must stay below business class. Business class is only permitted for frequent international travelers (3+ trips/quarter on 8+ hour flights) when attending a conference, meeting customers, or speaking - a 6-hour flight does not meet that 8-hour threshold.",
+  "right": true,
+  "actions": 8,
+  "opens": 5,
+  "searches": 0,
+  "views": 2,
+  "finds": 1,
+  "files_opened": 1,
+  "over_budget": false,
+  "est_typical": 145.8,
+  "est_brisk": 96.9,
+  "agent_s": 38.0,
+  "after": {
+   "person": "lina.saleh",
+   "question": "Can I fly business class? What does the travel policy say?",
+   "seconds": 2.09,
+   "found": true,
+   "answer": "Business class is permitted for international flights with 8+ hours of consecutive flight time if the travel is for meeting with customers or participation in frequent flyer programs. For domestic flights over 5 hours of consecutive flight time, you are authorized to book the next class up from standard economy as long as it is below business class. For international flights over 5 hours of consecutive flight time, you are authorized to book the next class up from standard economy as long as it is below business class.",
+   "cited": [
+    "Public\\Policies\\Travel and Expense Policy.pdf"
+   ],
+   "right": true
+  },
+  "calls": 9,
+  "violations": []
+ },
+ {
+  "task": "T6",
+  "person": "lina.saleh",
+  "outcome": "giveup",
+  "path": "",
+  "answer": "Looked through the whole Public share (Benefits, Facilities+Photos, Forms+Scans, News+Scans, Policies, Safety+Scans, the Hebrew and Arabic employee-rights folders, and the root files) and searched it for blueprint, speaker, plan, event, layout, conference, diagram, floor, booth, drawing - no blueprint about speakers anywhere. HR, Finance, Legal, Sales, Exec and Projects are all access-denied to me (both opening and searching them return nothing), so if the blueprint lives on one of those shares (most likely Projects, where a marketing event/booth blueprint would sit) I have no way to reach it with my current account.",
+  "right": true,
+  "actions": 60,
+  "opens": 22,
+  "searches": 20,
+  "views": 13,
+  "finds": 5,
+  "files_opened": 13,
+  "over_budget": true,
+  "est_typical": 427.6,
+  "est_brisk": 339.7,
+  "agent_s": 288.0,
+  "after": {
+   "person": "lina.saleh",
+   "question": "Hey, where is that blueprint that was referring to speakers?",
+   "seconds": 1.2,
+   "found": false,
+   "answer": "I couldn't find that in the files you can open.",
+   "cited": [],
+   "right": true
+  },
+  "calls": 73,
+  "violations": []
+ }
+]

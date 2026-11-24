@@ -1,0 +1,7 @@
+{"n": 1, "t": "2026-11-24T18:11:26", "action": "start", "person": "yousef.nasser"}
+{"n": 2, "t": "2026-11-24T18:11:26", "action": "open", "path": "", "ok": true, "items": 7, "system": 0.3, "est": {"typical": 4.9, "brisk": 4.2}}
+{"n": 3, "t": "2026-11-24T18:11:29", "action": "open", "path": "Projects", "ok": true, "items": 6, "system": 0.017, "est": {"typical": 4.37, "brisk": 3.77}}
+{"n": 4, "t": "2026-11-24T18:11:33", "action": "open", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out", "ok": true, "items": 15, "system": 0.015, "est": {"typical": 6.61, "brisk": 5.11}}
+{"n": 5, "t": "2026-11-24T18:11:36", "action": "open", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings", "ok": true, "items": 8, "system": 0.004, "est": {"typical": 4.85, "brisk": 4.05}}
+{"n": 6, "t": "2026-11-24T18:11:41", "action": "view", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf", "page": 1, "ok": true, "words": 222, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 7, "t": "2026-11-24T18:11:49", "action": "found", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf", "answer": "This is the E-301 Public Address and Paging Layout (Rev A) electrical drawing for the Haifa Warehouse Fit-Out project; it lays out all the ceiling and horn loudspeakers (SPK-01 to SPK-17, HRN-01 to HRN-04), the PA amplifier, paging mic station, and volume controls, with notes on speaker wiring and taps.", "est": {"typical": 57.32, "brisk": 34.65}}

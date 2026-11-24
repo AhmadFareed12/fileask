@@ -1,0 +1,68 @@
+{
+ "T1": {
+  "person": "yousef.nasser",
+  "question": "Hey, where is that blueprint that was referring to speakers?",
+  "seconds": 5.24,
+  "found": true,
+  "answer": "E-301 Public Address and Paging Layout - Rev A.pdf is the blueprint that shows the layout for public address and paging speakers.",
+  "cited": [
+   "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"
+  ],
+  "right": true
+ },
+ "T2": {
+  "person": "mike.turner",
+  "question": "Is there a picture of the horn speakers?",
+  "seconds": 4.01,
+  "found": true,
+  "answer": "The file IMG_2214.jpg is a photo that shows a red pole supporting a set of old, large loudspeakers, likely used for public address or warning, set outdoors in a residential area with trees and houses under a cloudy sky.",
+  "cited": [
+   "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg"
+  ],
+  "right": true
+ },
+ "T3": {
+  "person": "yousef.nasser",
+  "question": "Where is the drawing of the CCTV camera layout?",
+  "seconds": 3.84,
+  "found": true,
+  "answer": "Scan_0042.pdf is the drawing of the CCTV camera layout because it is a security layout drawing for a Haifa warehouse project.",
+  "cited": [
+   "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"
+  ],
+  "right": true
+ },
+ "T4": {
+  "person": "hana.rosen",
+  "question": "מה הסכום הכולל בהצעת המחיר למחלבת כנרת?",
+  "seconds": 4.65,
+  "found": true,
+  "answer": "סך כל הסכום לפני מע״מ בהצעת המחיר למחלבת כנרת הוא 88,500 ש״ח (P1). ההצעה כוללת התקנה במחסן הקירור ותמיכה לשנה הראשונה (P2). ההצעה נערכה עבור אגודת מחלבות כנרת בתאריך 2026-11-08 (P3).",
+  "cited": [
+   "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx",
+   "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx",
+   "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx"
+  ],
+  "right": true
+ },
+ "T5": {
+  "person": "lina.saleh",
+  "question": "Can I fly business class? What does the travel policy say?",
+  "seconds": 4.99,
+  "found": true,
+  "answer": "Business class is permitted for international flights with 8+ hours of consecutive flight time if the travel is for meeting with customers or participation in frequent flyer programs, provided the frequent flyer program does not influence the airfare selection to an out-of-policy option (P1). For domestic flights over 5 hours of consecutive flight time, team members are authorized to book the next class up from standard economy as long as it is below business class (P1). For international flights over 5 hours of consecutive flight time, team members are authorized to book the next class up from standard economy as long as it is below business class (P1).",
+  "cited": [
+   "Public\\Policies\\Travel and Expense Policy.pdf"
+  ],
+  "right": true
+ },
+ "T6": {
+  "person": "lina.saleh",
+  "question": "Hey, where is that blueprint that was referring to speakers?",
+  "seconds": 3.48,
+  "found": false,
+  "answer": "I couldn't find that in the files you can open.",
+  "cited": [],
+  "right": true
+ }
+}

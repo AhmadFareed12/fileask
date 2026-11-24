@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-URL = 'http://localhost:8765/api/ask'
+URL = 'http://127.0.0.1:8765/api/ask'      # not localhost: on Windows, Python tries IPv6 first and waits ~2 s
 
 
 def ask(question, person):

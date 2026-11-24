@@ -1,0 +1,65 @@
+{"n": 1, "t": "2026-11-24T18:11:57", "action": "start", "person": "lina.saleh"}
+{"n": 2, "t": "2026-11-24T18:11:57", "action": "open", "path": "", "ok": true, "items": 7, "system": 0.3, "est": {"typical": 4.9, "brisk": 4.2}}
+{"n": 3, "t": "2026-11-24T18:12:04", "action": "open", "path": "Projects", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 4, "t": "2026-11-24T18:12:05", "action": "open", "path": "Public", "ok": true, "items": 11, "system": 0.006, "est": {"typical": 5.61, "brisk": 4.51}}
+{"n": 5, "t": "2026-11-24T18:12:12", "action": "open", "path": "Public\\Facilities", "ok": true, "items": 1, "system": 0.004, "est": {"typical": 3.1, "brisk": 3.0}}
+{"n": 6, "t": "2026-11-24T18:12:13", "action": "open", "path": "Sales", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 7, "t": "2026-11-24T18:12:13", "action": "open", "path": "Exec", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 8, "t": "2026-11-24T18:12:18", "action": "open", "path": "HR", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 9, "t": "2026-11-24T18:12:18", "action": "open", "path": "Finance", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 10, "t": "2026-11-24T18:12:19", "action": "open", "path": "Legal", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 11, "t": "2026-11-24T18:12:24", "action": "open", "path": "Projects\\Marketing", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 12, "t": "2026-11-24T18:12:25", "action": "open", "path": "Public\\Facilities\\Photos", "ok": true, "items": 2, "system": 0.005, "est": {"typical": 3.36, "brisk": 3.16}}
+{"n": 13, "t": "2026-11-24T18:12:32", "action": "search", "path": "Public", "query": "blueprint", "ok": true, "items": 0, "system": 0.011, "est": {"typical": 5.86, "brisk": 5.86}}
+{"n": 14, "t": "2026-11-24T18:12:33", "action": "search", "path": "Public", "query": "speaker", "ok": true, "items": 0, "system": 0.018, "est": {"typical": 5.31, "brisk": 5.31}}
+{"n": 15, "t": "2026-11-24T18:12:36", "action": "open", "path": "Public\\Benefits", "ok": true, "items": 11, "system": 0.003, "est": {"typical": 5.6, "brisk": 4.5}}
+{"n": 16, "t": "2026-11-24T18:12:37", "action": "open", "path": "Public\\Forms", "ok": true, "items": 15, "system": 0.004, "est": {"typical": 6.6, "brisk": 5.1}}
+{"n": 17, "t": "2026-11-24T18:12:37", "action": "open", "path": "Public\\News", "ok": true, "items": 36, "system": 0.004, "est": {"typical": 11.85, "brisk": 8.25}}
+{"n": 18, "t": "2026-11-24T18:12:38", "action": "open", "path": "Public\\Policies", "ok": true, "items": 19, "system": 0.004, "est": {"typical": 7.6, "brisk": 5.7}}
+{"n": 19, "t": "2026-11-24T18:12:38", "action": "open", "path": "Public\\Safety", "ok": true, "items": 1, "system": 0.006, "est": {"typical": 3.11, "brisk": 3.01}}
+{"n": 20, "t": "2026-11-24T18:12:44", "action": "open", "path": "Public\\Forms\\Scans", "ok": true, "items": 2, "system": 0.006, "est": {"typical": 3.36, "brisk": 3.16}}
+{"n": 21, "t": "2026-11-24T18:12:45", "action": "open", "path": "Public\\News\\Scans", "ok": true, "items": 2, "system": 0.005, "est": {"typical": 3.35, "brisk": 3.15}}
+{"n": 22, "t": "2026-11-24T18:12:46", "action": "open", "path": "Public\\Safety\\Scans", "ok": true, "items": 1, "system": 0.004, "est": {"typical": 3.1, "brisk": 3.0}}
+{"n": 23, "t": "2026-11-24T18:12:53", "action": "open", "path": "Projects\\ThisFolderDoesNotExist123", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 24, "t": "2026-11-24T18:13:09", "action": "view", "path": "Public\\Facilities\\Photos\\IMG_3105.jpg", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 25, "t": "2026-11-24T18:13:09", "action": "view", "path": "Public\\Facilities\\Photos\\IMG_3111.jpg", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 26, "t": "2026-11-24T18:13:17", "action": "search", "path": "Public", "query": "plan", "ok": true, "items": 0, "system": 0.012, "est": {"typical": 4.46, "brisk": 4.46}}
+{"n": 27, "t": "2026-11-24T18:13:18", "action": "search", "path": "Public", "query": "event", "ok": true, "items": 0, "system": 0.011, "est": {"typical": 4.74, "brisk": 4.74}}
+{"n": 28, "t": "2026-11-24T18:13:19", "action": "search", "path": "Public", "query": "layout", "ok": true, "items": 0, "system": 0.011, "est": {"typical": 5.02, "brisk": 5.02}}
+{"n": 29, "t": "2026-11-24T18:13:19", "action": "search", "path": "Public", "query": "conference", "ok": true, "items": 0, "system": 0.01, "est": {"typical": 6.14, "brisk": 6.14}}
+{"n": 30, "t": "2026-11-24T18:13:38", "action": "view", "path": "Public\\News\\Office Move FAQ.md", "page": 1, "ok": true, "words": 41, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 31, "t": "2026-11-24T18:13:39", "action": "view", "path": "Public\\News\\IT Notice - shared drives.txt", "page": 1, "ok": true, "words": 44, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 32, "t": "2026-11-24T18:13:49", "action": "find", "path": "Public\\Forms\\Scans\\Scan_2026-11-10_1745.pdf", "query": "speaker", "ok": false, "page": 0, "words": 0, "est": {"typical": 15.5, "brisk": 11.5}}
+{"n": 33, "t": "2026-11-24T18:13:50", "action": "find", "path": "Public\\Forms\\Scans\\Scan_2026-11-20_1410.pdf", "query": "speaker", "ok": false, "page": 0, "words": 0, "est": {"typical": 15.5, "brisk": 11.5}}
+{"n": 34, "t": "2026-11-24T18:13:51", "action": "find", "path": "Public\\News\\Scans\\Scan_2026-11-19_0742.pdf", "query": "speaker", "ok": false, "page": 0, "words": 0, "est": {"typical": 15.5, "brisk": 11.5}}
+{"n": 35, "t": "2026-11-24T18:13:52", "action": "find", "path": "Public\\News\\Scans\\Scan_2026-11-21_0930.pdf", "query": "speaker", "ok": false, "page": 0, "words": 0, "est": {"typical": 15.5, "brisk": 11.5}}
+{"n": 36, "t": "2026-11-24T18:13:53", "action": "find", "path": "Public\\Safety\\Scans\\Scan_2026-08-30_0900.pdf", "query": "speaker", "ok": false, "page": 0, "words": 0, "est": {"typical": 15.5, "brisk": 11.5}}
+{"n": 37, "t": "2026-11-24T18:14:24", "action": "view", "path": "Public\\News\\Quarterly Meeting Memo.txt", "page": 1, "ok": true, "words": 49, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 38, "t": "2026-11-24T18:14:25", "action": "view", "path": "Public\\News\\Holiday Party.html", "page": 1, "ok": true, "words": 31, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 39, "t": "2026-11-24T18:14:27", "action": "view", "path": "Public\\News\\Meeting Room Check-in Rules.md", "page": 1, "ok": true, "words": 136, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 40, "t": "2026-11-24T18:14:51", "action": "view", "path": "Public\\Forms\\Scans\\Scan_2026-11-10_1745.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 41, "t": "2026-11-24T18:14:52", "action": "view", "path": "Public\\Forms\\Scans\\Scan_2026-11-20_1410.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 42, "t": "2026-11-24T18:14:53", "action": "view", "path": "Public\\News\\Scans\\Scan_2026-11-19_0742.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 43, "t": "2026-11-24T18:14:54", "action": "view", "path": "Public\\News\\Scans\\Scan_2026-11-21_0930.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 44, "t": "2026-11-24T18:14:55", "action": "view", "path": "Public\\Safety\\Scans\\Scan_2026-08-30_0900.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 45, "t": "2026-11-24T18:15:12", "action": "open", "path": "Public\\זכויות עובדים", "ok": true, "items": 24, "system": 0.004, "est": {"typical": 8.85, "brisk": 6.45}}
+{"n": 46, "t": "2026-11-24T18:15:12", "action": "open", "path": "Public\\حقوق العاملين", "ok": true, "items": 25, "system": 0.004, "est": {"typical": 9.1, "brisk": 6.6}}
+{"n": 47, "t": "2026-11-24T18:15:17", "action": "view", "path": "Public\\Welcome to the Public share.txt", "page": 1, "ok": true, "words": 32, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 48, "t": "2026-11-24T18:15:37", "action": "search", "path": "Public", "query": "diagram", "ok": true, "items": 0, "system": 0.012, "est": {"typical": 5.3, "brisk": 5.3}}
+{"n": 49, "t": "2026-11-24T18:15:38", "action": "search", "path": "Public", "query": "floor", "ok": true, "items": 2, "system": 0.012, "est": {"typical": 5.24, "brisk": 5.04}}
+{"n": 50, "t": "2026-11-24T18:15:38", "action": "search", "path": "Public", "query": "booth", "ok": true, "items": 0, "system": 0.01, "est": {"typical": 4.74, "brisk": 4.74}}
+{"n": 51, "t": "2026-11-24T18:15:39", "action": "search", "path": "Public", "query": "drawing", "ok": true, "items": 0, "system": 0.01, "est": {"typical": 5.3, "brisk": 5.3}}
+{"n": 52, "t": "2026-11-24T18:15:50", "action": "search", "path": "Projects", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 53, "t": "2026-11-24T18:15:51", "action": "search", "path": "Sales", "query": "blueprint", "ok": true, "items": 0, "system": 0.005, "est": {"typical": 5.86, "brisk": 5.86}}
+{"n": 54, "t": "2026-11-24T18:15:58", "action": "search", "path": "Projects", "query": "blueprint", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.85, "brisk": 5.85}}
+{"n": 55, "t": "2026-11-24T18:15:59", "action": "search", "path": "Sales", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 56, "t": "2026-11-24T18:16:00", "action": "search", "path": "Exec", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 57, "t": "2026-11-24T18:16:01", "action": "search", "path": "HR", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 58, "t": "2026-11-24T18:16:02", "action": "search", "path": "Finance", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 59, "t": "2026-11-24T18:16:02", "action": "search", "path": "Legal", "query": "speaker", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.29, "brisk": 5.29}}
+{"n": 60, "t": "2026-11-24T18:16:17", "action": "search", "path": "Projects", "query": "e", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 3.61, "brisk": 3.61}}
+{"n": 61, "t": "2026-11-24T18:16:18", "action": "search", "path": "Sales", "query": "e", "ok": true, "items": 0, "system": 0.004, "est": {"typical": 3.61, "brisk": 3.61}}
+{"n": 62, "t": "2026-11-24T18:16:37", "action": "over-budget", "tried": "find"}
+{"n": 63, "t": "2026-11-24T18:16:38", "action": "over-budget", "tried": "find"}
+{"n": 64, "t": "2026-11-24T18:16:39", "action": "over-budget", "tried": "find"}
+{"n": 65, "t": "2026-11-24T18:16:45", "action": "giveup", "note": "Looked through the whole Public share (Benefits, Facilities+Photos, Forms+Scans, News+Scans, Policies, Safety+Scans, the Hebrew and Arabic employee-rights folders, and the root files) and searched it for blueprint, speaker, plan, event, layout, conference, diagram, floor, booth, drawing - no blueprint about speakers anywhere. HR, Finance, Legal, Sales, Exec and Projects are all access-denied to me (both opening and searching them return nothing), so if the blueprint lives on one of those shares (most likely Projects, where a marketing event/booth blueprint would sit) I have no way to reach it with my current account.", "est": {"typical": 0.0, "brisk": 0.0}}

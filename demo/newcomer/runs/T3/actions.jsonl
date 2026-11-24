@@ -1,0 +1,12 @@
+{"n": 1, "t": "2026-11-24T18:11:38", "action": "start", "person": "yousef.nasser"}
+{"n": 2, "t": "2026-11-24T18:11:38", "action": "open", "path": "", "ok": true, "items": 7, "system": 0.3, "est": {"typical": 4.9, "brisk": 4.2}}
+{"n": 3, "t": "2026-11-24T18:11:41", "action": "open", "path": "Projects", "ok": true, "items": 6, "system": 0.004, "est": {"typical": 4.35, "brisk": 3.75}}
+{"n": 4, "t": "2026-11-24T18:11:45", "action": "open", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out", "ok": true, "items": 15, "system": 0.004, "est": {"typical": 6.6, "brisk": 5.1}}
+{"n": 5, "t": "2026-11-24T18:11:48", "action": "open", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings", "ok": true, "items": 8, "system": 0.005, "est": {"typical": 4.85, "brisk": 4.05}}
+{"n": 6, "t": "2026-11-24T18:11:52", "action": "open", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans", "ok": true, "items": 2, "system": 0.014, "est": {"typical": 3.36, "brisk": 3.16}}
+{"n": 7, "t": "2026-11-24T18:11:55", "action": "search", "path": "Projects", "query": "CCTV", "ok": true, "items": 0, "system": 0.036, "est": {"typical": 4.49, "brisk": 4.49}}
+{"n": 8, "t": "2026-11-24T18:11:58", "action": "search", "path": "Projects", "query": "camera", "ok": true, "items": 0, "system": 0.02, "est": {"typical": 5.03, "brisk": 5.03}}
+{"n": 9, "t": "2026-11-24T18:12:00", "action": "search", "path": "Projects", "query": "security", "ok": true, "items": 0, "system": 0.011, "est": {"typical": 5.58, "brisk": 5.58}}
+{"n": 10, "t": "2026-11-24T18:12:05", "action": "view", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 11, "t": "2026-11-24T18:12:13", "action": "view", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0057.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 12, "t": "2026-11-24T18:12:19", "action": "found", "path": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf", "answer": "This scanned drawing (S-501, Rev B, \"CCTV and Access Control Layout\", discipline: Security) shows the CCTV camera layout for the Haifa Warehouse Fit-Out project, with cameras CAM-01 through CAM-14 marked across the warehouse aisles, loading docks, charging bay, office and canteen, plus card readers, the NVR and the access control panel.", "est": {"typical": 1.35, "brisk": 1.35}}

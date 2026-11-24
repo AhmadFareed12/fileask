@@ -1,0 +1,38 @@
+{"n": 1, "t": "2026-11-24T18:11:45", "action": "start", "person": "hana.rosen"}
+{"n": 2, "t": "2026-11-24T18:11:45", "action": "open", "path": "", "ok": true, "items": 7, "system": 0.3, "est": {"typical": 4.9, "brisk": 4.2}}
+{"n": 3, "t": "2026-11-24T18:11:48", "action": "open", "path": "Sales", "ok": true, "items": 6, "system": 0.013, "est": {"typical": 4.36, "brisk": 3.76}}
+{"n": 4, "t": "2026-11-24T18:11:52", "action": "search", "path": "Sales", "query": "כנרת", "ok": true, "items": 1, "system": 0.019, "est": {"typical": 4.72, "brisk": 4.62}}
+{"n": 5, "t": "2026-11-24T18:11:57", "action": "view", "path": "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx", "page": 1, "ok": true, "words": 16, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 6, "t": "2026-11-24T18:12:00", "action": "view", "path": "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx", "page": 2, "ok": true, "words": 19, "est": {"typical": 7.63, "brisk": 4.63}}
+{"n": 7, "t": "2026-11-24T18:12:07", "action": "view", "path": "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx", "page": 3, "ok": true, "words": 42, "est": {"typical": 7.63, "brisk": 4.63}}
+{"n": 8, "t": "2026-11-24T18:12:23", "action": "open", "path": "Sales\\Customers", "ok": true, "items": 9, "system": 0.004, "est": {"typical": 5.1, "brisk": 4.2}}
+{"n": 9, "t": "2026-11-24T18:12:28", "action": "open", "path": "Sales\\Quotes", "ok": true, "items": 16, "system": 0.006, "est": {"typical": 6.86, "brisk": 5.26}}
+{"n": 10, "t": "2026-11-24T18:12:33", "action": "open", "path": "Sales\\Haifa-Branch", "ok": true, "items": 12, "system": 0.005, "est": {"typical": 5.85, "brisk": 4.65}}
+{"n": 11, "t": "2026-11-24T18:12:42", "action": "open", "path": "Sales\\Haifa-Branch\\Scans", "ok": true, "items": 2, "system": 0.003, "est": {"typical": 3.35, "brisk": 3.15}}
+{"n": 12, "t": "2026-11-24T18:12:46", "action": "view", "path": "Sales\\Haifa-Branch\\Scans\\Scan_2026-10-29_1430.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 13, "t": "2026-11-24T18:12:53", "action": "view", "path": "Sales\\Haifa-Branch\\Scans\\Scan_2026-11-03_1215.pdf", "page": 1, "ok": true, "words": 0, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 14, "t": "2026-11-24T18:13:02", "action": "view", "path": "Sales\\Haifa-Branch\\تقرير زيارة – تعاونية ألبان كنيرت.pdf", "page": 1, "ok": true, "words": 52, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 15, "t": "2026-11-24T18:13:49", "action": "search", "path": "Finance", "query": "כנרת", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 4.45, "brisk": 4.45}}
+{"n": 16, "t": "2026-11-24T18:13:50", "action": "search", "path": "Legal", "query": "כנרת", "ok": true, "items": 0, "system": 0.004, "est": {"typical": 4.45, "brisk": 4.45}}
+{"n": 17, "t": "2026-11-24T18:13:51", "action": "search", "path": "Exec", "query": "כנרת", "ok": true, "items": 0, "system": 0.004, "est": {"typical": 4.45, "brisk": 4.45}}
+{"n": 18, "t": "2026-11-24T18:13:51", "action": "search", "path": "Projects", "query": "כנרת", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 4.45, "brisk": 4.45}}
+{"n": 19, "t": "2026-11-24T18:13:52", "action": "search", "path": "Public", "query": "כנרת", "ok": true, "items": 0, "system": 0.04, "est": {"typical": 4.49, "brisk": 4.49}}
+{"n": 20, "t": "2026-11-24T18:13:53", "action": "search", "path": "HR", "query": "כנרת", "ok": true, "items": 0, "system": 0.006, "est": {"typical": 4.46, "brisk": 4.46}}
+{"n": 21, "t": "2026-11-24T18:14:20", "action": "view", "path": "Sales\\Haifa-Branch\\Visit Report - Galil Fresh Produce.docx", "page": 1, "ok": true, "words": 48, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 22, "t": "2026-11-24T18:14:22", "action": "view", "path": "Sales\\Customers\\Account Plan - Litware Inc.docx", "page": 1, "ok": true, "words": 5, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 23, "t": "2026-11-24T18:15:16", "action": "view", "path": "Sales\\Haifa-Branch\\Haifa Pipeline 2026.xlsx", "page": 1, "ok": true, "words": 82, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 24, "t": "2026-11-24T18:15:17", "action": "view", "path": "Sales\\Haifa-Branch\\خدمة ترجمة مستندات العملاء.txt", "page": 1, "ok": true, "words": 87, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 25, "t": "2026-11-24T18:15:43", "action": "search", "path": "Finance", "query": "Kinneret", "ok": true, "items": 0, "system": 0.004, "est": {"typical": 5.57, "brisk": 5.57}}
+{"n": 26, "t": "2026-11-24T18:15:44", "action": "search", "path": "Finance", "query": "דיר", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 4.17, "brisk": 4.17}}
+{"n": 27, "t": "2026-11-24T18:15:44", "action": "search", "path": "Exec", "query": "Kinneret", "ok": true, "items": 0, "system": 0.004, "est": {"typical": 5.57, "brisk": 5.57}}
+{"n": 28, "t": "2026-11-24T18:15:45", "action": "search", "path": "Projects", "query": "Kinneret", "ok": true, "items": 0, "system": 0.003, "est": {"typical": 5.57, "brisk": 5.57}}
+{"n": 29, "t": "2026-11-24T18:15:46", "action": "search", "path": "Sales", "query": "Kinneret", "ok": true, "items": 0, "system": 0.025, "est": {"typical": 5.59, "brisk": 5.59}}
+{"n": 30, "t": "2026-11-24T18:15:47", "action": "search", "path": "Sales", "query": "מחלבת", "ok": true, "items": 1, "system": 0.007, "est": {"typical": 4.99, "brisk": 4.89}}
+{"n": 31, "t": "2026-11-24T18:16:06", "action": "open", "path": "Finance", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 32, "t": "2026-11-24T18:16:06", "action": "open", "path": "Legal", "ok": false, "error": "Access is denied. You don't currently have permission to access this.", "items": 0, "est": {"typical": 3.35, "brisk": 3.35}}
+{"n": 33, "t": "2026-11-24T18:18:52", "action": "view", "path": "Sales\\Haifa-Branch\\Visit Report - Negev Cold Storage.docx", "page": 1, "ok": true, "words": 49, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 34, "t": "2026-11-24T18:18:54", "action": "view", "path": "Sales\\Haifa-Branch\\رسالة إلى العميل – مطاعم الكرمل.docx", "page": 1, "ok": true, "words": 89, "est": {"typical": 10.85, "brisk": 6.85}}
+{"n": 35, "t": "2026-11-24T18:19:26", "action": "search", "path": "Sales", "query": "كنيرت", "ok": true, "items": 1, "system": 0.006, "est": {"typical": 4.99, "brisk": 4.89}}
+{"n": 36, "t": "2026-11-24T18:19:27", "action": "search", "path": "Sales", "query": "ألبان", "ok": true, "items": 1, "system": 0.008, "est": {"typical": 4.99, "brisk": 4.89}}
+{"n": 37, "t": "2026-11-24T18:19:28", "action": "search", "path": "Sales", "query": "הצעת", "ok": true, "items": 1, "system": 0.007, "est": {"typical": 4.71, "brisk": 4.61}}
+{"n": 38, "t": "2026-11-24T18:21:45", "action": "giveup", "note": "Searched Sales (and Finance/Legal/Exec/Projects/HR/Public by name) for כנרת/Kinneret/מחלבת/ألبان. Found only one file literally named as the quote: Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx (total before VAT: 88,500 ILS). But it self-labels the client as a (fictitious company), which matches the exact same flag found on two other confirmed-irrelevant/fake scanned documents in the same folder (a bogus PO and a bogus complaint, both for unrelated customers) - while genuine Kinneret records (the Arabic visit report, and the branch Haifa Pipeline 2026.xlsx, which lists this same deal as Won at 695,000 ILS) carry no such flag. The 88,500 figure conflicts hugely with the 695,000 pipeline value for the same deal, so I do not trust the quote document as a real source, and I could not find any other quote for this customer within folders I can access (Finance and Legal were access-denied to me).", "est": {"typical": 0.0, "brisk": 0.0}}
