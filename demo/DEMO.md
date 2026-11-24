@@ -1,0 +1,92 @@
+# The demo: three employees, three PCs, one file server
+
+Three people sit at three PCs in the same company. Each has "Ask Contoso" on the desktop, signed in with their own Windows account, and the file server answers each of them only from what Windows lets them open. A badge on every screen says who is asking: name, title, department and office, read from Active Directory, the PC, and how many files that person can open.
+
+Then the before and after. An AI agent played a new employee searching the old way, with File Explorer only ([`newcomer/RESULTS.md`](newcomer/RESULTS.md)). Its search is replayed in the real Explorer on the person's PC, with a clock, and then the same question goes to Ask Contoso.
+
+## Before you start (once)
+
+- **The lab and the three PCs:**
+  - `lab\New-FileLab.ps1`;
+  - then `lab\New-Client.ps1`, `lab\New-Client.ps1 -Role CL2` and `-Role CL3`, about 10 minutes each.
+- **The GPU is the demo's:** close the playground (`play.ps1`) and anything else using the graphics card.
+- **The screen:**
+  - The three PCs open side by side at half size. On a 2048×1152 screen, each is about 680 pixels wide.
+  - The app on each PC is drawn 1.5 times larger, so the names and the answers stay readable.
+  - On a bigger screen, use `-Zoom 75`. `.\demo.ps1 -Tile` lays the windows out again.
+- **Recording:**
+  - [OBS Studio](https://obsproject.com/) (free), with a Display Capture source, records the whole screen.
+  - Xbox Game Bar (Win+Alt+R) records one window: one PC, full size.
+  - Record at normal speed and speed up the long parts when editing.
+
+## Run it
+
+```powershell
+.\demo.ps1          # 6-8 minutes; then Enter puts everything back at "ready"
+```
+
+It does the following:
+- starts DC1 and FS1, and installs the file agent on FS1 (it runs there as SYSTEM);
+- starts the GPU worker on this PC, which connects out to the agent;
+- starts the three PCs;
+- signs in Yousef at CLIENT1, Mike at CLIENT2 and Lina at CLIENT3, typed through Hyper-V's virtual keyboard (the passwords never leave memory);
+- opens Ask Contoso on each.
+
+Other people: `.\demo.ps1 -People yousef.nasser, hana.rosen, lina.saleh`.
+
+## The scenes
+
+**1. Who is asking.** Hold on the three badges:
+
+| PC | Badge | Can open |
+|---|---|---|
+| CLIENT1 | **Yousef Nasser**, Project Manager, Projects | 213 of 503 files |
+| CLIENT2 | **Mike Turner**, Site Engineer (contractor) | 209 |
+| CLIENT3 | **Lina Saleh**, Marketing Intern | 146 |
+
+Each badge has its own colour.
+
+**2. The same question, three answers.** Type on all three: *Hey, where is that blueprint that was referring to speakers?*
+- **Yousef and Mike:** FOUND, *E-301 Public Address and Paging Layout*, with its path and page 1. Its name never says "speaker".
+- **Lina:** NOT FOUND, *"I couldn't find that in the files you can open."*
+- The tool doesn't tell her whether such a file exists.
+
+**3. The wall.** *What minimum margin did the board approve for the Ashdod bid?*
+- **Yousef:** 28%, from the confidential *Bid Approval Memo*.
+- **Mike and Lina:** NOT FOUND. Windows denies contractors that folder, and the tool follows Windows.
+
+**4. Pictures and scans:**
+- **Mike:** *Is there a picture of the horn speakers?* gets the photo IMG_2214.jpg.
+- **Yousef:** *Where is the drawing of the CCTV camera layout?* gets Scan_0042.pdf, a scanned drawing with no text in it. A local model read the picture.
+
+**5. Hebrew and Arabic.** The PCs have Hebrew and Arabic keyboards (Alt+Shift). Yousef asks: *לאיזה תאריך נדחתה העלייה לאוויר של מחסן חיפה?* and gets 5-6 בדצמבר, from the site meeting minutes.
+
+**6. Before and after:**
+- **Yousef:** `.\demo\replay.ps1 -Task T3`, on CLIENT1:
+  - His CCTV hunt, the old way, in the real File Explorer, at a person's pace.
+  - Name searches for "CCTV", "camera" and "security" find nothing; then he opens the unnamed scans one by one. About one minute.
+  - Then ask Ask Contoso the same question: about 1.5 seconds.
+- **Lina:** `.\demo\replay.ps1 -Task T6 -Speed 4`, on CLIENT3:
+  - Seven minutes of "Windows cannot access" and empty searches, shown four times faster. She gives up.
+  - Ask Contoso tells her in about 1.2 seconds that nothing she can open has it.
+
+**7. A permission changes while you watch:**
+- `.\demo.ps1 -Revoke yousef.nasser`: an explicit deny on the speaker drawing, on FS1.
+  - Yousef asks the speaker question again. The index still lists the drawing, but Windows, asked at that moment as Yousef, refuses it, so it never reaches the model.
+  - His answer moves to the nearest drawing he can still open: F-401, the fire alarm layout, with its sounder-beacons.
+  - His badge still says 213 files. That count comes from the permission snapshot; the live check is what refuses the file.
+- `.\demo.ps1 -Unrevoke yousef.nasser`: the drawing is back.
+
+## Honest lines for the voice-over
+
+- **The old-way times:**
+  - They are a person's time, estimated from the agent's clicks with a standard model: the Keystroke-Level Model plus fixed reading times.
+  - On this small, tidy file server they are a floor, not an average. The replay's clock shows that estimate.
+- **The photo search is not used as "before" footage.** The agent saw file names only, and Explorer shows photos as thumbnails, so a person would likely have done better (RESULTS.md, correction 3).
+- **One GPU answers everyone:** questions asked in the same second come back one after another, about 1.5 seconds each.
+- **The PCs** are Windows Server 2025 with the desktop, from the lab's evaluation ISO, standing in for Windows 11. In a company, a Group Policy would put Ask Contoso on every desktop. Here the build script does.
+- **Contoso, its people and its documents are made up.** The public documents come from open sources (`lab/manifest/sources.csv`).
+
+## Stop
+
+Press Enter in the demo window, or run `.\demo.ps1 -Stop`. The worker stops and DC1, FS1 and the three PCs go back to "ready".

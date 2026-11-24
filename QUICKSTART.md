@@ -86,6 +86,18 @@ This is the real setup, in miniature:
   ```
 - [`docs/ENDPOINT.md`](docs/ENDPOINT.md) has how it works, the tests, the timings and the screenshots.
 
+## D. The demo: three employees at once
+
+Three PCs side by side: Yousef, Mike and Lina, each signed in with their own account, each with a badge from Active Directory, asking the same question and getting what Windows lets them open. Then a new employee's search the old way, replayed in File Explorer with a clock, against the tool's 1-2 seconds.
+
+```powershell
+.\lab\New-Client.ps1 -Role CL2; .\lab\New-Client.ps1 -Role CL3   # once: CLIENT2 and CLIENT3, about 10 minutes each
+.\demo.ps1                                                        # 6-8 minutes; Enter puts everything back
+.\demo\replay.ps1 -Task T3                                        # the "before", on Yousef's PC
+```
+
+[`demo/DEMO.md`](demo/DEMO.md) is the run of show: the scenes, the questions, what to say, and how to record it.
+
 ## Use it from your own code
 
 [`examples/ask_from_code.py`](examples/ask_from_code.py), shortened:
