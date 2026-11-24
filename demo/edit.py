@@ -234,7 +234,7 @@ def main():
         p.mkdir(parents=True, exist_ok=True)
     before = Take(film)
     app = Take(a.app_film) if a.app_film else before
-    APP_SCENES = {'badges', 'speakers', 'wall', 'pictures', 'revoke'}
+    APP_SCENES = {'badges', 'speakers', 'wall', 'pictures', 'languages', 'revoke'}
 
     def take_of(scene):
         return app if scene in APP_SCENES else before
@@ -261,6 +261,9 @@ def main():
     plan.append(('pictures', 'tri', dict(scene='pictures', title='Scans, photos, policies',
                  caption='Yousef: a scanned drawing with no text in it, read by a local model. Mike: the photo of the horn speakers. '
                          'Lina: what the travel policy says about business class.')))
+    plan.append(('languages', 'tri', dict(scene='languages', title='One question, three languages',
+                 caption="The travel policy is written in English. Yousef asks in English, Mike in Hebrew, Lina in Arabic: the same "
+                         "file, the same page, and each answer in the asker's language. The embeddings hold meaning, not words.")))
     plan.append(('revoke', 'solo', dict(role='CL', scene='revoke', speed=1.5, title='Access changes, live',
                  caption="IT takes Yousef's access to the drawing away. His next answer drops it: Windows is asked at question time, "
                          "not just at indexing. Access back, drawing back.", badge='1.5x speed')))
@@ -348,7 +351,7 @@ def main():
         ''.join(f'{i}\n{srt_time(a_)} --> {srt_time(b_)}\n{txt}\n\n' for i, (a_, b_, txt) in enumerate(srt, 1)), encoding='utf-8')
 
     # stills: each PC full size at the end of the app scenes, and one frame of the three side by side
-    for scene in ('badges', 'speakers', 'wall', 'pictures'):
+    for scene in ('badges', 'speakers', 'wall', 'pictures', 'languages'):
         for r in ROLES:
             still(app.raw, r, app.at(r, scene, 'end', -1.0), stills / f'{scene}-{PEOPLE[r][0].split()[0].lower()}.png')
     still(app.raw, 'CL', app.at('CL', 'revoke', 'allowed', -1.5), stills / 'revoke-yousef-denied.png')

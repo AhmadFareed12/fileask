@@ -1,0 +1,8 @@
+{
+ "_note": "The demo's one-question-three-languages scene (demo/film.ps1). The travel policy is written in English; each person asks in their own language, and all three get the same file and page.",
+ "languages": {
+  "CL": "When is business class allowed?",
+  "CL2": "מתי מותר לטוס במחלקת עסקים?",
+  "CL3": "متى يُسمح بالسفر على درجة رجال الأعمال؟"
+ }
+}

@@ -120,6 +120,35 @@ function Stop-Recorders([hashtable]$Info) {
         Say ("  {0}: {1:N0} MB" -f $L.Vms[$r].Hostname, ((Get-Item (Join-Path $raw "$r.ts")).Length / 1MB))
     }
 }
+# Hebrew and Arabic: Hyper-V's virtual keyboard types ASCII only, so a small script in the person's own session types
+# the question as Unicode keys (type-guest.ps1), started by a scheduled task through a hidden launcher.
+function Install-Typer([string]$Role) {
+    $s = New-PSSession -VMName $L.Vms[$Role].Name -Credential (Get-LabAdmin -Local -Role $Role)
+    try {
+        Invoke-Command -Session $s -ScriptBlock { New-Item -ItemType Directory -Force -Path C:\FileLab\typing | Out-Null }
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'type-guest.ps1') -Destination C:\FileLab\typing\ -ToSession $s -Force
+        Invoke-Command -Session $s -ArgumentList "CONTOSO\$($who[$Role])" -ScriptBlock {
+            param($user)
+            Set-Content -LiteralPath C:\FileLab\typing\type.vbs -Encoding ASCII `
+                -Value 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\FileLab\typing\type-guest.ps1", 0, False'
+            $a = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument 'C:\FileLab\typing\type.vbs'
+            $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+            Register-ScheduledTask -TaskName 'fileask-type' -Action $a -Principal $p -Force | Out-Null
+        }
+    } finally { Remove-PSSession $s }
+}
+function Start-Typers([hashtable]$Text) {
+    $sess = @{}
+    foreach ($r in $Text.Keys) {                # the questions first, so the three start typing close together
+        $sess[$r] = New-PSSession -VMName $L.Vms[$r].Name -Credential (Get-LabAdmin -Local -Role $r)
+        Invoke-Command -Session $sess[$r] -ArgumentList $Text[$r] -ScriptBlock {
+            param($q) [IO.File]::WriteAllText('C:\FileLab\typing\question.txt', $q, (New-Object Text.UTF8Encoding($false)))
+        }
+    }
+    foreach ($r in $Text.Keys) { Invoke-Command -Session $sess[$r] -ScriptBlock { Start-ScheduledTask -TaskName 'fileask-type' } }
+    foreach ($s in $sess.Values) { Remove-PSSession $s }
+}
+
 function Wait-Replay([string]$Role, [int]$Minutes = 8) {
     $deadline = (Get-Date).AddMinutes($Minutes)
     Start-Sleep -Seconds 5
@@ -147,7 +176,15 @@ try {
         -Body (@{ model = 'gemma4:e4b-it-qat'; stream = $false; keep_alive = $ka; options = @{ num_predict = 1 }; messages = @(@{ role = 'user'; content = 'ok' }) } | ConvertTo-Json -Depth 4) | Out-Null
 } catch { Say "  (warm-up: $($_.Exception.Message))" Yellow }
 Say 'Recorders into the three PCs ...' Cyan
-foreach ($r in $roles) { Install-Recorder $r }
+foreach ($r in $roles) { Install-Recorder $r; Install-Typer $r }
+if (-not $OnlyBefore) {
+    # A whole question through the pipeline before the cameras roll (Mike's PC; F5 clears it below): every model on the
+    # card, so the first filmed answer is the usual one.
+    $n0 = Get-AnswerCount
+    Type-Together @{ CL2 = 'What does the welcome note on the Public share say?' }
+    Enter-All @('CL2')
+    Wait-NewAnswers $n0 1 90
+}
 foreach ($r in $roles) { Key $r 0x74 }        # F5: each app fresh, no earlier answers on screen
 Start-Sleep -Seconds 6
 Say 'Recording.' Green
@@ -176,6 +213,15 @@ try {
     Start-Sleep -Milliseconds 600
     $n0 = Get-AnswerCount; Mark 'pictures' 'asked'; Enter-All $roles
     Wait-NewAnswers $n0 3; Start-Sleep -Seconds 3; Mark 'pictures' 'end'
+
+    # One question, three languages: the policy is in English; Yousef asks in English, Mike in Hebrew, Lina in Arabic.
+    $lang = (Get-Content (Join-Path $PSScriptRoot 'questions.json') -Raw -Encoding UTF8 | ConvertFrom-Json).languages
+    Mark 'languages' 'start'
+    foreach ($r in $roles) { Key $r 0x41 @(0x11) }   # Ctrl+A: the last question selected (and edit.py's sync moment)
+    $n0 = Get-AnswerCount
+    Start-Typers @{ CL = $lang.CL; CL2 = $lang.CL2; CL3 = $lang.CL3 }
+    Mark 'languages' 'asked'
+    Wait-NewAnswers $n0 3 60; Start-Sleep -Seconds 3; Mark 'languages' 'end'
 
     Mark 'revoke' 'start'
     & (Join-Path $repo 'demo.ps1') -Revoke yousef.nasser | Out-Null

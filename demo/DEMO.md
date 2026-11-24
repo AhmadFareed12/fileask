@@ -59,7 +59,13 @@ Each badge has its own colour.
 - **Mike:** *Is there a picture of the horn speakers?* gets the photo IMG_2214.jpg.
 - **Yousef:** *Where is the drawing of the CCTV camera layout?* gets Scan_0042.pdf, a scanned drawing with no text in it. A local model read the picture.
 
-**5. Hebrew and Arabic.** The PCs have Hebrew and Arabic keyboards (Alt+Shift). Yousef asks: *לאיזה תאריך נדחתה העלייה לאוויר של מחסן חיפה?* and gets 5-6 בדצמבר, from the site meeting minutes.
+**5. One question, three languages.** The travel policy is written in English. On all three PCs at once:
+- Yousef asks *When is business class allowed?*
+- Mike asks *מתי מותר לטוס במחלקת עסקים?*
+- Lina asks *متى يُسمح بالسفر على درجة رجال الأعمال؟*
+- All three get the same file and page, each answer in the asker's language. The embeddings hold meaning, not words.
+- The PCs have Hebrew and Arabic keyboards (Alt+Shift) for typing it live. In `film.ps1`, `type-guest.ps1` types it inside each PC, because Hyper-V's virtual keyboard types ASCII only.
+- Another one in Hebrew, for Yousef: *לאיזה תאריך נדחתה העלייה לאוויר של מחסן חיפה?* gets 5-6 בדצמבר, from the site meeting minutes.
 
 **6. Before and after:**
 - **Yousef:** `.\demo\replay.ps1 -Task T3`, on CLIENT1:

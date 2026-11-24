@@ -13,6 +13,7 @@ The video is `demo/media/ask-contoso-demo.mp4`, 4:29. Every caption is burned in
 | 7 | Lina, close-up | Nothing, and no hint | "She gets 'I couldn't find that in the files you can open'. It doesn't even say the file exists." |
 | 8 | Three PCs, the wall | The wall | "A confidential question: the margin the board approved for the Ashdod bid. Only Yousef may open that memo. Twenty-eight percent. The contractor and the intern get nothing." |
 | 9 | Three PCs, pictures | Scans, photos, policies | "It reads what has no words: a scanned drawing, a site photo. And Lina still gets her answers, from the files she can open, like the travel policy." |
+| 9b | Three PCs, three languages | One question, three languages | "One question, three languages. The policy is written in English. Mike asks in Hebrew, Lina in Arabic. Same file, same page, and each one gets the answer in their own language. The search works on meaning, not words." |
 | 10 | Yousef, close-up, 1.5x | Access changes, live | "Now IT takes away Yousef's access to that drawing. He asks again, and it's gone from his answer at once: Windows is asked at question time. Give it back, and it's back." |
 | 11 | Card | The old way | "How long does the old way take? I gave an AI agent the job of a new employee, with nothing but File Explorer, and replayed its search." |
 | 12 | Yousef, the replay, 2.5x | Find the CCTV drawing | "It searches for CCTV, camera, security: nothing. The drawing is a scan with a meaningless name, so it opens the scans one by one. About a minute of a person's time." |
