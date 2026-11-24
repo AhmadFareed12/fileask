@@ -25,7 +25,9 @@ import hmac
 import io
 import json
 import os
+import re
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -171,6 +173,47 @@ def readable_for(sidset):
     snap = STATE['snapshot']
     share_ok = {name: access(s['aces'], sidset) for name, s in snap['shares'].items()}
     return {k for k, f in STATE['files'].items() if share_ok.get(f['share']) and access(f['aces'], sidset)}
+
+
+# --- who is asking, for the app's badge -----------------------------------------------------------------------------
+_CARDS, _PCS = {}, {}
+
+
+def directory_card(sam):
+    """The person's name, title and department, from Active Directory (ADSI, as this service's own computer account).
+    Cached: one lookup per person while the agent runs."""
+    if sam in _CARDS:
+        return _CARDS[sam]
+    card = {}
+    if re.fullmatch(r'[A-Za-z0-9._-]{1,64}', sam or ''):
+        ps = ("$r = ([adsisearcher]'(&(objectCategory=person)(sAMAccountName=" + sam + "))').FindOne(); "
+              "if ($r) { $p = $r.Properties; [pscustomobject]@{ name = [string]($p['displayname'] | Select-Object -First 1); "
+              "title = [string]($p['title'] | Select-Object -First 1); department = [string]($p['department'] | Select-Object -First 1); "
+              "office = [string]($p['physicaldeliveryofficename'] | Select-Object -First 1) } "
+              "| ConvertTo-Json -Compress }")
+        try:
+            out = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', ps], capture_output=True,
+                                 text=True, timeout=30).stdout.strip()
+            card = json.loads(out) if out else {}
+        except Exception as ex:                              # the badge falls back to the account name
+            log('directory-failed', user=sam, error=str(ex))
+    _CARDS[sam] = card
+    return card
+
+
+def client_name(ip):
+    """The asking PC's name, by a reverse lookup in the background (cached): '' until it resolves, and for good if the
+    network has no reverse records (the lab doesn't; the app then shows the name its shortcut gives, ?pc=)."""
+    if ip not in _PCS:
+        _PCS[ip] = ''
+
+        def look():
+            try:
+                _PCS[ip] = socket.gethostbyaddr(ip)[0].split('.')[0].upper()
+            except OSError:
+                pass
+        threading.Thread(target=look, daemon=True).start()
+    return _PCS[ip]
 
 
 def local_path(file_key):
@@ -409,10 +452,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (HERE / 'app.html').read_bytes(), 'text/html; charset=utf-8', mutual)
         if u.path == '/api/whoami':
             info = {'user': ident.name, 'package': ident.package, 'signin': signin, 'models': MODELS, 'ready': STATE['ready'], 'server': CFG['server'],
-                    'sids': ident.sids}                      # the caller's own token, as Windows built it here
+                    'sids': ident.sids,                      # the caller's own token, as Windows built it here
+                    'card': directory_card(ident.name.split('\\')[-1]), 'pc': client_name(self.client_address[0]),
+                    'client': self.client_address[0]}
             if STATE['ready']:
-                info['can_open'] = len(readable_for(ident.sidset))
+                mine = readable_for(ident.sidset)
+                info['can_open'] = len(mine)
                 info['of_files'] = len(STATE['files'])
+                info['shares'] = collections.Counter(k.split('\\', 1)[0] for k in mine).most_common()
             return self.send(200, info, extra=mutual)
         if u.path == '/api/preview':
             if not STATE['ready']:

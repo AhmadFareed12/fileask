@@ -22,7 +22,8 @@ def embed(texts, model='bge-m3', batch=24):
         if os.environ.get('FILEASK_DEVICE') == 'cpu' else {}
     out = []
     for i in range(0, len(texts), batch):
-        body = json.dumps({'model': model, 'input': texts[i:i + batch], 'truncate': True, **({'options': opts} if opts else {})}).encode()
+        body = json.dumps({'model': model, 'input': texts[i:i + batch], 'truncate': True, **({'options': opts} if opts else {}),
+                           **({'keep_alive': os.environ['FILEASK_KEEP_ALIVE']} if os.environ.get('FILEASK_KEEP_ALIVE') else {})}).encode()
         req = urllib.request.Request(f'{OLLAMA}/api/embed', data=body, headers={'Content-Type': 'application/json'})
         with urllib.request.urlopen(req, timeout=900) as r:
             out.extend(json.loads(r.read())['embeddings'])

@@ -58,6 +58,21 @@
   #modal img { max-width:96vw; max-height:92vh; border-radius:8px; background:#fff; box-shadow:0 10px 40px rgba(0,0,0,.4); }
   #modal .msg { background:#fff; padding:18px 22px; border-radius:10px; }
   #status { color:var(--mute); font-size:13px; }
+  /* Who is asking: name, title, department and office from Active Directory, the PC, and what they may open */
+  .idbar { display:flex; align-items:center; gap:16px; padding:14px 24px; color:#fff; background:var(--dept, #2f5bea); }
+  .idbar[hidden] { display:none; }
+  .idbar .avatar { width:54px; height:54px; font-size:21px; background:rgba(255,255,255,.22); border:2px solid rgba(255,255,255,.55); }
+  .idname { font-size:25px; font-weight:700; line-height:1.15; }
+  .idrole { font-size:16px; opacity:.93; }
+  .idside { margin-left:auto; text-align:right; font-size:14px; line-height:1.45; }
+  .idpc { font-weight:700; font-size:15px; letter-spacing:.03em; }
+  .idaccess { opacity:.93; }
+  @media (max-width: 900px) {
+    header .sub, label.toggle, #model { display:none; }
+    .idbar { flex-wrap:wrap; padding:12px 16px; }
+    .idside { margin-left:0; text-align:left; flex-basis:100%; }
+    main { padding:14px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -72,6 +87,11 @@
   <select id="model" title="The reader: the model that writes the answer"></select>
   <label class="toggle"><input type="checkbox" id="explain"> show the pipeline</label>
 </header>
+<div class="idbar" id="idbar" hidden>
+  <div class="avatar" id="idav"></div>
+  <div><div class="idname" id="idname"></div><div class="idrole" id="idrole"></div></div>
+  <div class="idside"><div class="idpc" id="idpc"></div><div class="idaccess" id="idaccess"></div></div>
+</div>
 <main>
   <div class="panel">
     <div class="ask">
@@ -94,6 +114,8 @@ const EXAMPLES = [
   'What are the new parking rules from January?',
 ];
 let me = null, busy = false;
+const DEPT = { Projects: '#2f5bea', Marketing: '#b4237a', Sales: '#0e7c66', HR: '#b45309', Finance: '#6d28d9',
+               Legal: '#334155', Executive: '#111827', IT: '#0369a1' };
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fmt = s => (s == null ? '-' : (s < 0.1 ? (s * 1000).toFixed(0) + ' ms' : s.toFixed(2) + ' s'));
@@ -187,12 +209,21 @@ async function init() {
         const short = info.user.split('\\').pop();
         $('meav').textContent = short.split('.').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         $('mename').textContent = 'Signed in as ' + info.user;
-        $('me').style.display = 'flex';
+        const card = info.card || {};
+        const pc = info.pc || new URLSearchParams(location.search).get('pc') || '';
+        $('idav').textContent = (card.name || short).split(/[ .]/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        $('idname').textContent = card.name || info.user;
+        $('idrole').textContent = [card.title, card.department, card.office].filter(Boolean).join(' · ');
+        $('idpc').textContent = (pc ? 'on ' + pc + ' · ' : '') + 'signed in with Windows';
+        $('idbar').style.setProperty('--dept', /contractor/i.test(card.title || '') ? '#c2410c' : (DEPT[card.department] || '#2f5bea'));
+        $('idbar').hidden = false;
         $('model').innerHTML = '';
         for (const m of info.models) { const o = el('option', null, m.label); o.value = m.id; $('model').append(o); }
       }
       if (info.ready) {
         $('mesub').textContent = `with Windows (${info.package}) · can open ${info.can_open} of ${info.of_files} files`;
+        const where = (info.shares || []).slice(0, 3).map(([s, n]) => `${s} ${n}`).join(' · ');
+        $('idaccess').textContent = `can open ${info.can_open} of ${info.of_files} files` + (where ? ` (${where})` : '');
         $('status').textContent = '';
         const params = new URLSearchParams(location.search);
         if (params.get('explain')) $('explain').checked = true;

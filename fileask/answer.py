@@ -641,6 +641,8 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
     body = {'model': model, 'stream': False, 'format': schema, 'think': think,
             'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
             'options': {'temperature': 0, 'num_ctx': num_ctx, 'num_predict': 600} | (options or {})}
+    if __import__('os').environ.get('FILEASK_KEEP_ALIVE'):         # e.g. 60m: the model stays loaded between questions (a demo)
+        body['keep_alive'] = __import__('os').environ['FILEASK_KEEP_ALIVE']
     req = urllib.request.Request(f'{OLLAMA}/api/chat', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:

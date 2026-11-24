@@ -38,13 +38,15 @@ $script:Lab = [ordered]@{
         DC = [ordered]@{ Name = 'filelab-dc1'; Hostname = 'DC1'; Ip = '10.21.0.10'; Cpu = 2; MemMax = 4GB; Role = 'domain controller, DNS and DHCP' }
         FS = [ordered]@{ Name = 'filelab-fs1'; Hostname = 'FS1'; Ip = '10.21.0.11'; Cpu = 4; MemMax = 8GB; Role = 'member file server with the shares' }
         CL = [ordered]@{ Name = 'filelab-cl1'; Hostname = 'CLIENT1'; Ip = '10.21.0.12'; Cpu = 2; MemMax = 4GB; Role = "an employee's PC (Desktop Experience)" }
+        CL2 = [ordered]@{ Name = 'filelab-cl2'; Hostname = 'CLIENT2'; Ip = '10.21.0.13'; Cpu = 2; MemMax = 3GB; Role = "a second employee's PC (Desktop Experience)" }
+        CL3 = [ordered]@{ Name = 'filelab-cl3'; Hostname = 'CLIENT3'; Ip = '10.21.0.14'; Cpu = 2; MemMax = 3GB; Role = "a third employee's PC (Desktop Experience)" }
     }
 }
 $script:LabDir = Split-Path -Parent $PSScriptRoot
 
 function Get-LabConfig { $script:Lab }
 function Get-LabDir { $script:LabDir }
-function Get-LabVmSpec([ValidateSet('DC', 'FS', 'CL')][string]$Role) { $script:Lab.Vms[$Role] }
+function Get-LabVmSpec([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role) { $script:Lab.Vms[$Role] }
 function Get-FileServer { "$($script:Lab.Vms.FS.Hostname).$($script:Lab.Domain)" }
 
 function Say([string]$Message, [ConsoleColor]$Color = [ConsoleColor]::Gray) {
@@ -69,8 +71,10 @@ function New-LabCredential([string]$UserName) {
 
 function Get-CredFile([string]$Name) {
     if ($Name -eq 'fs-local') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.FS.Name) 'local-admin.xml' }
-    if ($Name -eq 'cl-local') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.CL.Name) 'local-admin.xml' }
-    if ($Name -eq 'cl-machine') { return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms.CL.Name) 'machine-account.xml' }   # CLIENT1's fixed machine password
+    if ($Name -match '^(cl\d?)-(local|machine)$') {        # an employee PC's local administrator, or its fixed machine password
+        $file = if ($Matches[2] -eq 'local') { 'local-admin.xml' } else { 'machine-account.xml' }
+        return Join-Path (Join-Path $script:SecretRoot $script:Lab.Vms[$Matches[1].ToUpper()].Name) $file
+    }
     Join-Path $script:Lab.CredRoot "$Name.xml"
 }
 
@@ -88,10 +92,10 @@ function Get-LabCredential([string]$Name) {
 
 # CONTOSO\Administrator (the DC's local Administrator before the promotion, same password). -Local: the VM's own
 # local Administrator, before it is a DC or joins the domain.
-function Get-LabAdmin([switch]$Local, [ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC') {
+function Get-LabAdmin([switch]$Local, [ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC') {
     if ($Local) {
-        $c = if ($Role -eq 'FS') { Get-LabCredential 'fs-local' } elseif ($Role -eq 'CL') { Get-LabCredential 'cl-local' } else { Get-LabCredential 'admin' }
-        $user = if ($Role -eq 'CL') { "$($script:Lab.Vms.CL.Hostname)\Administrator" } else { 'Administrator' }   # CLIENT1 is in the domain: say which Administrator
+        $c = if ($Role -eq 'FS') { Get-LabCredential 'fs-local' } elseif ($Role -like 'CL*') { Get-LabCredential "$($Role.ToLower())-local" } else { Get-LabCredential 'admin' }
+        $user = if ($Role -like 'CL*') { "$($script:Lab.Vms[$Role].Hostname)\Administrator" } else { 'Administrator' }   # a client is in the domain: say which Administrator
         return New-Object System.Management.Automation.PSCredential($user, $c.Password)
     }
     Get-LabCredential 'admin'
@@ -101,7 +105,7 @@ function Get-LabPeople { @(Get-LabCredential 'people') }
 
 # --- The VMs -----------------------------------------------------------------------------------------------------
 
-function Get-LabVm([ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC') { Get-VM -Name $script:Lab.Vms[$Role].Name -ErrorAction SilentlyContinue }
+function Get-LabVm([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC') { Get-VM -Name $script:Lab.Vms[$Role].Name -ErrorAction SilentlyContinue }
 
 function Assert-OurVm($Vm) {
     if ($Vm -and ($Vm.Notes -notlike "*$($script:Lab.Marker)*")) {
@@ -112,14 +116,14 @@ function Assert-OurVm($Vm) {
 # Runs a script block in a VM over PowerShell Direct (VMBus: no network needed).
 function Invoke-Guest {
     param([Parameter(Mandatory = $true)][scriptblock]$ScriptBlock, [object[]]$ArgumentList = @(), $Credential,
-          [ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC')
+          [ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC')
     if (-not $Credential) { $Credential = Get-LabAdmin }
     Invoke-Command -VMName $script:Lab.Vms[$Role].Name -Credential $Credential -ScriptBlock $ScriptBlock -ArgumentList $ArgumentList
 }
 
 # Waits until PowerShell Direct answers with this credential and $Ready returns true inside the VM.
 function Wait-Guest {
-    param($Credential, [scriptblock]$Ready = { $true }, [int]$Minutes = 20, [string]$What = 'the VM', [ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC')
+    param($Credential, [scriptblock]$Ready = { $true }, [int]$Minutes = 20, [string]$What = 'the VM', [ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC')
     if (-not $Credential) { $Credential = Get-LabAdmin }
     $name = $script:Lab.Vms[$Role].Name
     $deadline = (Get-Date).AddMinutes($Minutes); $last = ''
@@ -166,13 +170,13 @@ function Wait-FileServer([int]$Minutes = 15, [switch]$Shares) {
     throw "Timed out after $Minutes minutes waiting for the file server (last: $last). Look at it: vmconnect localhost $($script:Lab.Vms.FS.Name)"
 }
 
-function Start-LabVm([ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC') {
+function Start-LabVm([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC') {
     $vm = Get-LabVm $Role
     if (-not $vm) { throw "No VM $($script:Lab.Vms[$Role].Name). Build it: lab\New-FileLab.ps1" }
     if ($vm.State -ne 'Running') { Start-VM -Name $vm.Name }
 }
 
-function Stop-LabVm([ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC', [switch]$TurnOff) {
+function Stop-LabVm([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC', [switch]$TurnOff) {
     $vm = Get-LabVm $Role
     if (-not $vm -or $vm.State -eq 'Off') { return }
     if ($TurnOff) { Stop-VM -Name $vm.Name -TurnOff -Force; return }
@@ -199,9 +203,9 @@ function Restore-Lab {
 # credential (Test-ComputerSecureChannel -Repair: a new machine password on both sides, no reboot). Then it proves a real
 # domain sign-in works. The account is created with the one-time join password (a DPAPI file), which CLIENT1 still holds as
 # its previous machine password, so the secure channel answers until the repair.
-function Register-ClientAccount {
-    $m = Get-LabCredential 'cl-machine'
-    Invoke-Guest -Role DC -ArgumentList $script:Lab.Vms.CL.Hostname, $script:Lab.Domain, $m.GetNetworkCredential().Password -ScriptBlock {
+function Register-ClientAccount([ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    $m = Get-LabCredential "$($Role.ToLower())-machine"
+    Invoke-Guest -Role DC -ArgumentList $script:Lab.Vms[$Role].Hostname, $script:Lab.Domain, $m.GetNetworkCredential().Password -ScriptBlock {
         param($name, $domain, $pw)
         $sec = ConvertTo-SecureString $pw -AsPlainText -Force
         $fqdn = "$name.$domain".ToLower()
@@ -218,8 +222,8 @@ function Register-ClientAccount {
 # CLIENT1 is in the domain for real: its trust is repaired (a fresh machine password on both sides, with the domain
 # administrator's credential) and a domain account can sign in on it. Uses CLIENT1's local administrator to get in: a
 # domain sign-in is what is being fixed. -NoRepair only waits for the secure channel (right after the join).
-function Wait-Client([int]$Minutes = 10, [switch]$NoRepair) {
-    $da = Get-LabAdmin; $local = Get-LabAdmin -Local -Role CL; $name = $script:Lab.Vms.CL.Name
+function Wait-Client([int]$Minutes = 10, [switch]$NoRepair, [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    $da = Get-LabAdmin; $local = Get-LabAdmin -Local -Role $Role; $name = $script:Lab.Vms[$Role].Name; $hn = $script:Lab.Vms[$Role].Hostname
     $deadline = (Get-Date).AddMinutes($Minutes); $last = ''
     while ($true) {
         try {
@@ -230,68 +234,68 @@ function Wait-Client([int]$Minutes = 10, [switch]$NoRepair) {
             if ($ok) { break }
             $last = 'the secure channel is not up yet'
         } catch { $last = $_.Exception.Message }
-        if ((Get-Date) -gt $deadline) { throw "Timed out after $Minutes minutes waiting for CLIENT1 in the domain (last: $last). Look at it: vmconnect localhost $name" }
+        if ((Get-Date) -gt $deadline) { throw "Timed out after $Minutes minutes waiting for $hn in the domain (last: $last). Look at it: vmconnect localhost $name" }
         Start-Sleep -Seconds 10
     }
     $deadline = (Get-Date).AddMinutes(2)
     while ($true) {        # the proof: a domain sign-in on CLIENT1 (Kerberos against DC1)
-        try { Invoke-Command -VMName $script:Lab.Vms.CL.Name -Credential $da -ScriptBlock { $true } -ErrorAction Stop | Out-Null; return }
-        catch { if ((Get-Date) -gt $deadline) { throw "CLIENT1's trust is repaired but a domain sign-in still fails: $($_.Exception.Message)" }; Start-Sleep -Seconds 5 }
+        try { Invoke-Command -VMName $name -Credential $da -ScriptBlock { $true } -ErrorAction Stop | Out-Null; return }
+        catch { if ((Get-Date) -gt $deadline) { throw "$hn's trust is repaired but a domain sign-in still fails: $($_.Exception.Message)" }; Start-Sleep -Seconds 5 }
     }
 }
 
 # Needs DC1 running (Start-Lab first, for the file server too). Start-Lab and Restore-Lab never start CLIENT1.
-function Start-Client {
-    $vm = Get-LabVm CL; if (-not $vm) { throw "No VM $($script:Lab.Vms.CL.Name). Build it: lab\New-Client.ps1" }
+function Start-Client([ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    $vm = Get-LabVm $Role; if (-not $vm) { throw "No VM $($script:Lab.Vms[$Role].Name). Build it: lab\New-Client.ps1 -Role $Role" }
     Assert-OurVm $vm
     $dc = Get-LabVm DC
     if (-not $dc -or $dc.State -ne 'Running') { Start-LabVm DC; Wait-Domain -Minutes 15 }
-    Register-ClientAccount | Out-Null
-    Start-LabVm CL
-    Wait-Client
+    Register-ClientAccount -Role $Role | Out-Null
+    Start-LabVm $Role
+    Wait-Client -Role $Role
 }
-function Stop-Client([switch]$TurnOff) { Stop-LabVm CL -TurnOff:$TurnOff }
+function Stop-Client([switch]$TurnOff, [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') { Stop-LabVm $Role -TurnOff:$TurnOff }
 
 # CLIENT1's console, driven through Hyper-V's virtual keyboard (no tools inside the VM): what a person does at VMConnect.
-function Get-LabKeyboard([ValidateSet('DC', 'FS', 'CL')][string]$Role = 'CL') {
+function Get-LabKeyboard([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'CL') {
     $cs = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$($script:Lab.Vms[$Role].Name)'"
     Get-CimAssociatedInstance -InputObject $cs -ResultClassName Msvm_Keyboard
 }
-function Send-ClientKey([uint32[]]$Key, [uint32[]]$Hold = @()) {
-    $kb = Get-LabKeyboard CL
+function Send-ClientKey([uint32[]]$Key, [uint32[]]$Hold = @(), [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    $kb = Get-LabKeyboard $Role
     foreach ($h in $Hold) { Invoke-CimMethod -InputObject $kb -MethodName PressKey -Arguments @{ keyCode = $h } | Out-Null }
     foreach ($k in $Key) { Invoke-CimMethod -InputObject $kb -MethodName TypeKey -Arguments @{ keyCode = $k } | Out-Null }
     foreach ($h in $Hold) { Invoke-CimMethod -InputObject $kb -MethodName ReleaseKey -Arguments @{ keyCode = $h } | Out-Null }
 }
-function Send-ClientText([string]$Text) {
-    Invoke-CimMethod -InputObject (Get-LabKeyboard CL) -MethodName TypeText -Arguments @{ asciiText = $Text } | Out-Null
+function Send-ClientText([string]$Text, [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    Invoke-CimMethod -InputObject (Get-LabKeyboard $Role) -MethodName TypeText -Arguments @{ asciiText = $Text } | Out-Null
 }
 # Signs a person in at CLIENT1's console: Ctrl+Alt+Del, CONTOSO\<sam>, Tab, the password (from the DPAPI file, in memory
 # only), Enter. CLIENT1's sign-in screen always asks for a user name (New-Client.ps1 sets it so).
-function Send-ClientSignIn([Parameter(Mandatory = $true)][string]$Sam) {
+function Send-ClientSignIn([Parameter(Mandatory = $true)][string]$Sam, [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
     $p = @(Get-LabPeople) | Where-Object { ($_.UserName -split '\\')[-1] -eq $Sam } | Select-Object -First 1
     if (-not $p) { throw "No person $Sam in the lab." }
-    $kb = Get-LabKeyboard CL
+    $kb = Get-LabKeyboard $Role
     Invoke-CimMethod -InputObject $kb -MethodName TypeCtrlAltDel | Out-Null
     Start-Sleep -Seconds 5
-    Send-ClientText $p.UserName
+    Send-ClientText $p.UserName -Role $Role
     Start-Sleep -Seconds 1
-    Send-ClientKey 0x09
+    Send-ClientKey 0x09 -Role $Role
     Start-Sleep -Milliseconds 1500       # typed too soon after Tab, the first characters miss the password box
     Invoke-CimMethod -InputObject $kb -MethodName TypeText -Arguments @{ asciiText = $p.GetNetworkCredential().Password } | Out-Null
     Start-Sleep -Seconds 1
-    Send-ClientKey 0x0D
+    Send-ClientKey 0x0D -Role $Role
 }
 # Win+R, a command, Enter: in the signed-in person's session.
-function Send-ClientRun([Parameter(Mandatory = $true)][string]$Command) {
-    Send-ClientKey 0x52 -Hold 0x5B
+function Send-ClientRun([Parameter(Mandatory = $true)][string]$Command, [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    Send-ClientKey 0x52 -Hold 0x5B -Role $Role
     Start-Sleep -Seconds 2
-    Send-ClientText $Command
-    Send-ClientKey 0x0D
+    Send-ClientText $Command -Role $Role
+    Send-ClientKey 0x0D -Role $Role
 }
 # Signs everyone out of CLIENT1's console (as CLIENT1's local administrator).
-function Exit-ClientSessions {
-    Invoke-Guest -Role CL -Credential (Get-LabAdmin -Local -Role CL) -ScriptBlock {
+function Exit-ClientSessions([ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    Invoke-Guest -Role $Role -Credential (Get-LabAdmin -Local -Role $Role) -ScriptBlock {
         foreach ($line in @(quser 2>$null | Select-Object -Skip 1)) {
             $f = ($line.Trim() -replace '^>', '') -split '\s+'
             $id = $f | Where-Object { $_ -match '^\d+$' } | Select-Object -First 1
@@ -300,13 +304,13 @@ function Exit-ClientSessions {
     }
 }
 # Who is signed in at CLIENT1's console, from Windows' own list.
-function Get-ClientSessions {
-    Invoke-Guest -Role CL -Credential (Get-LabAdmin -Local -Role CL) -ScriptBlock { @(quser 2>$null) -join "`n" }
+function Get-ClientSessions([ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    Invoke-Guest -Role $Role -Credential (Get-LabAdmin -Local -Role $Role) -ScriptBlock { @(quser 2>$null) -join "`n" }
 }
-function Restore-Client {
-    $vm = Get-LabVm CL; if (-not $vm) { throw "No VM $($script:Lab.Vms.CL.Name). Build it: lab\New-Client.ps1" }
+function Restore-Client([ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL') {
+    $vm = Get-LabVm $Role; if (-not $vm) { throw "No VM $($script:Lab.Vms[$Role].Name). Build it: lab\New-Client.ps1 -Role $Role" }
     Assert-OurVm $vm
-    Stop-LabVm CL -TurnOff
+    Stop-LabVm $Role -TurnOff
     Restore-VMSnapshot -VMName $vm.Name -Name $script:Lab.Checkpoint -Confirm:$false
 }
 
@@ -363,7 +367,7 @@ public static class FileLabIsoWriter {
 
 # Presses the Down arrow on a VM's keyboard for a while: gets past "Press any key to boot from CD or DVD". Not Enter:
 # when Setup starts quickly (the ISO already in the host's cache), a late Enter lands on Setup's Cancel button.
-function Send-BootKeys([ValidateSet('DC', 'FS', 'CL')][string]$Role = 'DC', [int]$Seconds = 10) {
+function Send-BootKeys([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role = 'DC', [int]$Seconds = 10) {
     $cs = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$($script:Lab.Vms[$Role].Name)'"
     $kb = Get-CimAssociatedInstance -InputObject $cs -ResultClassName Msvm_Keyboard
     for ($i = 0; $i -lt ($Seconds * 2); $i++) { Invoke-CimMethod -InputObject $kb -MethodName TypeKey -Arguments @{ keyCode = [uint32]0x28 } | Out-Null; Start-Sleep -Milliseconds 500 }
@@ -375,7 +379,7 @@ function Get-HostLabAddress {
     if ($a) { $a.IPAddress } else { '' }
 }
 
-function Save-LabScreen([ValidateSet('DC', 'FS', 'CL')][string]$Role, [string]$Name) {
+function Save-LabScreen([ValidateSet('DC', 'FS', 'CL', 'CL2', 'CL3')][string]$Role, [string]$Name) {
     $dir = Join-Path $script:Lab.CacheRoot 'screens'
     $path = Join-Path $dir ("{0:yyyyMMdd-HHmmss}-{1}.png" -f (Get-Date), $Name)
     try { & (Join-Path $script:LabDir 'tools\Save-VMScreen.ps1') -Vm $script:Lab.Vms[$Role].Name -Path $path; $path } catch { $null }

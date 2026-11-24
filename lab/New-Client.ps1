@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds CLIENT1, an employee's PC for the endpoint test: Windows Server 2025 with the Desktop Experience (the same
+    Builds an employee's PC for the endpoint test (CLIENT1, or CLIENT2 and CLIENT3 with -Role CL2 or CL3): Windows Server 2025 with the Desktop Experience (the same
     ISO and edition as the lab), 2 vCPU, 1-4 GB, 10.21.0.12 on the lab switch, a member of contoso.test. Domain users
     sign in at its console (VMConnect) and open "Ask Contoso" from the desktop. Ends at CLIENT1's own checkpoint "ready",
     switched off.
@@ -27,10 +27,12 @@
 
 .EXAMPLE
     .\New-Client.ps1            # build (or rebuild) CLIENT1
+    .\New-Client.ps1 -Role CL2  # CLIENT2 (10.21.0.13); CL3 is CLIENT3 (10.21.0.14): three PCs for the demo
     .\New-Client.ps1 -Reset     # CLIENT1 back to its checkpoint "ready"
 #>
 [CmdletBinding()]
 param(
+    [ValidateSet('CL', 'CL2', 'CL3')][string]$Role = 'CL',
     [switch]$Reset,
     [ValidateSet('Windows', 'Domain', 'Setup', 'Checkpoint')][string]$From = 'Windows',
     [ValidateSet('Windows', 'Domain', 'Setup', 'Checkpoint')][string]$To = 'Checkpoint',
@@ -40,10 +42,11 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'lib\FileLab.psm1') -Force -DisableNameChecking
 $L = Get-LabConfig
-$spec = Get-LabVmSpec CL
+$spec = Get-LabVmSpec $Role
+$ck = $Role.ToLower()                 # its DPAPI files: <ck>-local, <ck>-machine
 $t0 = Get-Date
 
-if ($Reset) { Restore-Client; Say "CLIENT1 is back at '$($L.Checkpoint)' (switched off)." Green; return }
+if ($Reset) { Restore-Client -Role $Role; Say "$($spec.Hostname) is back at '$($L.Checkpoint)' (switched off)." Green; return }
 
 $stages = 'Windows', 'Domain', 'Setup', 'Checkpoint'
 $run = $stages[([array]::IndexOf($stages, $From))..([array]::IndexOf($stages, $To))]
@@ -132,11 +135,11 @@ if (Stage 'Windows') {
     if (-not $image) { throw "No $($L.Edition) Desktop Experience image in the ISO." }
     Say "ISO verified. Installing image $($image.Index): $($image.Name), build $($image.Build)."
 
-    $vm = Get-LabVm CL
-    if ($vm) { Assert-OurVm $vm; Say "Deleting the old $($spec.Name) ..."; Stop-LabVm CL -TurnOff; Remove-VM -Name $spec.Name -Force }
+    $vm = Get-LabVm $Role
+    if ($vm) { Assert-OurVm $vm; Say "Deleting the old $($spec.Name) ..."; Stop-LabVm $Role -TurnOff; Remove-VM -Name $spec.Name -Force }
     $dir = Join-Path $L.VmRoot $spec.Name
     if (Test-Path -LiteralPath $dir) {
-        if ($dir -ne (Join-Path $L.VmRoot 'filelab-cl1')) { throw "Refusing to delete $dir." }
+        if ($dir -ne (Join-Path $L.VmRoot $spec.Name) -or $spec.Name -notlike 'filelab-cl*') { throw "Refusing to delete $dir." }
         for ($i = 1; ; $i++) {
             try { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop; break }
             catch { if ($i -ge 6) { throw }; Start-Sleep -Seconds 5 }
@@ -144,10 +147,10 @@ if (Stage 'Windows') {
     }
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
 
-    # Fresh passwords, DPAPI only: CLIENT1's local Administrator, and its machine account's fixed password.
+    # Fresh passwords, DPAPI only: the PC's local Administrator, and its machine account's fixed password.
     $plain = New-LabPassword
-    Save-LabCredential 'cl-local' (New-Object PSCredential('Administrator', (ConvertTo-SecureString $plain -AsPlainText -Force)))
-    Save-LabCredential 'cl-machine' (New-Object PSCredential("$($spec.Hostname)$", (ConvertTo-SecureString (New-LabPassword 32) -AsPlainText -Force)))
+    Save-LabCredential "$ck-local" (New-Object PSCredential('Administrator', (ConvertTo-SecureString $plain -AsPlainText -Force)))
+    Save-LabCredential "$ck-machine" (New-Object PSCredential("$($spec.Hostname)$", (ConvertTo-SecureString (New-LabPassword 32) -AsPlainText -Force)))
 
     $answer = New-ClientAnswerIso -AdminPlain $plain -Index $image.Index
     $plain = $null
@@ -162,19 +165,19 @@ if (Stage 'Windows') {
     Add-VMDvdDrive -VMName $spec.Name -Path $answer | Out-Null
     Set-VMFirmware -VMName $spec.Name -FirstBootDevice $dvd
     Start-VM -Name $spec.Name
-    Send-BootKeys -Role CL
+    Send-BootKeys -Role $Role
     Say "$($spec.Name) ($($spec.Hostname)): $($spec.Cpu) vCPU, 1-$($spec.MemMax / 1GB) GB, Windows Setup running."
 
-    $local = Get-LabAdmin -Local -Role CL
+    $local = Get-LabAdmin -Local -Role $Role
     try {
-        Wait-Guest -Role CL -Credential $local -Minutes 40 -What 'Windows Setup to finish' -Ready {
+        Wait-Guest -Role $Role -Credential $local -Minutes 40 -What 'Windows Setup to finish' -Ready {
             $s = Get-ItemProperty 'HKLM:\SYSTEM\Setup'
             ($s.SystemSetupInProgress -eq 0) -and ($s.OOBEInProgress -eq 0)
         }
-    } catch { $shot = Save-LabScreen -Role CL -Name 'client-setup-timeout'; if ($shot) { Say "Screen: $shot" Yellow }; throw }
+    } catch { $shot = Save-LabScreen -Role $Role -Name 'client-setup-timeout'; if ($shot) { Say "Screen: $shot" Yellow }; throw }
     Get-VMDvdDrive -VMName $spec.Name | Set-VMDvdDrive -Path $null
     Remove-Item -LiteralPath $answer -Force
-    $info = Invoke-Guest -Role CL -Credential $local -ScriptBlock {
+    $info = Invoke-Guest -Role $Role -Credential $local -ScriptBlock {
         New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Force | Out-Null   # an offline lab
         Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name NoAutoUpdate -Value 1 -Type DWord
         Remove-Item C:\Windows\Panther\unattend.xml, C:\Windows\Panther\autounattend.xml -Force -ErrorAction SilentlyContinue
@@ -186,7 +189,7 @@ if (Stage 'Windows') {
     if (-not $NoActivate -and (Get-VMSwitch -Name 'Default Switch' -ErrorAction SilentlyContinue)) {
         Add-VMNetworkAdapter -VMName $spec.Name -SwitchName 'Default Switch' -Name 'Activation'
         try {
-            $act = Invoke-Guest -Role CL -Credential $local -ScriptBlock {
+            $act = Invoke-Guest -Role $Role -Credential $local -ScriptBlock {
                 $deadline = (Get-Date).AddMinutes(3)
                 while ((Get-Date) -lt $deadline) {
                     $ip = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.PrefixOrigin -eq 'Dhcp' -and $_.IPAddress -notlike '169.254.*' }
@@ -204,7 +207,7 @@ if (Stage 'Windows') {
     }
 
     $mac = (Get-VMNetworkAdapter -VMName $spec.Name | Where-Object SwitchName -eq $L.Switch).MacAddress
-    Invoke-Guest -Role CL -Credential $local -ArgumentList $mac, $spec.Ip, $L.Prefix, $L.Vms.DC.Ip -ScriptBlock {
+    Invoke-Guest -Role $Role -Credential $local -ArgumentList $mac, $spec.Ip, $L.Prefix, $L.Vms.DC.Ip -ScriptBlock {
         param($mac, $ip, $prefix, $dns)
         $nic = Get-NetAdapter | Where-Object { ($_.MacAddress -replace '-', '') -eq $mac }
         if (-not $nic) { throw "No adapter with MAC $mac." }
@@ -219,12 +222,12 @@ if (Stage 'Windows') {
 
 # --- Domain -------------------------------------------------------------------------------------------------------
 if (Stage 'Domain') {
-    Say "Stage Domain: joining CLIENT1 to $($L.Domain) ..." Cyan
+    Say "Stage Domain: joining $($spec.Hostname) to $($L.Domain) ..." Cyan
     $dc = Get-LabVm DC
     if ($dc.State -ne 'Running') { $script:startedDc = $true; Start-LabVm DC; Wait-Domain -Minutes 15 }
-    Say "  CLIENT1's computer account on DC1: $(Register-ClientAccount)"
-    $m = Get-LabCredential 'cl-machine'
-    Invoke-Guest -Role CL -Credential (Get-LabAdmin -Local -Role CL) -ArgumentList $L.Domain, $m.GetNetworkCredential().Password -ScriptBlock {
+    Say "  $($spec.Hostname)'s computer account on DC1: $(Register-ClientAccount -Role $Role)"
+    $m = Get-LabCredential "$ck-machine"
+    Invoke-Guest -Role $Role -Credential (Get-LabAdmin -Local -Role $Role) -ArgumentList $L.Domain, $m.GetNetworkCredential().Password -ScriptBlock {
         param($domain, $pw)
         if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { return }
         Add-Type -TypeDefinition @'
@@ -244,18 +247,18 @@ public static class FileLabJoin {
         shutdown.exe /r /t 3 /c 'fileask lab: joined the domain' | Out-Null
     }
     Start-Sleep -Seconds 30
-    Wait-Client -Minutes 15
-    Say "CLIENT1 is a member of $($L.Domain)." Green
+    Wait-Client -Minutes 15 -Role $Role
+    Say "$($spec.Hostname) is a member of $($L.Domain)." Green
 }
 
 # --- Setup --------------------------------------------------------------------------------------------------------
 if (Stage 'Setup') {
     Say 'Stage Setup: Edge, the shortcut, the sign-in screen ...' Cyan
-    if ((Get-LabVm CL).State -ne 'Running') {
+    if ((Get-LabVm $Role).State -ne 'Running') {
         if ((Get-LabVm DC).State -ne 'Running') { $script:startedDc = $true }
-        Start-Client
+        Start-Client -Role $Role
     }
-    $out = Invoke-Guest -Role CL -Credential (Get-LabAdmin -Local -Role CL) -ArgumentList $AgentPort -ScriptBlock {
+    $out = Invoke-Guest -Role $Role -Credential (Get-LabAdmin -Local -Role $Role) -ArgumentList $AgentPort -ScriptBlock {
         param($port)
         # Server Manager and its Windows Admin Center prompt stay closed at sign-in.
         Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\ServerManager' -Name DoNotOpenServerManagerAtLogon -Value 1 -Type DWord
@@ -279,7 +282,7 @@ if (Stage 'Setup') {
         Set-ItemProperty $edge -Name AuthServerAllowlist -Value 'fs1,fs1.contoso.test' -Type String
         # The app: an Edge app window on the file agent's page. Nothing else is installed.
         $msedge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $msedge) { throw 'Microsoft Edge is not installed on CLIENT1.' }
+        if (-not $msedge) { throw 'Microsoft Edge is not installed on this PC.' }
         $ws = New-Object -ComObject WScript.Shell
         $lnk = $ws.CreateShortcut('C:\Users\Public\Desktop\Ask Contoso.lnk')
         $lnk.TargetPath = $msedge
@@ -311,11 +314,11 @@ if (Stage 'Setup') {
 
 # --- Checkpoint ---------------------------------------------------------------------------------------------------
 if (Stage 'Checkpoint') {
-    Say "Stage Checkpoint: shutting CLIENT1 down and saving its '$($L.Checkpoint)' ..." Cyan
-    Stop-Client
+    Say "Stage Checkpoint: shutting $($spec.Hostname) down and saving its '$($L.Checkpoint)' ..." Cyan
+    Stop-Client -Role $Role
     Get-VMDvdDrive -VMName $spec.Name | Set-VMDvdDrive -Path $null
     Get-VMSnapshot -VMName $spec.Name -ErrorAction SilentlyContinue | Remove-VMSnapshot      # CLIENT1's own, never DC1's or FS1's
     Checkpoint-VM -Name $spec.Name -SnapshotName $L.Checkpoint
     if ($startedDc) { Restore-Lab; Say 'DC1 is back at its "ready" (this script had started it).' }
-    Say ("CLIENT1 ready in {0} min: off, checkpoint '{1}'. Run it with the lab: Start-Lab; Start-Client (or ..\endpoint.ps1)." -f [int]((Get-Date) - $t0).TotalMinutes, $L.Checkpoint) Green
+    Say ("{2} ready in {0} min: off, checkpoint '{1}'. Run it with the lab: Start-Lab; Start-Client -Role {3} (or ..\endpoint.ps1, ..\demo.ps1)." -f [int]((Get-Date) - $t0).TotalMinutes, $L.Checkpoint, $spec.Hostname, $Role) Green
 }
