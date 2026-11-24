@@ -21,7 +21,8 @@
 param(
     [ValidateSet('T1', 'T2', 'T3', 'T4', 'T5', 'T6')][string]$Task = 'T3',
     [ValidateSet('CL', 'CL2', 'CL3')][string]$Role,
-    [double]$Speed = 1.0
+    [double]$Speed = 1.0,
+    [int]$Hold = 90                                  # seconds the ending stays on screen
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -59,7 +60,7 @@ $after = $summary.after
 $ending = if ($summary.outcome -eq 'found') { "Found it: $(Short $summary.path)," } else { 'Gave up,' }    # the PC adds "after <its clock>"
 $cfg = [ordered]@{
     title = 'THE OLD WAY: FILE EXPLORER ONLY'; who = "$($p.given) $($p.surname)`n$($p.title), first week"
-    server = $L.Vms.FS.Hostname; speed = $Speed; steps = @($steps); ending = $ending; min_search_real = 5
+    server = $L.Vms.FS.Hostname; speed = $Speed; steps = @($steps); ending = $ending; min_search_real = 5; hold = $Hold
     found = $(if ($summary.outcome -eq 'found' -and $viewable -contains [IO.Path]::GetExtension($summary.path).ToLower()) { "\\$($L.Vms.FS.Hostname)\$($summary.path)" } else { '' })
     after = "Ask Contoso, the same question: $([math]::Round([double]$after.seconds, 1)) s"
 }

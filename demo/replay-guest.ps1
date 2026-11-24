@@ -66,6 +66,8 @@ public static class ReplayWin {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowText(h, sb, 512); return sb.ToString(); }
     // A tap of Alt first: Windows lets a background process bring a window forward after a key event.
     public static void Focus(IntPtr h) { keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); SetForegroundWindow(h); }
     // Closes Explorer's message boxes ("Windows cannot access ...", "Cannot find ..."): what the person's click on Close does.
@@ -98,12 +100,14 @@ function Show-Search([string]$Path, [string]$Query) {
     for ($try = 1; $try -le 2; $try++) {          # if the keys went astray (focus moved after a message box), once more
         [ReplayWin]::Focus([IntPtr]$ew.HWND)
         Start-Sleep -Milliseconds 300
-        [Windows.Forms.SendKeys]::SendWait('^e')
-        Start-Sleep -Milliseconds 400
+        [Windows.Forms.SendKeys]::SendWait('^e')  # into the search box ...
+        Start-Sleep -Milliseconds 300
+        [Windows.Forms.SendKeys]::SendWait('^a')  # ... replacing whatever is in it, so a second try never doubles the words
         [Windows.Forms.SendKeys]::SendWait($typed)
         [Windows.Forms.SendKeys]::SendWait('{ENTER}')
-        Start-Sleep -Milliseconds 700
-        try { if ($ew.LocationURL -like 'search-ms:*' -or $ew.LocationName -like '*Search Results*') { return } } catch { return }
+        Start-Sleep -Milliseconds 1200
+        if ([ReplayWin]::Title([IntPtr]$ew.HWND) -like '*Search Results*') { return }      # Explorer's title says it searched
+        Write-ReplayLog "search for '$Query' not on screen yet; once more"
     }
 }
 
@@ -114,12 +118,25 @@ function Close-Viewer {
     Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*fileask-replay-viewer*' } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
+$replayLog = Join-Path $PSScriptRoot 'replay.log'
+function Write-ReplayLog([string]$Text) {   # never fatal: a log someone is reading must not stop the replay
+    try { [IO.File]::AppendAllText($replayLog, ("{0:HH:mm:ss.fff} {1}`r`n" -f (Get-Date), $Text)) } catch {}
+}
 function Show-File([string]$Unc) {
     Close-Viewer
     $url = ([uri]$Unc).AbsoluteUri
     $x = [int]($screen.Width * 0.38)
-    Start-Process $edge -ArgumentList "--user-data-dir=`"$viewerDir`"", '--no-first-run', "--window-position=$x,0",
-        "--window-size=$([int]($screen.Width * 0.62)),$($screen.Height - 10)", "--app=$url"
+    try {
+        $p = Start-Process $edge -PassThru -ArgumentList "--user-data-dir=`"$viewerDir`"", '--no-first-run', "--window-position=$x,0",
+            "--window-size=$([int]($screen.Width * 0.62)),$($screen.Height - 10)", "--app=$url"
+        Write-ReplayLog "viewer pid $($p.Id): $url"
+        # Windows keeps a new window behind the active one right after typing (foreground lock): bring it forward, as the
+        # person's double-click would have.
+        $deadline = (Get-Date).AddSeconds(6); $h = [IntPtr]::Zero
+        do { Start-Sleep -Milliseconds 200; $q = Get-Process -Id $p.Id -ErrorAction SilentlyContinue; if ($q) { $q.Refresh(); $h = $q.MainWindowHandle } }
+        until ($h -ne [IntPtr]::Zero -or (Get-Date) -gt $deadline)
+        if ($h -ne [IntPtr]::Zero) { [ReplayWin]::Focus($h) } else { Write-ReplayLog 'viewer window not found' }
+    } catch { Write-ReplayLog "viewer failed: $($_.Exception.Message) (edge='$edge')" }
 }
 
 # --- a clean start: no message boxes, viewers or Explorer windows left from before; then one Explorer window ---------
@@ -134,12 +151,14 @@ $ew.Left = 0; $ew.Top = 0; $ew.Width = [int]($screen.Width * 0.66); $ew.Height =
 
 # --- the steps -----------------------------------------------------------------------------------------------------
 $n = 0; $total = @($cfg.steps).Count
+trap { Write-ReplayLog "error at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"; break }
 Wait-Person 0 2                                     # a beat before the first step, off the clock
 foreach ($s in $cfg.steps) {
     $n++
     $count.Text = "step $n of $total"
     $step.Text = $s.caption
     $dialog = $false
+    Write-ReplayLog "step $n $($s.kind) ok=$($s.ok) viewable=$($s.viewable) $($s.path)"
     switch ($s.kind) {
         'open'   {
             Close-Viewer
@@ -173,7 +192,8 @@ $step.Text = $cfg.ending + ' after ' + $clock.Text + " of a person's time"
 $count.Text = $cfg.after
 Update-Clock
 $sw.Stop()
-$end = (Get-Date).AddSeconds(90)
+$end = (Get-Date).AddSeconds($(if ($cfg.hold) { [double]$cfg.hold } else { 90 }))
 while ((Get-Date) -lt $end -and $form.Visible) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
 Close-Viewer
+foreach ($w in @($shell.Windows())) { try { if ($w.FullName -like '*explorer.exe') { $w.Quit() } } catch {} }   # the desk as it was
 $form.Close()

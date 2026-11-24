@@ -18,3 +18,6 @@ eval/results/devrun-chain.sh
 
 # The new-employee runs: the page images the agent looked at are rebuilt by explore.py
 demo/newcomer/runs/*/view-*.png
+
+# The demo film: videos and stills made by demo/edit.py (large; regenerate them)
+demo/media/

@@ -26,7 +26,8 @@ param(
     [Parameter(ParameterSetName = 'Unrevoke')][string]$Unrevoke,   # the deny taken off again (Restore-Lab undoes it anyway)
     [Parameter(ParameterSetName = 'Run')][Parameter(ParameterSetName = 'Start')][string[]]$People = @('yousef.nasser', 'mike.turner', 'lina.saleh'),
     [Parameter(ParameterSetName = 'Run')][Parameter(ParameterSetName = 'Start')][string]$Model = 'gemma4:e4b-it-qat',
-    [ValidateSet(25, 50, 75, 100)][int]$Zoom = 50
+    [ValidateSet(25, 50, 75, 100)][int]$Zoom = 50,
+    [switch]$NoConsole                     # no screen windows on this PC (filming records inside the PCs: demo\film.ps1)
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'lab\lib\FileLab.psm1') -Force -DisableNameChecking
@@ -96,6 +97,26 @@ function Open-Consoles {
     Set-DemoLayout
 }
 
+# Windows Server blanks an idle screen after 10 minutes and asks for the password again (a secure screen saver). A demo
+# PC must stay signed in and visible: the display never sleeps, and the person's screen saver is off, set in their own
+# session (a scheduled task that runs as them, hidden).
+function Disable-ClientSleep([string]$Role, [string]$Sam) {
+    Invoke-Guest -Role $Role -Credential (Get-LabAdmin -Local -Role $Role) -ArgumentList "CONTOSO\$Sam" -ScriptBlock {
+        param($user)
+        powercfg /change monitor-timeout-ac 0; powercfg /change monitor-timeout-dc 0; powercfg /change standby-timeout-ac 0
+        New-Item -ItemType Directory -Force -Path C:\FileLab | Out-Null
+        Set-Content -LiteralPath C:\FileLab\nosaver.ps1 -Encoding ASCII -Value @'
+Add-Type -Name Spi -Namespace FileLab -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, System.IntPtr c, uint d);'
+[FileLab.Spi]::SystemParametersInfo(0x0011, 0, [System.IntPtr]::Zero, 3) | Out-Null
+'@
+        Set-Content -LiteralPath C:\FileLab\nosaver.vbs -Encoding ASCII -Value 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\FileLab\nosaver.ps1", 0, True'
+        $a = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument 'C:\FileLab\nosaver.vbs'
+        $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName 'fileask-nosaver' -Action $a -Principal $p -Force | Out-Null
+        Start-ScheduledTask -TaskName 'fileask-nosaver'
+    }
+}
+
 function Stop-Demo {
     Stop-Worker
     foreach ($r in $roles) { if (Get-LabVm $r) { Restore-Client -Role $r } }
@@ -152,7 +173,7 @@ function Start-Demo {
         $warm = @{ model = 'bge-m3'; input = @('warm up'); keep_alive = $env:FILEASK_KEEP_ALIVE } | ConvertTo-Json
         Invoke-RestMethod -Uri 'http://localhost:11434/api/embed' -Method Post -Body $warm -ContentType 'application/json' -TimeoutSec 120 | Out-Null
     } catch { Say "  (could not warm bge-m3: $($_.Exception.Message))" Yellow }
-    Open-Consoles
+    if (-not $NoConsole) { Open-Consoles }
     Say 'Signing the three people in ...' Cyan
     Start-Sleep -Seconds 8                      # keys typed while a screen window is still connecting can be lost
     for ($i = 0; $i -lt 3; $i++) { Send-ClientSignIn -Sam $People[$i] -Role $roles[$i]; Start-Sleep -Seconds 3 }
@@ -177,6 +198,7 @@ function Start-Demo {
             Start-Sleep -Seconds 3
         }
     }
+    foreach ($r in $roles) { Disable-ClientSleep -Role $r -Sam $People[[array]::IndexOf($roles, $r)] }
     Start-Sleep -Seconds 12                     # the desktop settles before Win+R
     for ($i = 0; $i -lt 3; $i++) { Send-ClientRun 'C:\Users\Public\Desktop\Ask Contoso.lnk' -Role $roles[$i] }
     Say ("Ready in {0:N0} s: {1} at CLIENT1, {2} at CLIENT2, {3} at CLIENT3, each in Ask Contoso." -f ((Get-Date) - $t0).TotalSeconds, $People[0], $People[1], $People[2]) Green

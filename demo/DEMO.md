@@ -87,6 +87,25 @@ Each badge has its own colour.
 - **The PCs** are Windows Server 2025 with the desktop, from the lab's evaluation ISO, standing in for Windows 11. In a company, a Group Policy would put Ask Contoso on every desktop. Here the build script does.
 - **Contoso, its people and its documents are made up.** The public documents come from open sources (`lab/manifest/sources.csv`).
 
+## Film it: the video, made by the PCs themselves
+
+```powershell
+.\demo.ps1 -Start -NoConsole      # the demo, without screen windows on this PC
+.\demo\film.ps1                   # about 10 minutes: the scenes play by themselves while each PC records its own screen
+python .\demo\edit.py             # about 5 minutes: the cut, the clips, the stills, the captions
+```
+
+- **What gets recorded:** each PC records its own screen with ffmpeg, inside the PC, in the signed-in person's session. Nothing on this PC's desktop is recorded.
+- **How the scenes play:** the questions are typed word by word on all three PCs at once, through Hyper-V's virtual keyboard. The before scenes are the replays.
+- **How the editor syncs the three PCs:** by the moment typing starts on each screen, not just by their clocks.
+- **What the editor makes:**
+  - three-screen shots, each person in their badge's colour;
+  - close-ups with a side panel saying what's happening;
+  - title cards and the numbers card;
+  - a caption file.
+- **Where it all goes:** `demo/media/`. The videos are not in git; run `edit.py` again to remake them.
+- **What to post:** `content/POST.md` is the LinkedIn post, `content/ARTICLE.md` the longer write-up, and `content/SCRIPT.md` the shot list with voice-over lines.
+
 ## Screenshots from the test run (2026-11-24)
 
 The PCs' own screens, at 1280×1024. Mike's answers were taken before contractors got their own colour.
