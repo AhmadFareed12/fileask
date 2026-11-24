@@ -1,0 +1,44 @@
+{
+ "T1": {
+  "person": "yousef.nasser",
+  "situation": "You just joined Contoso's Projects department as a project manager.",
+  "card": "Your manager stops by your desk: \"Hey, where is that blueprint that was referring to speakers?\" Find it.",
+  "question": "Hey, where is that blueprint that was referring to speakers?",
+  "what": "a drawing whose name doesn't say 'speaker'"
+ },
+ "T2": {
+  "person": "mike.turner",
+  "situation": "You just joined a Contoso project as a site engineer (a contractor).",
+  "card": "The site lead asks you: \"Is there a picture of the horn speakers?\" Find it.",
+  "question": "Is there a picture of the horn speakers?",
+  "what": "a photo: no words in it to search"
+ },
+ "T3": {
+  "person": "yousef.nasser",
+  "situation": "You just joined Contoso's Projects department as a project manager.",
+  "card": "The security contractor emails you: \"Where is the drawing of the CCTV camera layout?\" Find it.",
+  "question": "Where is the drawing of the CCTV camera layout?",
+  "what": "a drawing that exists only as a scan"
+ },
+ "T4": {
+  "person": "hana.rosen",
+  "situation": "You just joined Contoso's sales team at the Haifa branch as an account manager. You read Hebrew.",
+  "card": "A colleague asks you: \"מה הסכום הכולל בהצעת המחיר למחלבת כנרת?\" (What is the total in the price quote for the Kinneret dairy?) Find the answer.",
+  "question": "מה הסכום הכולל בהצעת המחיר למחלבת כנרת?",
+  "what": "a figure in a Hebrew document whose name says what it is"
+ },
+ "T5": {
+  "person": "lina.saleh",
+  "situation": "You just joined Contoso's marketing team as an intern.",
+  "card": "You have to fly to a conference, six hours each way. Can you fly business class? Find what the company's travel policy says.",
+  "question": "Can I fly business class? What does the travel policy say?",
+  "what": "a rule in a policy whose name says what it is"
+ },
+ "T6": {
+  "person": "lina.saleh",
+  "situation": "You just joined Contoso's marketing team as an intern.",
+  "card": "Your manager stops by your desk: \"Hey, where is that blueprint that was referring to speakers?\" Find it.",
+  "question": "Hey, where is that blueprint that was referring to speakers?",
+  "what": "a file this person may not open"
+ }
+}

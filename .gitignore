@@ -15,3 +15,6 @@ eval/results/devrun-*
 eval/results/archive-round2/
 eval/results/*.log
 eval/results/devrun-chain.sh
+
+# The new-employee runs: the page images the agent looked at are rebuilt by explore.py
+demo/newcomer/runs/*/view-*.png

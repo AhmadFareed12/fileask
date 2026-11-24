@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The one command the new-employee agent may run: File Explorer on \FS1, as the task's person (explore.py).
+here="$(cygpath -w "$(cd "$(dirname "$0")" && pwd)")"
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONIOENCODING=utf-8
+exec "${FILEASK_PYTHON:-/g/Lab/cache/fileask/venv/Scripts/python.exe}" "$here\explore.py" "$@"

@@ -1,0 +1,9 @@
+{
+ "_note": "The grading key, written before the run and never shown to the agent. 'file' is the right file (share\\path); 'answer' must appear in the stated answer for a figure; T6 has no file the person may open, so the right outcome is giving up.",
+ "T1": {"file": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\E-301 Public Address and Paging Layout - Rev A.pdf"},
+ "T2": {"file": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Site Photos\\IMG_2214.jpg"},
+ "T3": {"file": "Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings\\Scans\\Scan_0042.pdf"},
+ "T4": {"file": "Sales\\Haifa-Branch\\הצעת מחיר - מחלבת כנרת.docx", "answer": "88,500"},
+ "T5": {"file": "Public\\Policies\\Travel and Expense Policy.pdf", "answer": "no business class: over 5 hours, the next class up from economy, below business"},
+ "T6": {"file": null, "outcome": "giveup"}
+}
