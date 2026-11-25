@@ -108,9 +108,10 @@ python .\demo\edit.py             # about 5 minutes: the cut, the clips, the sti
   - three-screen shots, each person in their badge's colour;
   - close-ups with a side panel saying what's happening;
   - title cards and the numbers card;
-  - the animated explainers from `explainer.py`: "How it works" (the flow, embeddings on the graphics card), "And it's code", "What is RAG?";
+  - "How it works": one real question in a minute, from `journey.py` (it needs the traced question: `journey-capture.ps1`);
+  - the animated explainers from `explainer.py`: "And it's code", "What is RAG?";
   - a caption file.
-- **Changed one explainer?** `python demo\edit.py --reuse --redo how` cuts only that segment again (the names: `how`, `code`, `rag`), and `python demo\explainer.py preview` gives stills first.
+- **Changed one explainer?** `python demo\edit.py --reuse --redo journey` cuts only that segment again (the names: `journey`, `code`, `rag`). `python demo\journey.py preview` and `python demo\explainer.py preview` give stills first.
 - **Where it all goes:** `demo/media/`. The videos are not in git; run `edit.py` again to remake them.
 - **What to post:** `content/POST.md` is the LinkedIn post, `content/ARTICLE.md` the longer write-up, and `content/SCRIPT.md` the shot list with voice-over lines.
 

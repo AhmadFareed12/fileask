@@ -504,18 +504,27 @@ def scene_permissions(d, cap, u, ctx):
     text_at(d, (1012, 772), f"{ms_fmt(cap.T.get('permissions_s', 0) * 1000)} on FS1", 20, 'semi', mix(TEAL, a, PANEL))
 
 
-def gpu_trip(d, cap, u, kind, label_out, label_back, t_drop, t_out, t_gpu, t_back, t_home, col_back=TEAL):
-    """A job: into the queue, out on the GPU box's waiting request, done, back signed. Returns the drawing state."""
+GPU_AT = (GPU[0] + GPU[2] // 2, GPU[1] - 36)          # a job waiting at the GPU box: just above it, clear of the panel
+GPU_PATH = [QC, (FS_R[0], LY), (GPU_L[0] - 22, LY), (GPU_L[0] - 22, GPU_AT[1]), GPU_AT]
+
+
+def gpu_trip(d, cap, u, kind, label_out, label_back, t_drop, t_out, t_gpu, t_back, t_home, col_back=TEAL, mid=None):
+    """A job: into the queue, out on the GPU box's waiting request, done, back signed. mid: (text, sub) for what the
+    job becomes on the GPU box while it is worked on."""
     if t_drop <= u < t_out:
         p = ease(u, t_drop, t_out - t_drop - 0.05)
         card(d, label_out, (lerp(WORK[0], QC[0], p), lerp(WORK[1], QC[1], p)), ACCENT)
     elif t_out <= u < t_gpu:
-        card(d, label_out, along([QC, (FS_R[0], LY), GPU_L, (GPU[0] + GPU[2] // 2, LY)], ease(u, t_out, t_gpu - t_out - 0.05)), ACCENT)
+        card(d, label_out, along(GPU_PATH, ease(u, t_out, t_gpu - t_out - 0.05)), ACCENT)
     elif t_gpu <= u < t_back:
-        card(d, label_out if u < (t_gpu + t_back) / 2 else label_back, (GPU[0] + GPU[2] // 2, GPU[1] + GPU[3] + 36),
-             ACCENT if u < (t_gpu + t_back) / 2 else col_back)
+        if mid and t_gpu + 0.5 <= u < t_back - 0.5:
+            card(d, mid[0], GPU_AT, ACCENT, sub=mid[1])
+        elif (mid and u < t_gpu + 0.5) or (not mid and u < (t_gpu + t_back) / 2):
+            card(d, label_out, GPU_AT, ACCENT)
+        else:
+            card(d, label_back, GPU_AT, col_back)
     elif t_back <= u < t_home:
-        card(d, label_back, along([(GPU[0] + GPU[2] // 2, LY), GPU_L, FS_R, WORK], ease(u, t_back, t_home - t_back - 0.05)), col_back,
+        card(d, label_back, along(list(reversed(GPU_PATH[1:])) + [WORK], ease(u, t_back, t_home - t_back - 0.05)), col_back,
              sub='signed (HMAC)')
     elif u >= t_home:
         card(d, label_back, WORK, col_back)
@@ -650,10 +659,8 @@ def scene_reader(d, cap, u, ctx):
     draw_map(d, MapState(lit=('gpu',) if gpu_on else ('fs',), model='answer' if gpu_on else None, held=1, poll=1, queue=1, t=u), cap)
     if u < 3.0:
         card(d, 'the question + 5 passages', WORK, ACCENT, a=ease(u, 0.6), sub='job: answer')
-    gpu_trip(d, cap, u, 'answer', 'the question + 5 passages', 'JSON answer', 3.0, 4.6, 6.0, 12.6, 14.4, col_back=GREEN)
-    if 6.6 <= u < 12.0:                            # the worker builds the prompt from the code, there
-        card(d, 'rules + P1-P5 + question', (GPU[0] + GPU[2] // 2, GPU[1] - 34), ACCENT, a=ease(u, 6.6, 0.4) * (1 - ease(u, 11.6, 0.4)),
-             sub='the prompt, built here')
+    gpu_trip(d, cap, u, 'answer', 'the question + 5 passages', 'JSON answer', 3.0, 4.6, 6.0, 12.6, 14.4, col_back=GREEN,
+             mid=('rules + P1-P5 + question', 'the prompt, built here'))     # the worker builds it from the code, there
     inspector(d)
     ans = cap.d.get('answer') or {}
     system = (ans.get('prompt') or {}).get('system', '')
@@ -1104,7 +1111,7 @@ SOCIAL_CAPS = {
 }
 SHORT = [('machines', 6.0), ('permissions', 6.0), ('waits', 15.0), ('rerank', 7.0), ('reader', 12.0), ('answer', 7.0)]
 SHORT_CAPS = {'en': {
-    'machines': [(0, 'How it works: four machines, all the company\'s own. The files never leave the file server.')],
+    'machines': [(0, "How it works: four machines, all the company's own. During a question, the files never leave the file server.")],
     'permissions': [(0, 'Yousef asks, signed in with Windows. First, his permissions decide what he may open: 213 of 503 files.')],
     'waits': [(0, 'His request waits on the file server. The GPU worker opens no port: its own request waits there for work, '
                   'picks up the job, and sends 1,024 numbers back, signed.')],

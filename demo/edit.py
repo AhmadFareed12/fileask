@@ -243,7 +243,7 @@ def main():
     plan.append(('intro', 'card', dict(title='Ask Contoso', dur=4.5,
                  sub="Ask the company's file server in plain words, and get answers only from files you're allowed to open.",
                  foot='A prototype. Everything runs on one PC: local models, no cloud, no API keys. Contoso is fictional.')))
-    plan.append(('how', 'anim', dict(fn='flow')))
+    plan.append(('journey', 'anim', dict(fn='short', mod='journey')))   # one real question, in a minute (demo/journey.py)
     plan.append(('code', 'anim', dict(fn='code')))
     plan.append(('demo', 'card', dict(title='The demo', dur=3.5,
                  sub='Three real Windows PCs in a test company, each signed in as a different employee, asking the same file server.')))
@@ -302,7 +302,12 @@ def main():
             meta = json.loads(side.read_text(encoding='utf-8'))
             dur, text = meta['dur'], meta['text']
         elif kind == 'anim':
-            dur, text = getattr(explainer, s['fn'])(mp4)
+            if s.get('mod') == 'journey':
+                import journey                     # drawn from the traced question (<cache>/journey)
+                mod = journey
+            else:
+                mod = explainer
+            dur, text = getattr(mod, s['fn'])(mp4)
         elif kind == 'card':
             card(png, s['title'], s.get('sub', ''), s.get('lines', ()), s.get('foot', ''))
             dur = s['dur']
@@ -346,7 +351,7 @@ def main():
     join([p[0] for p in plan], out / 'ask-contoso-demo.mp4')
     join(['intro', 'badges', 'speakers', 'lina', 'outro'], out / 'clip-same-question.mp4')
     join(['old-way', 't3-explorer', 't3-ask', 'numbers'], out / 'clip-before-after.mp4')
-    join(['how', 'code', 'rag', 'outro'], out / 'clip-how-it-works.mp4')
+    join(['journey', 'code', 'rag', 'outro'], out / 'clip-how-it-works.mp4')
     (out / 'ask-contoso-demo.srt').write_text(
         ''.join(f'{i}\n{srt_time(a_)} --> {srt_time(b_)}\n{txt}\n\n' for i, (a_, b_, txt) in enumerate(srt, 1)), encoding='utf-8')
 
