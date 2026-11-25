@@ -114,6 +114,34 @@ python .\demo\edit.py             # about 5 minutes: the cut, the clips, the sti
 - **Where it all goes:** `demo/media/`. The videos are not in git; run `edit.py` again to remake them.
 - **What to post:** `content/POST.md` is the LinkedIn post, `content/ARTICLE.md` the longer write-up, and `content/SCRIPT.md` the shot list with voice-over lines.
 
+## The journey films: one real question, step by step
+
+Diagrams of one question's trip from the PC to the models and back, drawn from a trace the file agent records:
+- how the request is held open on FS1 while the GPU worker's own waiting request carries the jobs;
+- the real headers, token, rankings, prompt and JSON.
+
+```powershell
+.\demo.ps1 -Start -NoConsole
+.\demo\journey-capture.ps1        # about 4 minutes: Yousef's and Lina's questions, traced
+.\demo.ps1 -Stop
+python .\demo\journey.py preview  # one still per scene: demo\media\journey-preview
+python .\demo\journey.py render   # the films: demo\media\journey*.mp4, social*.mp4, indexing.mp4, reader.mp4
+```
+
+**The trace switch.**
+- It is off unless `C:\fileask\logs\trace-on` exists on FS1. The capture creates it and takes it away again.
+- A traced question writes `trace-<time>-<person>.json` next to the agent's log, after the reply has gone out.
+- **What it holds:**
+  - the sign-in steps, with the Kerberos token cut short;
+  - the person's groups;
+  - the search's two rankings;
+  - the reranker's scores;
+  - the live check;
+  - the prompt the worker built and the model's raw JSON;
+  - every GPU job's timestamps.
+- **Getting a fresh connection:** the capture restarts the agent first, so Yousef's question arrives on a new connection and the trace shows the whole sign-in: the 401, then the ticket.
+- **Avoiding a slow moment on the card:** two warm-up questions on CLIENT2 bring every model back onto the shared graphics card. If the traced question still took over 2.2 s on the server, it is asked again.
+
 ## Screenshots from the test run (2026-11-24)
 
 The PCs' own screens, at 1280×1024. Mike's answers were taken before contractors got their own colour.

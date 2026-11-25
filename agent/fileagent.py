@@ -61,6 +61,7 @@ def log(kind, **kw):
     with LOG_LOCK:
         with open(Path(CFG['logs']) / 'agent.jsonl', 'a', encoding='utf-8') as fh:
             fh.write(line + '\n')
+    return line
 
 
 # --- the GPU box: jobs it pulls ----------------------------------------------------------------------------------
@@ -93,7 +94,8 @@ class Jobs:
         wait = rec['t_back'] - rec['t_enq']
         compute = float(res.get('compute_s', 0.0))
         return res['result'], {'kind': kind, 'wait_s': wait, 'compute_s': compute, 'overhead_s': max(0.0, wait - compute),
-                               'queued_s': rec.get('t_sent', rec['t_back']) - rec['t_enq']}
+                               'queued_s': rec.get('t_sent', rec['t_back']) - rec['t_enq'],
+                               't_enq': rec['t_enq'], 't_sent': rec.get('t_sent', rec['t_back']), 't_back': rec['t_back']}
 
     def next(self, wait):
         deadline = time.perf_counter() + wait
@@ -129,22 +131,44 @@ def _note(timing):
         _TL.jobs.append(timing)
 
 
+def _trace():
+    """The current question's trace (a dict) while one is being recorded, else None."""
+    return getattr(_TL, 'trace', None)
+
+
 def remote_embed(texts, model='bge-m3', batch=24):
     import numpy as np
     res, t = JOBS.run('embed', {'texts': list(texts), 'model': model}, timeout=60)
     _note(t)
+    tr = _trace()
+    if tr is not None and 'embed' not in tr:
+        tr['embed'] = {'texts': list(texts), 'model': model, 'dims': len(res[0]) if res else 0,
+                       'first': [round(float(x), 4) for x in (res[0][:8] if res else [])], 'job': t}
+        tr['_qvec'] = res[0] if res else None
     return np.asarray(res, dtype=np.float32)
 
 
 def remote_rerank(which, query, texts):
     res, t = JOBS.run('rerank', {'which': which, 'query': query, 'texts': list(texts)}, timeout=60)
     _note(t)
+    tr = _trace()
+    if tr is not None:
+        tr['rerank'] = {'model': which, 'texts': list(texts), 'scores': [round(float(x), 4) for x in res], 'job': t}
     return [float(x) for x in res]
 
 
 def remote_answer(question, hits, model, mode):
-    res, t = JOBS.run('answer', {'question': question, 'hits': hits, 'model': model, 'mode': mode, 'style': 'v2'}, timeout=900)
+    tr = _trace()
+    payload = {'question': question, 'hits': hits, 'model': model, 'mode': mode, 'style': 'v2'}
+    if tr is not None:
+        payload['trace'] = True                # the worker sends back the prompt it built and the model's raw JSON
+    res, t = JOBS.run('answer', payload, timeout=900)
     _note(t)
+    if tr is not None:
+        tr['answer'] = {k: res.get(k) for k in ('prompt', 'raw_json', 'found', 'answer', 'cite', 'stats')}
+        tr['answer']['job'] = t
+        tr['answer']['passages_sent'] = [{'id': f'P{i}', 'file': h['file'], 'loc': h['loc'], 'page': h['page'],
+                                          'type': h.get('type', '')} for i, h in enumerate(hits, 1)]
     return res
 
 
@@ -247,7 +271,8 @@ def live_check(ident, hits):
     return kept, [(f, why) for f, why in verdict.items()]
 
 
-def ask(ident, question, model, signin):
+def ask(ident, question, model, signin, tr=None):
+    """tr: a dict to record the question's journey in (see write_trace), or None."""
     s = STATE['searcher']
     T = {'signin_s': signin.get('s', 0.0)}
     t0 = time.perf_counter()
@@ -257,20 +282,29 @@ def ask(ident, question, model, signin):
     T['permissions_s'] = time.perf_counter() - t0
     mode = mode_of(question)
     _TL.jobs = []
+    _TL.trace = tr
+    clock = {'permissions': (t0, t0 + T['permissions_s'])}
     try:
         t1 = time.perf_counter()
         hits = s.search(ident.key, question, mode, 'rerank-bge', k=5)
         search_wall = time.perf_counter() - t1
+        clock['search'] = (t1, t1 + search_wall)
         search_jobs = list(_TL.jobs)
         t2 = time.perf_counter()
         kept, dropped = live_check(ident, hits)
         T['live_check_s'] = time.perf_counter() - t2
+        clock['live_check'] = (t2, t2 + T['live_check_s'])
         t3 = time.perf_counter()
         r = remote_answer(question, kept, model, mode)
         answer_wall = time.perf_counter() - t3
+        clock['answer'] = (t3, t3 + answer_wall)
         jobs = list(_TL.jobs)
     finally:
         _TL.jobs = None
+        _TL.trace = None
+    if tr is not None:
+        tr.update(clock=clock, mode=mode, hits=hits, kept=[h['file'] for h in kept], refused=dropped,
+                  checked=list(dict.fromkeys(h['file'] for h in hits)))
     by = collections.defaultdict(float)
     for j in jobs:
         by[j['kind'] + '_compute'] += j['compute_s']
@@ -298,9 +332,119 @@ def ask(ident, question, model, signin):
                                       'score': h['score']} for h in hits],
                         'refused_live': [{'file': f, 'name': f.split('\\')[-1], 'why': why} for f, why in dropped],
                         'live': True}}
-    log('ask', user=ident.name, package=signin.get('package'), question=question, model=model, found=out['found'],
-        cited=[c['file'] for c in cited], refused_live=[f for f, _ in dropped], timings=T)
+    line = log('ask', user=ident.name, package=signin.get('package'), question=question, model=model, found=out['found'],
+               cited=[c['file'] for c in cited], refused_live=[f for f, _ in dropped], timings=T)
+    if tr is not None:
+        tr['log_line'] = line
     return out
+
+
+# --- the trace: one question's journey, step by step, for the explainer film -------------------------------------
+# Off unless <logs>\trace-on exists (demo\journey-capture.ps1 creates it and takes it away again). Each question asked
+# meanwhile writes <logs>\trace-<time>-<person>.json: the requests as they arrived (sign-in tokens cut short), the
+# person's groups, what they may open, the search's rankings, the reranker's scores, the live check, the prompt the
+# reader got and its raw JSON, every GPU job's timestamps, and the reply. Written after the reply has gone out, so
+# recording costs the person nothing; the extras (group names, the two rankings) are worked out then too.
+def tracing():
+    return (Path(CFG['logs']) / 'trace-on').exists()
+
+
+def _short(v, keep=24):
+    v = str(v)
+    return v if len(v) <= keep + 12 else f'{v[:keep]}… ({len(v):,} characters)'
+
+
+def headers_seen(h):
+    out = {}
+    for k, v in h.items():
+        if k.lower() in ('authorization', 'www-authenticate'):
+            scheme, _, tok = v.partition(' ')
+            v = scheme + (' ' + _short(tok) if tok.strip() else '')
+        out[k] = v
+    return out
+
+
+def sid_names(sids):
+    """The token's SIDs with their names (one PowerShell call, outside the question's time)."""
+    ok = [x for x in sids if re.fullmatch(r'S-1-[0-9-]+', x)]
+    ps = ("$o = foreach ($s in @(" + ','.join(f"'{x}'" for x in ok) + ")) { try { $n = ([Security.Principal.SecurityIdentifier]$s)"
+          ".Translate([Security.Principal.NTAccount]).Value } catch { $n = '' }; [pscustomobject]@{ sid = $s; name = $n } }; "
+          "@($o) | ConvertTo-Json -Compress")
+    try:
+        out = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', ps], capture_output=True,
+                             text=True, timeout=60).stdout.strip()
+        got = json.loads(out) if out else []
+        return got if isinstance(got, list) else [got]
+    except Exception as ex:
+        return [{'sid': x, 'name': '', 'error': str(ex)} for x in ok]
+
+
+def rankings(person, question, qvec, top=200):
+    """The search's two rankings and their fusion, worked out again from the question's own numbers, as
+    fileask.search does it ('what' questions); checked against the candidates the reranker really got."""
+    import numpy as np
+    from fileask.search import RRF_K
+    s = STATE['searcher']
+    kinds = {'unit'}
+    bm = s._bm25(person, question, kinds)[:top]
+    idx, _, _ = s.allowed(person)
+    idx = np.array([i for i in idx if s.chunks[i]['kind'] in kinds], dtype=np.int64)
+    sims = s.vectors[idx] @ np.asarray(qvec, dtype=np.float32)
+    order = np.argsort(-sims)[:top]
+    de = [(int(idx[j]), float(sims[j])) for j in order]
+    fused = collections.defaultdict(float)
+    for ranking in (bm, de):
+        for r, (i, _) in enumerate(ranking):
+            fused[i] += 1.0 / (RRF_K + r + 1)
+    hy = sorted(fused.items(), key=lambda x: -x[1])
+    return bm, de, hy, len(idx)
+
+
+def write_trace(tr, h, ident, question, out, t_req, t_sent):
+    s = STATE['searcher']
+    rel = lambda t: None if t is None else round((t - t_req) * 1000, 2)
+    jobs = []
+    for key in ('embed', 'rerank', 'answer'):
+        j = (tr.get(key) or {}).get('job')
+        if j:
+            jobs.append({'kind': j['kind'], 'queued_ms': rel(j['t_enq']), 'sent_ms': rel(j['t_sent']), 'back_ms': rel(j['t_back']),
+                         'gpu_ms': round(j['compute_s'] * 1000, 2), 'wait_ms': round(j['wait_s'] * 1000, 2),
+                         'queue_network_ms': round(j['overhead_s'] * 1000, 2)})
+    for key in ('embed', 'rerank', 'answer'):
+        (tr.get(key) or {}).pop('job', None)
+    doc = {'made': time.strftime('%Y-%m-%d %H:%M:%S'), 'question': question, 'user': ident.name, 'package': ident.package,
+           'client': h.client_address[0], 'card': directory_card(ident.sam),
+           'connection': [dict({k: v for k, v in e.items() if k != 't'}, t_ms=rel(e['t'])) for e in list(getattr(h, 'exchange', []))],
+           'request': {'line': h.requestline, 'headers': headers_seen(h.headers), 'body': tr.get('body')},
+           'token': sid_names(ident.sids),
+           'permissions': {'can_open': out['pipeline']['can_open'], 'of_files': out['pipeline']['of_files'],
+                           'by_share': collections.Counter(k.split('\\', 1)[0] for k in s.readable[ident.key]).most_common()},
+           'steps_ms': {k: [rel(a), rel(b)] for k, (a, b) in tr.get('clock', {}).items()},
+           'jobs': jobs, 'mode': tr.get('mode'), 'embed': tr.get('embed')}
+    texts = {c['text']: i for i, c in enumerate(s.chunks)}
+    rr = tr.get('rerank') or {}
+    cand = [texts.get(t, -1) for t in rr.get('texts', [])]
+    row = lambda i: {'chunk': i, 'file': s.chunks[i]['file'], 'loc': s.chunks[i]['loc'], 'page': s.chunks[i]['page'],
+                     'type': s.chunks[i].get('type', '')} if i >= 0 else {'chunk': -1}
+    if tr.get('_qvec') is not None and tr.get('mode') == 'what':
+        bm, de, hy, n = rankings(ident.key, question, tr['_qvec'])
+        bpos = {i: r for r, (i, _) in enumerate(bm)}
+        dpos = {i: r for r, (i, _) in enumerate(de)}
+        doc['search'] = {'passages_searched': n, 'passages_total': sum(1 for c in s.chunks if c['kind'] == 'unit'),
+                         'bm25_top': [dict(row(i), score=round(float(v), 3)) for i, v in bm[:10]],
+                         'dense_top': [dict(row(i), score=round(float(v), 4)) for i, v in de[:10]],
+                         'fused_top': [dict(row(i), score=round(float(v), 5), bm25_rank=bpos.get(i), dense_rank=dpos.get(i)) for i, v in hy[:30]],
+                         'fused_matches_reranker_input': [i for i, _ in hy[:len(cand)]] == cand}
+    doc['rerank'] = {'model': rr.get('model'), 'candidates': [dict(row(i), score=sc) for i, sc in zip(cand, rr.get('scores', []))]}
+    doc['hits'] = tr.get('hits')
+    doc['live_check'] = {'checked': tr.get('checked'), 'kept': tr.get('kept'), 'refused': tr.get('refused')}
+    doc['answer'] = tr.get('answer')
+    doc['reply'] = out
+    doc['reply_sent_ms'] = rel(t_sent)
+    doc['log_line'] = tr.get('log_line')
+    name = f"trace-{time.strftime('%Y%m%d-%H%M%S')}-{ident.sam}.json"
+    (Path(CFG['logs']) / name).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
+    log('trace', user=ident.name, file=name)
 
 
 def preview(ident, file_key, page):
@@ -368,6 +512,13 @@ class Handler(BaseHTTPRequestHandler):
         self.ident = None
         self.ctx = None
         self.t_challenge = None
+        self.exchange = []                  # this connection's sign-in steps, while a trace is being recorded
+
+    def seen(self, reply, reply_headers=None, **kw):
+        """Notes a sign-in step on this connection for the trace (only while one is being recorded)."""
+        if tracing():
+            self.exchange = (self.exchange + [dict(t=time.perf_counter(), request=self.requestline, headers=headers_seen(self.headers),
+                                                   reply=reply, reply_headers=headers_seen(reply_headers or {}), **kw)])[-6:]
 
     def finish(self):
         try:
@@ -403,8 +554,10 @@ class Handler(BaseHTTPRequestHandler):
         scheme, _, b64 = h.partition(' ')
         if scheme.lower() not in ('negotiate', 'ntlm') or not b64.strip():
             if self.ident:                                   # this connection signed in already
+                self.seen('signed in already, on this connection', user=self.ident.name)
                 return self.ident, {'s': 0.0, 'package': self.ident.package, 'legs': 0, 'reused': True}, {}
             self.t_challenge = now
+            self.seen('401 Unauthorized', {'WWW-Authenticate': 'Negotiate'})
             self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate'})
             return None, None, None
         if self.ctx is None:
@@ -421,6 +574,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate'})
             return None, None, None
         if status == 'continue':                            # NTLM's challenge: same connection, next leg
+            self.seen('401 Unauthorized (NTLM challenge)', {'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()})
             self.send(401, UNAUTH_PAGE, 'text/html; charset=utf-8', {'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()})
             return None, None, None
         ident = self.ctx.identity()
@@ -432,8 +586,10 @@ class Handler(BaseHTTPRequestHandler):
         self.ident = ident
         signin = {'s': time.perf_counter() - self.t_challenge, 'package': ident.package, 'legs': legs, 'reused': False}
         self.t_challenge = None
-        log('signin', user=ident.name, package=ident.package, legs=legs, s=round(signin['s'], 4), client=self.client_address[0])
-        return ident, signin, ({'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()} if out else {})
+        line = log('signin', user=ident.name, package=ident.package, legs=legs, s=round(signin['s'], 4), client=self.client_address[0])
+        mutual = {'WWW-Authenticate': 'Negotiate ' + base64.b64encode(out).decode()} if out else {}
+        self.seen('accepted', mutual, user=ident.name, package=ident.package, legs=legs, log_line=line)
+        return ident, signin, mutual
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -485,15 +641,23 @@ class Handler(BaseHTTPRequestHandler):
         if not STATE['ready']:
             return self.send(503, {'error': 'still loading, try again in a few seconds'}, extra=mutual)
         t_req = time.perf_counter() - signin.get('s', 0.0)
+        tr = {'body': data.decode('utf-8', 'replace')} if tracing() else None
         try:
             req = json.loads(data or b'{}')
             question = (req.get('question') or '').strip()[:1000]
             model = req.get('model') if req.get('model') in [m['id'] for m in MODELS] else MODELS[0]['id']
             if not question:
                 return self.send(400, {'error': 'ask a question'}, extra=mutual)
-            out = ask(ident, question, model, signin)
+            out = ask(ident, question, model, signin, tr)
             out['timings']['server_total_s'] = round(time.perf_counter() - t_req, 4)
-            return self.send(200, out, extra=mutual)
+            self.send(200, out, extra=mutual)
+            if tr is not None:                               # after the reply: the trace costs the person nothing
+                t_sent = time.perf_counter()
+                try:
+                    write_trace(tr, self, ident, question, out, t_req, t_sent)
+                except Exception as ex:
+                    log('trace-failed', error=f'{type(ex).__name__}: {ex}', trace=traceback.format_exc()[-2000:])
+            return
         except Exception as ex:
             log('error', user=ident.name, error=f'{type(ex).__name__}: {ex}', trace=traceback.format_exc()[-2000:])
             return self.send(500, {'error': f'{type(ex).__name__}: {ex}'}, extra=mutual)

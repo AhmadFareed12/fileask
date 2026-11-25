@@ -611,13 +611,15 @@ def passages_block(hits, max_chars=1700, strip=False, report=None):
     return '\n\n'.join(out)
 
 
-def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeout=600, options=None, style='v2'):
+def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeout=600, options=None, style='v2',
+           keep_prompt=False):
     """style 'v1': the dev-set answer step (strict found/not found). 'v2': partial answers count, a fixed not-found sentence in
     the asker's language, and instructions addressed to an AI cut out of the passages. 'v3': v2 with the round-3 filter
     (roles told from an AI, instructions to whoever answers cut whoever they address), the output guard, and the v3 prompt
     (not adopted: third frozen set). 'v4': v2's prompt with v3's filter and guard, fixed after the third set.
     The result keeps the model's own text ('model_answer'), the text after the guard and before links are stripped
-    ('raw_answer'), and what is shown ('answer')."""
+    ('raw_answer'), and what is shown ('answer'). keep_prompt: also the exact prompt ('prompt': system and user) and the
+    model's JSON as it came back ('raw_json'), for a trace."""
     ids = [f'P{i}' for i in range(1, len(hits) + 1)]
     schema = {'type': 'object', 'properties': {
         'found': {'type': 'boolean'},
@@ -673,4 +675,7 @@ def answer(question, hits, model, mode='what', think=False, num_ctx=8192, timeou
     out['cited'] = cited
     out['stats'] = {'model': model, 'wall_s': round(wall, 2), 'prompt_tokens': j.get('prompt_eval_count'), 'answer_tokens': j.get('eval_count'),
                     'prompt_s': round(j.get('prompt_eval_duration', 0) / 1e9, 2), 'gen_s': round(j.get('eval_duration', 0) / 1e9, 2)}
+    if keep_prompt:
+        out['prompt'] = {'system': system, 'user': user}
+        out['raw_json'] = raw
     return out

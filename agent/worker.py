@@ -96,7 +96,8 @@ def run(job):
         return rerank_scores(p['which'], p['query'], p['texts'])
     if job['kind'] == 'answer':
         from fileask.answer import answer
-        return answer(p['question'], p['hits'], p['model'], p['mode'], timeout=900, style=p.get('style', 'v2'))
+        return answer(p['question'], p['hits'], p['model'], p['mode'], timeout=900, style=p.get('style', 'v2'),
+                      keep_prompt=bool(p.get('trace')))       # a traced question: the prompt and the raw JSON go back too
     raise ValueError(f"unknown job kind {job['kind']!r}")
 
 
