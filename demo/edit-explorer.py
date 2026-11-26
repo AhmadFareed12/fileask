@@ -137,6 +137,8 @@ def place(im, frame, area, border, box):
 
 def box_at(seg, tau):
     """The crop to show at tau: the search box, then the pull-back to the whole window."""
+    if seg.get('fixed_box'):                           # a held frame with its own push in (the scan opened)
+        return seg['fixed_box']
     z = seg.get('zoom')
     if z is None:
         return FULL
@@ -190,6 +192,7 @@ def grab(ts, t):
     return Image.frombytes('RGB', (1280, 976), p.stdout[:1280 * 976 * 3])
 
 
+PDF_FOCUS = (100, 160, 880, 755)                       # the drawing itself in Edge's PDF viewer (1280:976 aspect), for the push in
 TYPED_CROP = (955, 36, 1270, 76)                       # Explorer's search box with the words, maximized window
 FOUND_CROP = (205, 134, 705, 214)                      # the first result: its name, a line of its text, its path
 
@@ -314,6 +317,14 @@ def intro_overlay(frame, seg, u, hold):
     return Image.alpha_composite(frame.convert('RGBA'), layer).convert('RGB')
 
 
+def still_frames(stills):
+    """The frames of a shot built from held pictures: each held for its seconds, its crop pushed from one box to the other."""
+    for im, secs, (b0, b1) in stills:
+        for j in range(int(round(secs * FPS))):
+            p = ease(j / FPS, 0.2, max(0.1, secs - 0.4)) if b0 != b1 else 0.0
+            yield im, tuple(b0[k] + (b1[k] - b0[k]) * p for k in range(4))
+
+
 def label_overlay(im, seg, u, hold, area):
     """Where we are, said on the picture: a label in the window's empty corner, through the hold and into the first second."""
     a = min(ease(u, 0.1, 0.3), 1 - ease(u, hold + 0.6, 0.35))
@@ -398,6 +409,11 @@ def plan(film):
     t = y.at('open', 'open-first')
     seg('open', 'CL', t - 0.6, 5.5, 'A real file', 'Double-click, and the scan opens: the camera layout, with no words in it that a name search could find.',
         'A real file. It opens.')
+    # The recorder in the PC stalled for almost four seconds while Edge drew the PDF (a gap in the recording's own timestamps), so
+    # the live footage holds an empty viewer and shows the drawing only at the end. The long cut builds the shot from two held
+    # frames instead: the result, then the drawn PDF with a slow push in to the drawing itself.
+    S[-1]['open_stills'] = [(grab(film / 'raw' / 'CL.ts', t + 0.5), 0.5, (FULL, FULL)),
+                            (grab(film / 'raw' / 'CL.ts', t + 6.5), 5.0, (FULL, PDF_FOCUS))]
     t = l.at('connector', 'search')
     seg('lina', 'CL3', t - 0.8, 8.5, 'Only what you may open',
         'Lina, an intern, types the same words. Explorer’s own answer: "No items match your search." The drawing is not hers to see.',
@@ -415,7 +431,7 @@ def render(path, size, items):
     """items: ('card', seconds, draw(tau)) or ('clip', seg, compose). Returns the captions for the .srt and a still per item."""
     p = subprocess.Popen([FF, '-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{size[0]}x{size[1]}',
                           '-r', str(FPS), '-i', '-'] + ENC + [str(path)], stdin=subprocess.PIPE)
-    srt, t0, stills = [], 0.0, []
+    srt, t0, stills_out = [], 0.0, []
     for kind, a, b in items:
         if kind == 'callout':                      # a held frame with the feature marked: drawn like a card, captioned like a clip
             dur, (seg, draw) = a, b
@@ -428,7 +444,7 @@ def render(path, size, items):
                     im = Image.blend(Image.new('RGB', size, BG), im, max(0.0, fade))
                 p.stdin.write(im.tobytes())
                 if i == int(n * 0.85):
-                    stills.append(im)
+                    stills_out.append(im)
         elif kind == 'card':
             dur, draw, caption = a, b, None
             n = int(round(dur * FPS))
@@ -439,20 +455,27 @@ def render(path, size, items):
                     im = Image.blend(Image.new('RGB', size, BG), im, max(0.0, fade))
                 p.stdin.write(im.tobytes())
                 if i == int(n * 0.7):
-                    stills.append(im)
+                    stills_out.append(im)
         else:
             seg, compose = a, b
             hold = seg.get('hold', 0.0)                # the whole window held still first, rings and a label, then the zoom in
-            live = seg['dur'] / seg['speed']
+            stills = seg.get('stills')                 # held frames instead of the recording: [(frame, seconds, (box from, box to))]
+            live = sum(s[1] for s in stills) if stills else seg['dur'] / seg['speed']
             dur = hold + live
-            clip = Clip(seg['ts'], seg['start'], live, seg['speed'])
+            clip = None if stills else Clip(seg['ts'], seg['start'], live, seg['speed'])
+            frames = still_frames(stills) if stills else None
             n_hold, n = int(round(hold * FPS)), int(round(dur * FPS))
             first = grab(seg['ts'], seg['start']) if n_hold else None
             area = SCREEN_WIDE if size == WIDE else SCREEN_SQ
             caption = seg['caption'] if size == WIDE else seg['headline']
+            last = None
             for i in range(n):
                 if i < n_hold:
                     im = compose(intro_overlay(first, seg, i / FPS, hold), seg, i / FPS - hold)
+                elif stills:
+                    last = next(frames, last)
+                    fr, seg['fixed_box'] = last
+                    im = compose(fr, seg, (i - n_hold) / FPS)
                 else:
                     im = compose(clip.next(), seg, (i - n_hold) / FPS)
                 if n_hold:
@@ -462,15 +485,16 @@ def render(path, size, items):
                     im = Image.blend(Image.new('RGB', size, BG), im, max(0.0, fade))
                 p.stdin.write(im.tobytes())
                 if i == int(n * 0.85) or (n_hold and i == int(n_hold * 0.55)):
-                    stills.append(im)
-            clip.close()
+                    stills_out.append(im)
+            if clip:
+                clip.close()
         if caption:
             srt.append((t0, t0 + dur, caption))
         t0 += dur
     p.stdin.close()
     if p.wait():
         raise RuntimeError(f'ffmpeg failed on {path}')
-    return t0, srt, stills
+    return t0, srt, stills_out
 
 
 def main():
@@ -511,6 +535,8 @@ def main():
                 items.append(('callout', 6.0, (s, lambda tau, s=s: callout_frame(WIDE, tau, s['frame'], s['role'], s['typed'], s['found']))))
             else:
                 s['hold'] = holds.get(n, 0.0)
+                if n == 'open':                    # the scan: two held frames, the drawing pushed in on, instead of the stalled footage
+                    s['stills'] = s['open_stills']
                 items.append(('clip', s, wide_frame))
         items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))          # the diagram, animated (demo/diagram.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
