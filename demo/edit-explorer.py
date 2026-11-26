@@ -25,7 +25,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from fileask.config import CACHE  # noqa: E402
-from explainer import ACCENT, BG, FF, INK, MUTE, SOFT, TEAL, ease, font, lines_of, mix  # noqa: E402
+from explainer import ACCENT, BG, FF, GREEN, INK, MUTE, RED, SOFT, TEAL, ease, font, lines_of, mix  # noqa: E402
 from linkedin import Clip, gray  # noqa: E402
 from edit import srt_time  # noqa: E402
 from diagram import how_card  # noqa: E402
@@ -34,6 +34,9 @@ FPS = 30
 ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-movflags', '+faststart', '-an']
 YOUSEF, LINA = (47, 91, 234), (180, 35, 122)
 PEOPLE = {'CL': ('Yousef Nasser', 'Project Manager · CLIENT1', YOUSEF), 'CL3': ('Lina Saleh', 'Marketing Intern · CLIENT3', LINA)}
+# who may open what, from the file server's own permission check (whoami, the journey traces): the count, and the share the Drawings are on
+ACCESS = {'CL': dict(initials='YN', pc='his own PC', drawings=True, files=(213, 503), line='May open the Drawings: the Projects share is his to read.'),
+          'CL3': dict(initials='LS', pc='her own PC', drawings=False, files=(146, 503), line='May not open the Drawings: no access to the Projects share.')}
 MEDIA = HERE / 'media'
 WIDE, SQUARE = (1920, 1080), (1080, 1080)
 SCREEN_WIDE = (40, 52, 1280, 976)                      # the PC's screen (1280x976, its taskbar cut), 1:1
@@ -138,6 +141,9 @@ def box_at(seg, tau):
     if z is None:
         return FULL
     t_pull = z
+    if tau < 0:                                        # the hold before the scene: the whole window, then the zoom in to the box
+        p = ease(tau, -PULL, PULL)
+        return tuple(FULL[i] + (BOX_ZOOM[i] - FULL[i]) * p for i in range(4))
     if tau <= t_pull:
         return BOX_ZOOM
     p = ease(tau, t_pull, PULL)
@@ -151,8 +157,7 @@ def wide_frame(frame, seg, tau):
     place(im, frame, SCREEN_WIDE, col, box_at(seg, tau))
     x = SCREEN_WIDE[0] + SCREEN_WIDE[2] + 44
     w = WIDE[0] - x - 40
-    text(d, (x, 60), name, 34, 'bold')
-    text(d, (x, 104), role, 22, 'regular', MUTE)
+    people_strip(d, x, 56, w, seg['role'])
     y = wrap(d, x, 200, seg['title'], 40, INK, w, 'bold')
     wrap(d, x, y + 16, seg['caption'], 27, SOFT, w)
     if seg.get('badge'):
@@ -226,8 +231,7 @@ def callout_frame(size, tau, frame, role, typed, found):
     if size == WIDE:
         px = SCREEN_WIDE[0] + SCREEN_WIDE[2] + 44
         pw = WIDE[0] - px - 40
-        text(d, (px, 60), name, 34, 'bold')
-        text(d, (px, 104), role_s, 22, 'regular', MUTE)
+        people_strip(d, px, 56, pw, role)
         yy = wrap(d, px, 200, 'Found by meaning, not by name', 40, INK, pw, 'bold')
         wrap(d, px, yy + 16, 'The words typed were "CCTV camera layout". The file is called Scan_0042.pdf: a scanned drawing, no words in its name, '
                              'none in the file either. A small vision model read what is drawn on it, once, when the index was built.', 27, SOFT, pw)
@@ -240,6 +244,92 @@ def callout_frame(size, tau, frame, role, typed, found):
             ty += 66
         pill(d, SCREEN_SQ[0] + 20, SCREEN_SQ[1] + 20, name.split()[0] + ' · ' + role_s, 22, mix(col, 0.9, (15, 23, 42)), (255, 255, 255))
     return im
+
+
+def mark(d, x, y, ok, a=1.0, r=13):
+    """A check or a cross in a circle: may open, may not."""
+    col = mix(GREEN if ok else RED, a)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+    ink = mix((255, 255, 255), a, col)
+    k = r / 13.0
+    if ok:
+        d.line([(x - 6 * k, y), (x - 2 * k, y + 5 * k), (x + 7 * k, y - 5 * k)], fill=ink, width=max(3, int(3 * k)))
+    else:
+        d.line([(x - 5 * k, y - 5 * k), (x + 5 * k, y + 5 * k)], fill=ink, width=max(3, int(3 * k)))
+        d.line([(x - 5 * k, y + 5 * k), (x + 5 * k, y - 5 * k)], fill=ink, width=max(3, int(3 * k)))
+
+
+def people_strip(d, x, y, w, active, a=1.0, gap=68):
+    """The two people: the one on the screen lit, the other faint, each with whether the Drawings are theirs to open."""
+    for i, role in enumerate(('CL', 'CL3')):
+        name, role_s, col = PEOPLE[role]
+        acc = ACCESS[role]
+        on = a * (1.0 if role == active else 0.32)
+        yy = y + i * gap
+        d.ellipse([x, yy, x + 40, yy + 40], fill=mix(col, on))
+        text(d, (x + 20, yy + 20), acc['initials'], 16, 'bold', mix((255, 255, 255), on, mix(col, on)), 'mm')
+        text(d, (x + 54, yy - 2), name, 24, 'bold', mix(INK, on))
+        text(d, (x + 54, yy + 27), role_s.split(' · ')[0] + ' · ' + acc['pc'], 17, 'regular', mix(MUTE, on))
+        label = 'Drawings'
+        tw = d.textlength(label, font=font(18, 'semi'))
+        tx = x + w - 10 - tw
+        text(d, (tx, yy + 9), label, 18, 'semi', mix(INK if acc['drawings'] else MUTE, on))
+        mark(d, int(tx - 24), yy + 20, acc['drawings'], on)
+
+
+def person_card(size, tau, role, headline):
+    """Who is on the screen next, and what they may open: the switch between people, said plainly before their scene."""
+    im = Image.new('RGB', size, BG)
+    d = ImageDraw.Draw(im)
+    name, role_s, col = PEOPLE[role]
+    acc = ACCESS[role]
+    a = ease(tau, 0.1, 0.4)
+    cx, cy, r = 300, 440, 120
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mix(col, a))
+    text(d, (cx, cy), acc['initials'], 92, 'bold', mix((255, 255, 255), a, mix(col, a)), 'mm')
+    x = 500
+    job, pc = role_s.split(' · ')
+    text(d, (x, 320), name, 76, 'bold', mix(INK, a))
+    text(d, (x + 2, 420), f'{job}, on {acc["pc"]} ({pc})', 34, 'regular', mix(SOFT, a))
+    b = ease(tau, 0.5, 0.4)
+    mark(d, x + 22, 520, acc['drawings'], b, 20)
+    text(d, (x + 58, 498), acc['line'], 34, 'semi', mix(GREEN if acc['drawings'] else RED, b))
+    n, of = acc['files']
+    text(d, (x + 58, 552), f'Windows lets {"him" if acc["pc"].startswith("his") else "her"} open {n} of the {of} files on the server.', 27, 'regular', mix(MUTE, b))
+    c = ease(tau, 0.9, 0.5)
+    wrap(d, 160, 690, headline, 52, mix(INK, c), size[0] - 320, 'bold', 1.2)
+    people_strip(d, 160, 900, 520, role, ease(tau, 1.2, 0.4))
+    return im
+
+
+def intro_overlay(frame, seg, u, hold):
+    """The hold before a scene: rings on the screen around what matters. They fade before the zoom in."""
+    a = min(ease(u, 0.1, 0.3), 1 - ease(u, hold - PULL - 0.3, 0.3))
+    if a <= 0 or not seg.get('rings'):
+        return frame
+    layer = Image.new('RGBA', frame.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for box in seg['rings']:
+        d.rounded_rectangle(box, radius=8, outline=ACCENT + (int(255 * a),), width=4)
+    return Image.alpha_composite(frame.convert('RGBA'), layer).convert('RGB')
+
+
+def label_overlay(im, seg, u, hold, area):
+    """Where we are, said on the picture: a label in the window's empty corner, through the hold and into the first second."""
+    a = min(ease(u, 0.1, 0.3), 1 - ease(u, hold + 0.6, 0.35))
+    if a <= 0 or not seg.get('intro'):
+        return im
+    title, sub = seg['intro']
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f1, f2 = font(28, 'bold'), font(21, 'regular')
+    lw = int(max(d.textlength(title, font=f1), d.textlength(sub, font=f2)) + 52)
+    lx, ly = area[0] + 30, area[1] + area[3] - 152
+    d.rounded_rectangle([lx, ly, lx + lw, ly + 104], radius=14, fill=BG + (int(240 * a),))
+    d.rectangle([lx, ly + 18, lx + 6, ly + 86], fill=ACCENT + (int(255 * a),))
+    d.text((lx + 28, ly + 18), title, font=f1, fill=INK + (int(255 * a),))
+    d.text((lx + 28, ly + 60), sub, font=f2, fill=SOFT + (int(255 * a),))
+    return Image.alpha_composite(im.convert('RGBA'), layer).convert('RGB')
 
 
 def card_frame(size, title, sub, foot, tau, big=84):
@@ -281,19 +371,23 @@ def plan(film):
     secs = lambda s: f'{s:.1f} s' if s else 'well under a second'
     S = []
 
-    def seg(name, role, start, dur, title, caption, headline, zoom=None, badge=''):
-        S.append(dict(name=name, role=role, start=start, dur=dur, speed=1.0, title=title, caption=caption, headline=headline, zoom=zoom, badge=badge))
+    def seg(name, role, start, dur, title, caption, headline, zoom=None, badge='', **more):
+        S.append(dict(name=name, role=role, start=start, dur=dur, speed=1.0, title=title, caption=caption, headline=headline, zoom=zoom, badge=badge, **more))
 
+    # rings (frame coordinates, the maximized window) and labels for the hold before a scene, in the long cut
+    ADDRESS, BOX, HEADER = (205, 38, 880, 74), (958, 38, 1266, 74), (178, 134, 700, 216)
     t = y.at('old-search', 'search')
     seg('old-search', 'CL', t - 0.6, 8.0, "Explorer's search, by name: nothing",
         'Yousef looks for the CCTV drawing in the Drawings folder. The file is a scan called Scan_0042, so Windows finds nothing.',
-        'Search the file server by name? Nothing.', zoom=y.enter('old-search') + 0.3 - (t - 0.6))
+        'Search the file server by name? Nothing.', zoom=y.enter('old-search') + 0.3 - (t - 0.6),
+        rings=[ADDRESS, BOX], intro=('Explorer’s own search, in the Drawings folder', 'The file server: \\\\fs1\\Projects\\PRJ-2052 Haifa Warehouse Fit-Out\\Drawings'))
     t = y.at('connector', 'search')
     seg('connector', 'CL', t - 1.4, 8.6, 'The same box, by meaning',
-        f'The Ask Contoso location in Explorer’s sidebar is a Windows search connector. Type the same words into the same box: '
+        f'The Ask Contoso location in Explorer is a Windows search connector. Type the same words into the same box: '
         f'the scanned drawing comes back as a file, in {secs(s_scan)} on the server.',
         'Same box, now by meaning: the scanned drawing, as a file.', zoom=y.enter('connector') + 0.3 - (t - 1.4),
-        badge=f'{s_scan:.1f} s on the server' if s_scan else '')
+        badge=f'{s_scan:.1f} s on the server' if s_scan else '',
+        rings=[HEADER, BOX], intro=('The Ask Contoso location: a Windows search connector', 'The same search box. The words now go to the file server’s search.'))
     # the feature, held still: the frame with the result, and the two crops magnified
     t_found = y.enter('connector') + 3.2
     frame = grab(film / 'raw' / 'CL.ts', t_found)
@@ -307,11 +401,13 @@ def plan(film):
     t = l.at('connector', 'search')
     seg('lina', 'CL3', t - 0.8, 8.5, 'Only what you may open',
         'Lina, an intern, types the same words. Explorer’s own answer: "No items match your search." The drawing is not hers to see.',
-        'The intern searches the same: nothing. Only the files you may open.', zoom=l.enter('connector') + 0.3 - (t - 0.8))
+        'The intern searches the same: nothing. Only the files you may open.', zoom=l.enter('connector') + 0.3 - (t - 0.8),
+        rings=[HEADER], intro=('Lina’s PC: the same Ask Contoso location', 'She types the same words. The file server checks what she may open.'))
     t = l.at('hers', 'search')
     seg('hers', 'CL3', t - 0.4, 8.0, 'She finds what is hers',
         f'"business class": the travel policy, from the files she may open, in {secs(s_hers)} on the server.',
-        'She finds what’s hers.', zoom=l.enter('hers') + 0.3 - (t - 0.4), badge=f'{s_hers:.1f} s on the server' if s_hers else '')
+        'She finds what’s hers.', zoom=l.enter('hers') + 0.3 - (t - 0.4), badge=f'{s_hers:.1f} s on the server' if s_hers else '',
+        rings=[BOX], intro=('Now something she may open', 'She types "business class".'))
     return S
 
 
@@ -346,18 +442,26 @@ def render(path, size, items):
                     stills.append(im)
         else:
             seg, compose = a, b
-            dur = seg['dur'] / seg['speed']
-            clip = Clip(seg['ts'], seg['start'], dur, seg['speed'])
-            n = int(round(dur * FPS))
+            hold = seg.get('hold', 0.0)                # the whole window held still first, rings and a label, then the zoom in
+            live = seg['dur'] / seg['speed']
+            dur = hold + live
+            clip = Clip(seg['ts'], seg['start'], live, seg['speed'])
+            n_hold, n = int(round(hold * FPS)), int(round(dur * FPS))
+            first = grab(seg['ts'], seg['start']) if n_hold else None
+            area = SCREEN_WIDE if size == WIDE else SCREEN_SQ
             caption = seg['caption'] if size == WIDE else seg['headline']
             for i in range(n):
-                fr = clip.next()
-                im = compose(fr, seg, i / FPS)
+                if i < n_hold:
+                    im = compose(intro_overlay(first, seg, i / FPS, hold), seg, i / FPS - hold)
+                else:
+                    im = compose(clip.next(), seg, (i - n_hold) / FPS)
+                if n_hold:
+                    im = label_overlay(im, seg, i / FPS, hold, area)
                 fade = min(ease(i / FPS, 0, 0.2), 1 - ease(i / FPS, dur - 0.2, 0.2))
                 if fade < 1:
                     im = Image.blend(Image.new('RGB', size, BG), im, max(0.0, fade))
                 p.stdin.write(im.tobytes())
-                if i == int(n * 0.85):
+                if i == int(n * 0.85) or (n_hold and i == int(n_hold * 0.55)):
                     stills.append(im)
             clip.close()
         if caption:
@@ -396,11 +500,17 @@ def main():
         items = [('card', 4.0, lambda tau: card_frame(WIDE, HOOK, 'Not really. Windows has had a door for this since Windows 7, a search '
                                                        'connector, and almost nobody uses it. I went through it.',
                                                        'A prototype. Contoso, its people and its files are made up.', tau, 76))]
+        holds = {'old-search': 1.9, 'connector': 2.1, 'lina': 1.9, 'hers': 1.5}   # the window held still first: rings, a label, then the zoom in
         for n in ('old-search', 'connector', 'found', 'open', 'lina', 'hers'):
-            s = by[n]
+            s = dict(by[n])
+            if n == 'old-search':                  # who is on the screen, and what they may open, before their first scene
+                items.append(('card', 2.8, lambda tau: person_card(WIDE, tau, 'CL', 'He is looking for the CCTV camera drawing. First, the way everyone does it.')))
+            if n == 'lina':
+                items.append(('card', 3.0, lambda tau: person_card(WIDE, tau, 'CL3', 'Now the same words, from Lina’s PC. Windows decides what she gets.')))
             if s.get('kind') == 'callout':
                 items.append(('callout', 6.0, (s, lambda tau, s=s: callout_frame(WIDE, tau, s['frame'], s['role'], s['typed'], s['found']))))
             else:
+                s['hold'] = holds.get(n, 0.0)
                 items.append(('clip', s, wide_frame))
         items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))          # the diagram, animated (demo/diagram.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
