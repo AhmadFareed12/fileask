@@ -35,13 +35,14 @@ Everything through Explorer's own search box; the app and the right-click entry 
 | 0:00 | Card | "Sorry, Microsoft, I hacked your search bar. Not really: Windows has had a door for this since Windows 7, a search connector, and almost nobody uses it. I went through it." |
 | 0:04 | Explorer's search, by name: nothing | "Yousef looks for the CCTV drawing in the Drawings folder. The file is a scan called Scan_0042, so Windows finds nothing." |
 | 0:12 | The same box, by meaning | "The Ask Contoso location in Explorer's sidebar is a Windows search connector. Type the same words into the same box: the scanned drawing comes back as a file, in 0.7 seconds on the server." |
-| 0:22 | A real file | "Double-click, and the scan opens: the camera layout, with no words in it that a name search could find." |
-| 0:27 | Only what you may open | "Lina, an intern, types the same words. Explorer's own answer: No items match your search. The drawing is not hers to see." |
-| 0:36 | She finds what is hers | "Business class: the travel policy, from the files she may open, in 0.6 seconds on the server." |
-| 0:44 | How, the diagram (16 s) | "Your files on the file server, Word, PDF, Excel, scans and photos read by a vision model, and the permissions, go into an index: every passage as 1,024 numbers that hold its meaning, plus who may open each file. Your words in Explorer's search box become numbers the same way. The relevant passages, only from files you may open, go to a ranking model and a small LLM on one graphics card in the building, and back come the files, or an answer with the file and the page." |
-| 1:00 | End | "A prototype, by Ahmad Fareed." |
+| 0:21 | Found by meaning, not by name (the frame held, the two crops magnified: "You typed: CCTV camera layout", "It found: Scan_0042") | "The words typed were CCTV camera layout. The file is called Scan_0042.pdf: a scanned drawing, no words in its name, none in the file either. A small vision model read what is drawn on it, once, when the index was built." |
+| 0:27 | A real file | "Double-click, and the scan opens: the camera layout, with no words in it that a name search could find." |
+| 0:32 | Only what you may open | "Lina, an intern, types the same words. Explorer's own answer: No items match your search. The drawing is not hers to see." |
+| 0:41 | She finds what is hers | "Business class: the travel policy, from the files she may open, in 0.6 seconds on the server." |
+| 0:49 | How, the diagram (16 s) | "Your files on the file server, Word, PDF, Excel, scans and photos read by a vision model, and the permissions, go into an index: every passage as 1,024 numbers that hold its meaning, plus who may open each file. Your words in Explorer's search box become numbers the same way. The relevant passages, only from files you may open, go to a ranking model and a small LLM on one graphics card in the building, and back come the files, or an answer with the file and the page." |
+| 1:05 | End | "A prototype, by Ahmad Fareed." |
 
-**`linkedin-explorer-30s.mp4`, 47 s, square** (Ahmad allowed 45-50 s for the diagram). The same footage for the feed: "Sorry, Microsoft, I hacked your search bar. Windows' own search box. Now by meaning." · "Search the file server by name? Nothing." · "Same box, now by meaning: the scanned drawing, as a file." · "A real file. It opens." · "The intern searches the same: nothing. Only the files you may open." · "She finds what's hers." · the diagram (15 s) · the end card.
+**`linkedin-explorer-30s.mp4`, 49 s, square** (Ahmad allowed 45-50 s for the diagram). The same footage for the feed: "Sorry, Microsoft, I hacked your search bar. Windows' own search box. Now by meaning." · "Search the file server by name? Nothing." · "Same box, now by meaning: the scanned drawing, as a file." · **"You typed 'CCTV camera layout'. It found Scan_0042.pdf."** (the held frame, the two crops magnified: the feature) · "A real file. It opens." · "The intern searches the same: nothing. Only the files you may open." · "She finds what's hers." · the diagram (15 s) · the end card.
 
 ## The journey films (demo/journey.py)
 

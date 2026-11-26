@@ -178,6 +178,70 @@ def square_frame(frame, seg, tau):
     return im
 
 
+def grab(ts, t):
+    """One frame of a recording (the PC's screen without its taskbar)."""
+    p = subprocess.run([FF, '-hide_banner', '-loglevel', 'error', '-ss', f'{max(0.0, t):.3f}', '-i', str(ts), '-frames:v', '1',
+                        '-vf', 'crop=1280:976:0:0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True)
+    return Image.frombytes('RGB', (1280, 976), p.stdout[:1280 * 976 * 3])
+
+
+TYPED_CROP = (955, 36, 1270, 76)                       # Explorer's search box with the words, maximized window
+FOUND_CROP = (205, 134, 705, 214)                      # the first result: its name, a line of its text, its path
+
+
+def callout_frame(size, tau, frame, role, typed, found):
+    """The feature, held still: what was typed against what was found, magnified, over the frozen screen."""
+    im = Image.new('RGB', size, BG)
+    d = ImageDraw.Draw(im)
+    name, role_s, col = PEOPLE[role]
+    area = SCREEN_WIDE if size == WIDE else SCREEN_SQ
+    dim = Image.blend(frame, Image.new('RGB', frame.size, BG), 0.62)
+    place(im, dim, area, col, FULL)
+    ax, ay, aw, ah = area
+    w = min(840, aw - 80)
+    x = ax + (aw - w) // 2
+    y = ay + int(ah * 0.14)
+    rows = [('You typed', typed, TYPED_CROP, 0.3, INK), ('It found', found, FOUND_CROP, 1.4, TEAL)]
+    for k, (label, crop_im, crop, t0, lab_col) in enumerate(rows):
+        a = ease(tau, t0, 0.5)
+        if a <= 0:
+            continue
+        cw, ch = crop[2] - crop[0], crop[3] - crop[1]
+        h = int(w * ch / cw)
+        text(d, (x, y), label, 26, 'bold', mix(lab_col, a))
+        y += 40
+        inset = crop_im.resize((w, h), Image.LANCZOS)
+        im.paste(Image.blend(Image.new('RGB', (w, h), BG), inset, a), (x, y))
+        d.rectangle([x - 3, y - 3, x + w + 2, y + h + 2], outline=mix(ACCENT if k == 0 else TEAL, a), width=3)
+        y += h + 22
+        if k == 0:
+            b = ease(tau, 1.0, 0.4)
+            d.polygon([(x + w // 2 - 16, y - 8), (x + w // 2 + 16, y - 8), (x + w // 2, y + 12)], fill=mix(SOFT, b))
+            y += 28
+    c = ease(tau, 2.4, 0.5)
+    yy = y + 4
+    for ln in lines_of(d, 'Its name says nothing. What’s drawn inside it does.', font(30, 'bold'), w):
+        text(d, (x, yy), ln, 30, 'bold', mix(INK, c))
+        yy += 40
+    if size == WIDE:
+        px = SCREEN_WIDE[0] + SCREEN_WIDE[2] + 44
+        pw = WIDE[0] - px - 40
+        text(d, (px, 60), name, 34, 'bold')
+        text(d, (px, 104), role_s, 22, 'regular', MUTE)
+        yy = wrap(d, px, 200, 'Found by meaning, not by name', 40, INK, pw, 'bold')
+        wrap(d, px, yy + 16, 'The words typed were "CCTV camera layout". The file is called Scan_0042.pdf: a scanned drawing, no words in its name, '
+                             'none in the file either. A small vision model read what is drawn on it, once, when the index was built.', 27, SOFT, pw)
+        text(d, (px, WIDE[1] - 52), "Filmed inside the PC. Real time; the search times are the file server's own log.", 18, 'regular', MUTE)
+    else:
+        lines = lines_of(d, 'You typed "CCTV camera layout". It found Scan_0042.pdf.', font(54, 'bold'), SQUARE[0] - 100)[:3]
+        ty = 40 + (200 - len(lines) * 66) // 2
+        for ln in lines:
+            d.text((50, ty), ln, font=font(54, 'bold'), fill=INK)
+            ty += 66
+        pill(d, SCREEN_SQ[0] + 20, SCREEN_SQ[1] + 20, name.split()[0] + ' · ' + role_s, 22, mix(col, 0.9, (15, 23, 42)), (255, 255, 255))
+    return im
+
+
 def card_frame(size, title, sub, foot, tau, big=84):
     im = Image.new('RGB', size, BG)
     d = ImageDraw.Draw(im)
@@ -225,11 +289,18 @@ def plan(film):
         'Yousef looks for the CCTV drawing in the Drawings folder. The file is a scan called Scan_0042, so Windows finds nothing.',
         'Search the file server by name? Nothing.', zoom=y.enter('old-search') + 0.3 - (t - 0.6))
     t = y.at('connector', 'search')
-    seg('connector', 'CL', t - 1.4, 10.0, 'The same box, by meaning',
+    seg('connector', 'CL', t - 1.4, 8.6, 'The same box, by meaning',
         f'The Ask Contoso location in Explorer’s sidebar is a Windows search connector. Type the same words into the same box: '
         f'the scanned drawing comes back as a file, in {secs(s_scan)} on the server.',
         'Same box, now by meaning: the scanned drawing, as a file.', zoom=y.enter('connector') + 0.3 - (t - 1.4),
         badge=f'{s_scan:.1f} s on the server' if s_scan else '')
+    # the feature, held still: the frame with the result, and the two crops magnified
+    t_found = y.enter('connector') + 3.2
+    frame = grab(film / 'raw' / 'CL.ts', t_found)
+    S.append(dict(name='found', role='CL', kind='callout', frame=frame, typed=frame.crop(TYPED_CROP), found=frame.crop(FOUND_CROP),
+                  caption='You typed "CCTV camera layout". It found Scan_0042.pdf: a scanned drawing, no words in its name, none in the file either. '
+                          'A small vision model read what is drawn on it when the index was built.',
+                  headline='You typed "CCTV camera layout". It found Scan_0042.pdf.'))
     t = y.at('open', 'open-first')
     seg('open', 'CL', t - 0.6, 5.5, 'A real file', 'Double-click, and the scan opens: the camera layout, with no words in it that a name search could find.',
         'A real file. It opens.')
@@ -250,7 +321,19 @@ def render(path, size, items):
                           '-r', str(FPS), '-i', '-'] + ENC + [str(path)], stdin=subprocess.PIPE)
     srt, t0, stills = [], 0.0, []
     for kind, a, b in items:
-        if kind == 'card':
+        if kind == 'callout':                      # a held frame with the feature marked: drawn like a card, captioned like a clip
+            dur, (seg, draw) = a, b
+            caption = seg['caption'] if size == WIDE else seg['headline']
+            n = int(round(dur * FPS))
+            for i in range(n):
+                im = draw(i / FPS)
+                fade = min(ease(i / FPS, 0, 0.2), 1 - ease(i / FPS, dur - 0.2, 0.2))
+                if fade < 1:
+                    im = Image.blend(Image.new('RGB', size, BG), im, max(0.0, fade))
+                p.stdin.write(im.tobytes())
+                if i == int(n * 0.85):
+                    stills.append(im)
+        elif kind == 'card':
             dur, draw, caption = a, b, None
             n = int(round(dur * FPS))
             for i in range(n):
@@ -313,17 +396,24 @@ def main():
         items = [('card', 4.0, lambda tau: card_frame(WIDE, HOOK, 'Not really. Windows has had a door for this since Windows 7, a search '
                                                        'connector, and almost nobody uses it. I went through it.',
                                                        'A prototype. Contoso, its people and its files are made up.', tau, 76))]
-        for n in ('old-search', 'connector', 'open', 'lina', 'hers'):
-            items.append(('clip', by[n], wide_frame))
+        for n in ('old-search', 'connector', 'found', 'open', 'lina', 'hers'):
+            s = by[n]
+            if s.get('kind') == 'callout':
+                items.append(('callout', 6.0, (s, lambda tau, s=s: callout_frame(WIDE, tau, s['frame'], s['role'], s['typed'], s['found']))))
+            else:
+                items.append(('clip', s, wide_frame))
         items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))          # the diagram, animated (demo/diagram.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
         write('explorer-showcase', WIDE, items)
 
     if a.only in ('', 'square'):
-        cut = {'old-search': 5.5, 'connector': 8.0, 'open': 3.5, 'lina': 5.5, 'hers': 4.5}
+        cut = {'old-search': 5.5, 'connector': 7.0, 'found': 5.0, 'open': 3.0, 'lina': 5.0, 'hers': 4.0}
         items = [('card', 2.4, lambda tau: card_frame(SQUARE, HOOK, 'Windows’ own search box. Now by meaning.', '', tau, 66))]
         for n, dur in cut.items():
             s = dict(by[n])
+            if s.get('kind') == 'callout':
+                items.append(('callout', dur, (s, lambda tau, s=s: callout_frame(SQUARE, tau, s['frame'], s['role'], s['typed'], s['found']))))
+                continue
             if n == 'open':                        # the tail: the scan takes two seconds to draw, and the short cut wants it drawn
                 s['start'] += max(0.0, s['dur'] - dur)
             s['dur'] = min(s['dur'], dur)
