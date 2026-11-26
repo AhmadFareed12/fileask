@@ -28,7 +28,7 @@ The video is `demo/media/ask-contoso-demo.mp4`, 5:01. Every caption is burned in
 
 Everything through Explorer's own search box; the app and the right-click entry do not appear (Ahmad's call: the search box is what people relate to). Explorer won't let anyone widen that box, so the film zooms in on it while the words go in, and pulls back when Enter is pressed. Filmed inside CLIENT1 and CLIENT3 on 2026-11-26 (evening take); the search times are the file server's own log.
 
-**`explorer-showcase.mp4`, 54 s, 16:9.**
+**`explorer-showcase.mp4`, 64 s, 16:9.** The "How" part is an animated diagram (`demo/diagram.py`): the shape of the classic RAG diagram with this system's pieces, drawn piece by piece, a dot running the query's route.
 
 | Time | Shot | Voice-over |
 |---|---|---|
@@ -38,10 +38,10 @@ Everything through Explorer's own search box; the app and the right-click entry 
 | 0:22 | A real file | "Double-click, and the scan opens: the camera layout, with no words in it that a name search could find." |
 | 0:27 | Only what you may open | "Lina, an intern, types the same words. Explorer's own answer: No items match your search. The drawing is not hers to see." |
 | 0:36 | She finds what is hers | "Business class: the travel policy, from the files she may open, in 0.6 seconds on the server." |
-| 0:44 | How | "Every file on the server is read once and cut into passages; each passage becomes 1,024 numbers that hold its meaning, on one graphics card. Your words become numbers the same way, and the closest passages come back as the files they are. Only over the files Windows lets you open, checked again by Windows before you see them. Nothing leaves the building." |
-| 0:50 | End | "A prototype, by Ahmad Fareed." |
+| 0:44 | How, the diagram (16 s) | "Your files on the file server, Word, PDF, Excel, scans and photos read by a vision model, and the permissions, go into an index: every passage as 1,024 numbers that hold its meaning, plus who may open each file. Your words in Explorer's search box become numbers the same way. The relevant passages, only from files you may open, go to a ranking model and a small LLM on one graphics card in the building, and back come the files, or an answer with the file and the page." |
+| 1:00 | End | "A prototype, by Ahmad Fareed." |
 
-**`linkedin-explorer-30s.mp4`, 32 s, square.** The same footage for the feed: "Sorry, Microsoft, I hacked your search bar. Windows' own search box. Now by meaning." · "Search the file server by name? Nothing." · "Same box, now by meaning: the scanned drawing, as a file." · "A real file. It opens." · "The intern searches the same: nothing. Only the files you may open." · "She finds what's hers." · the end card.
+**`linkedin-explorer-30s.mp4`, 47 s, square** (Ahmad allowed 45-50 s for the diagram). The same footage for the feed: "Sorry, Microsoft, I hacked your search bar. Windows' own search box. Now by meaning." · "Search the file server by name? Nothing." · "Same box, now by meaning: the scanned drawing, as a file." · "A real file. It opens." · "The intern searches the same: nothing. Only the files you may open." · "She finds what's hers." · the diagram (15 s) · the end card.
 
 ## The journey films (demo/journey.py)
 

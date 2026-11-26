@@ -28,6 +28,7 @@ from fileask.config import CACHE  # noqa: E402
 from explainer import ACCENT, BG, FF, INK, MUTE, SOFT, TEAL, ease, font, lines_of, mix  # noqa: E402
 from linkedin import Clip, gray  # noqa: E402
 from edit import srt_time  # noqa: E402
+from diagram import how_card  # noqa: E402
 
 FPS = 30
 ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-movflags', '+faststart', '-an']
@@ -314,10 +315,7 @@ def main():
                                                        'A prototype. Contoso, its people and its files are made up.', tau, 76))]
         for n in ('old-search', 'connector', 'open', 'lina', 'hers'):
             items.append(('clip', by[n], wide_frame))
-        items.append(('card', 5.5, lambda tau: bullets_frame(WIDE, 'How', [
-            'Every file on the server is read once and cut into passages; each passage becomes 1,024 numbers that hold its meaning, on one graphics card.',
-            'Your words become numbers the same way, and the closest passages come back as the files they are.',
-            'Only over the files Windows lets you open, checked again by Windows before you see them. Nothing leaves the building.'], tau)))
+        items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))          # the diagram, animated (demo/diagram.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
         write('explorer-showcase', WIDE, items)
 
@@ -330,6 +328,7 @@ def main():
                 s['start'] += max(0.0, s['dur'] - dur)
             s['dur'] = min(s['dur'], dur)
             items.append(('clip', s, square_frame))
+        items.append(('card', 15.0, lambda tau: how_card(SQUARE, tau)))        # the diagram, animated: the cut grows to about 47 s
         items.append(('card', 2.5, lambda tau: card_frame(SQUARE, 'Ask Contoso', 'A prototype by Ahmad Fareed. Contoso and its files are made up.', '', tau, 80)))
         write('linkedin-explorer-30s', SQUARE, items)
 
