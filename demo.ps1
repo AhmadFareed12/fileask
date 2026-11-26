@@ -153,16 +153,12 @@ function Start-Demo {
     Say 'The PCs joining the domain again (each one''s trust repaired, a domain sign-in proved) ...' Cyan
     foreach ($r in $roles) {
         Wait-Client -Role $r
-        # The app's shortcut says which PC it is (the lab has no reverse DNS) and draws it 1.5 times larger, so the
-        # names and answers stay readable when three screens share this one.
-        Invoke-Guest -Role $r -Credential (Get-LabAdmin -Local -Role $r) -ArgumentList $L.Vms[$r].Hostname -ScriptBlock {
-            param($pc)
-            $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut('C:\Users\Public\Desktop\Ask Contoso.lnk')
-            $lnk.Arguments = "--app=http://fs1:8080/?pc=$pc --force-device-scale-factor=1.5 --start-maximized"
-            $lnk.Save()
-        }
         Say "  $($L.Vms[$r].Hostname) is in the domain."
     }
+    # The Windows app on each PC: Explorer's right-click entries, the shortcuts, the agent's address. Its text is drawn
+    # 1.3 times larger, so the names and answers stay readable when three screens share this one.
+    Say 'Ask Contoso, the Windows app, on the three PCs ...' Cyan
+    & (Join-Path $PSScriptRoot 'lab\tools\Install-ClientApp.ps1') -Role $roles -Url 'http://fs1:8080' -Zoom 1.3
     $deadline = (Get-Date).AddMinutes(4)
     while (-not (Select-String -LiteralPath $workerLog -Pattern 'connected to the agent' -Quiet -ErrorAction SilentlyContinue)) {
         if ($w.HasExited) { throw "The GPU worker stopped: $(Get-Content -LiteralPath "$workerLog.err" -Tail 5 -ErrorAction SilentlyContinue)" }

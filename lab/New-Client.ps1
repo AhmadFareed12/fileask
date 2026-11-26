@@ -277,9 +277,19 @@ if (Stage 'Setup') {
             Set-ItemProperty $edge -Name $kv.Key -Value $kv.Value -Type DWord
         }
         # Windows sign-in to the file agent, automatic: Edge's AuthServerAllowlist (what a GPO sets for Edge). Without it,
-        # Edge asked for a password: on this PC fs1 maps to the Internet zone (the lab network is classified Public, and this
-        # is Windows Server, with IE Enhanced Security Configuration), and a Site to Zone Assignment policy did not change that.
+        # Edge asked for a password: on this PC fs1 maps to the Internet zone (the lab network is classified Public).
         Set-ItemProperty $edge -Name AuthServerAllowlist -Value 'fs1,fs1.contoso.test' -Type String
+        # Windows' own HTTP stack (Explorer's search connector, lab\tools\Install-ClientApp.ps1) wants fs1 in the Local
+        # intranet zone, and Windows Server's IE Enhanced Security Configuration overrides any zone list with "Internet".
+        # A Windows 11 PC has no ESC; this PC stands in for one, so ESC goes off (Server Manager's switch does the same).
+        foreach ($k in '{A509B1A7-37EF-4b3f-8CFC-4F3A74704073}', '{A509B1A8-37EF-4b3f-8CFC-4F3A74704073}') {
+            Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\$k" -Name IsInstalled -Value 0 -Type DWord
+        }
+        & rundll32.exe iesetup.dll, IEHardenLMSettings
+        $zone = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
+        New-Item -Path "$zone\ZoneMapKey" -Force | Out-Null
+        Set-ItemProperty -Path $zone -Name ListBox_Support_ZoneMapKey -Value 1 -Type DWord
+        foreach ($site in 'http://fs1', 'http://fs1.contoso.test', 'fs1.contoso.test', '*.contoso.test') { Set-ItemProperty -Path "$zone\ZoneMapKey" -Name $site -Value '1' -Type String }
         # The app: an Edge app window on the file agent's page. Nothing else is installed.
         $msedge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
         if (-not $msedge) { throw 'Microsoft Edge is not installed on this PC.' }

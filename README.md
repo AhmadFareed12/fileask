@@ -228,6 +228,7 @@ It starts with the oversharing report, `python -m fileask.oversharing <acl-snaps
     - Nagle's algorithm cost 0.2 s per question until `TCP_NODELAY`.
     - On this 8 GB card, which also drives Ahmad's desktop, the reranker must load before Ollama's models, or it lands in system RAM at 1-4 s per rerank.
 - `.\endpoint.ps1` starts it all and puts it back.
+- **Inside Windows (2026-11-26):** the page became a Windows program, `client\AskContoso.exe` (WPF, built with Windows' own C# compiler, 69 KB), and Explorer got two ways in: **Ask Contoso about this folder** in the right-click menu, which opens the app scoped to that folder or file, and an **Ask Contoso** search connector under Favourites, so Explorer's own search box returns the matching files by meaning, only the ones the person may open. Both sign in with the person's Kerberos ticket. `demo/DEMO.md` and `docs/ENDPOINT.md` have the details, and what the lab's Server-2025-as-Windows-11 PCs needed for it.
 - **How long it took** ([`docs/ENDPOINT-BUILD-LOG.md`](docs/ENDPOINT-BUILD-LOG.md)):
   - from the lab to the first answer on the employee's PC: 37 minutes;
   - to everything built, tested and measured: 1 h 25 min;

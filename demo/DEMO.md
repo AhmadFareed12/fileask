@@ -34,6 +34,18 @@ It does the following:
 
 Other people: `.\demo.ps1 -People yousef.nasser, hana.rosen, lina.saleh`.
 
+## Inside Windows: the right-click, the hotkey, the search box
+
+Ask Contoso is a Windows program on each PC (`client\AskContoso.exe`, WPF on the .NET Framework that is part of Windows, built by `client\build.ps1` with Windows' own C# compiler: no browser, no runtime to install). `lab\tools\Install-ClientApp.ps1` puts it on the PCs; `demo.ps1` runs it at every start.
+
+- **The right-click.** In Explorer, on any folder, share, drive or file on the file server: **Ask Contoso about this folder** (or *this file*), at the top of the menu, with its own icon. The window opens scoped to that place: "In this folder: Drawings · 9 files · you may open 9", and the question is searched there only. **Open** opens the cited file, **Show in folder** selects it in Explorer.
+- **Ctrl+Alt+A** anywhere: the app opens scoped to the folder of the Explorer window in front (none: the whole server).
+- **The search box.** "Ask Contoso" under *Favourites* in Explorer's sidebar is a Windows search connector (the OpenSearch kind Windows has had since 7): type in Explorer's own search box and the matching files appear in Explorer's own list, by meaning, from the files the person may open, with their real icons; double-click opens them. Lina's search for the CCTV drawing ends in Explorer's own "No items match your search."
+- **Signed in with Windows, both ways.** The app sends the person's Kerberos ticket (`HttpClient` with the default credentials); Explorer's search connector does the same through Windows' HTTP stack, which only does so for the Local intranet zone, so the installer assigns fs1 to that zone the way a Group Policy would.
+- **Two things the lab does that a company would do differently:**
+  - Windows 11 shows third-party entries under "Show more options" unless the program is packaged and signed; the lab puts the full menu back (the registry setting many companies deploy), for every profile.
+  - The PCs are Windows Server standing in for Windows 11, and Server's IE Enhanced Security Configuration forces every site into the Internet zone; the installer turns it off, as Server Manager's switch does. A Windows 11 PC has no such thing.
+
 ## The scenes
 
 **1. Who is asking.** Hold on the three badges:
@@ -153,6 +165,12 @@ The PCs' own screens, at 1280×1024. Mike's answers were taken before contractor
 | 2. The speaker drawing | (as Mike) | ![](../docs/img/demo-2-mike-found.png) | ![](../docs/img/demo-2-lina-not-found.png) |
 | 3. The Ashdod margin | ![](../docs/img/demo-3-yousef-margin.png) | ![](../docs/img/demo-3-mike-wall.png) | (not found) |
 | 7. Access revoked, live | ![](../docs/img/demo-7-yousef-revoked.png) | | |
+
+Inside Windows (2026-11-26), on CLIENT1 and CLIENT3:
+
+| The right-click | The app it opens, scoped to Drawings | Explorer's search box | Lina's search |
+|---|---|---|---|
+| ![](../docs/img/explorer-1-right-click.png) | ![](../docs/img/explorer-2-app-answer.png) | ![](../docs/img/explorer-3-search-box.png) | ![](../docs/img/explorer-4-search-lina.png) |
 
 ## Stop
 

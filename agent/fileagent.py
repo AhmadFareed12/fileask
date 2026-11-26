@@ -254,6 +254,25 @@ def share_allows(ident, share):
     return access(aces, ident.sidset)
 
 
+def scope_of(path):
+    """A UNC path on this server (a share, a folder in it, or one file), as Explorer gives it, to the file keys under
+    it: {'path', 'label', 'keys', 'is_file'}; None if it is not on the shares. The server part is not checked (fs1,
+    fs1.contoso.test or the address all reach this agent, which only knows its own shares)."""
+    p = (path or '').strip().strip('"').rstrip('\\')
+    m = re.match(r'^\\\\[^\\]+\\([^\\]+)(?:\\(.*))?$', p)
+    if not m:
+        return None
+    shares = {k.lower(): k for k in STATE['snapshot']['shares']}
+    share = shares.get(m.group(1).lower())
+    if not share:
+        return None
+    rest = (m.group(2) or '').strip('\\')
+    base = (share + '\\' + rest if rest else share).lower()
+    keys = {k for k in STATE['files'] if k.lower() == base or k.lower().startswith(base + '\\')}
+    return {'path': p, 'label': rest.split('\\')[-1] if rest else share, 'keys': keys,
+            'is_file': any(k.lower() == base for k in keys)}
+
+
 def live_check(ident, hits):
     """Late binding: keep a hit only if its share lets the person in and Windows lets them open the file, as them."""
     verdict = {}
@@ -271,12 +290,16 @@ def live_check(ident, hits):
     return kept, [(f, why) for f, why in verdict.items()]
 
 
-def ask(ident, question, model, signin, tr=None):
-    """tr: a dict to record the question's journey in (see write_trace), or None."""
+def ask(ident, question, model, signin, tr=None, scope=None):
+    """tr: a dict to record the question's journey in (see write_trace), or None. scope: from scope_of(), to search
+    only inside that share, folder or file (Explorer's right-click); the permissions apply the same."""
     s = STATE['searcher']
     T = {'signin_s': signin.get('s', 0.0)}
     t0 = time.perf_counter()
-    s.readable[ident.key] = readable_for(ident.sidset)       # fresh every question: no cache to go stale
+    readable = readable_for(ident.sidset)                    # fresh every question: no cache to go stale
+    if scope:
+        readable &= scope['keys']
+    s.readable[ident.key] = readable
     s._allowed.pop(ident.key, None)
     s.allowed(ident.key)
     T['permissions_s'] = time.perf_counter() - t0
@@ -331,9 +354,12 @@ def ask(ident, question, model, signin, tr=None):
                         'passages': [{'file': h['file'], 'name': h['file'].split('\\')[-1], 'loc': h['loc'], 'type': h.get('type', ''),
                                       'score': h['score']} for h in hits],
                         'refused_live': [{'file': f, 'name': f.split('\\')[-1], 'why': why} for f, why in dropped],
-                        'live': True}}
+                        'live': True,
+                        'scope': {'path': scope['path'], 'label': scope['label'], 'files': len(scope['keys']),
+                                  'can_open': len(readable), 'is_file': scope['is_file']} if scope else None}}
     line = log('ask', user=ident.name, package=signin.get('package'), question=question, model=model, found=out['found'],
-               cited=[c['file'] for c in cited], refused_live=[f for f, _ in dropped], timings=T)
+               cited=[c['file'] for c in cited], refused_live=[f for f, _ in dropped], timings=T,
+               scope=scope['path'] if scope else None)
     if tr is not None:
         tr['log_line'] = line
     return out
@@ -445,6 +471,57 @@ def write_trace(tr, h, ident, question, out, t_req, t_sent):
     name = f"trace-{time.strftime('%Y%m%d-%H%M%S')}-{ident.sam}.json"
     (Path(CFG['logs']) / name).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
     log('trace', user=ident.name, file=name)
+
+
+# --- Explorer's search box: a Windows search connector (OpenSearch, results as RSS) ------------------------------------
+def explorer_search(ident, query, count, scope=None):
+    """The files that match, for Explorer: the search by words and meaning over what the person may open, the reranker,
+    the live check. No reader: Explorer wants files, not an answer. Returns the hits (one per file)."""
+    s = STATE['searcher']
+    readable = readable_for(ident.sidset)
+    if scope:
+        readable &= scope['keys']
+    s.readable[ident.key] = readable
+    s._allowed.pop(ident.key, None)
+    s.allowed(ident.key)
+    _TL.jobs = []
+    t0 = time.perf_counter()
+    try:
+        # min_score: a file list wants precision. The reranker gives real matches 0.07-0.9 and the rest under 0.01 (measured
+        # on the lab's questions), so a cut at 0.02 leaves Explorer's own "No items match your search" for nothing found.
+        hits = s.search(ident.key, query, 'where', 'rerank-bge', k=count, min_score=0.02) if query else []
+    finally:
+        _TL.jobs = None
+    kept, dropped = live_check(ident, hits)
+    log('search', user=ident.name, query=query, results=[h['file'] for h in kept], refused_live=[f for f, _ in dropped],
+        s=round(time.perf_counter() - t0, 3), scope=scope['path'] if scope else None)
+    return kept
+
+
+def file_url(file_key):
+    """\\\\fs1\\Share\\folder\\name.pdf as Explorer wants it in RSS: file://fs1/Share/folder/name.pdf, UTF-8 percent-encoded."""
+    return 'file://' + urllib.parse.quote(f"{CFG['server']}/{file_key.replace(chr(92), '/')}", safe='/')
+
+
+def rss(query, hits, base):
+    """The results as an RSS feed. A file:// link makes Explorer show the real file: its icon, double-click opens it."""
+    from xml.sax.saxutils import escape
+    out = ['<?xml version="1.0" encoding="utf-8"?>',
+           '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">',
+           '<channel>', f'<title>Ask Contoso: {escape(query)}</title>', f'<link>{escape(base)}/</link>',
+           '<description>Files that match, by words and by meaning, among the files you may open</description>',
+           f'<opensearch:totalResults>{len(hits)}</opensearch:totalResults>']
+    for h in hits:
+        body = ' '.join(h.get('text', '').split('\n', 1)[-1].split())[:400]
+        kind = f" ({h['type']})" if h.get('type') else ''
+        desc = f"{h['loc']}{kind}: {body}" if body else h['loc']
+        item = [f"<title>{escape(h['file'].split(chr(92))[-1])}</title>", f"<link>{escape(file_url(h['file']))}</link>",
+                f'<description>{escape(desc)}</description>']
+        if h['file'].lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
+            item.append(f'<media:thumbnail url="{escape(base)}/api/preview?file={urllib.parse.quote(h["file"])}&amp;page={h.get("page") or 1}"/>')
+        out.append('<item>' + ''.join(item) + '</item>')
+    out += ['</channel>', '</rss>']
+    return '\n'.join(out)
 
 
 def preview(ident, file_key, page):
@@ -616,6 +693,11 @@ class Handler(BaseHTTPRequestHandler):
                 info['can_open'] = len(mine)
                 info['of_files'] = len(STATE['files'])
                 info['shares'] = collections.Counter(k.split('\\', 1)[0] for k in mine).most_common()
+                if q.get('scope'):                           # the folder Explorer was in: what is there, what they may open
+                    sc = scope_of(q['scope'])
+                    info['scope'] = ({'path': sc['path'], 'label': sc['label'], 'files': len(sc['keys']),
+                                      'can_open': len(mine & sc['keys']), 'is_file': sc['is_file']} if sc
+                                     else {'path': q['scope'], 'error': 'not on the shares'})
             return self.send(200, info, extra=mutual)
         if u.path == '/api/preview':
             if not STATE['ready']:
@@ -623,6 +705,27 @@ class Handler(BaseHTTPRequestHandler):
             png, why = preview(ident, q.get('file', ''), q.get('page', '1'))
             log('preview', user=ident.name, file=q.get('file', ''), allowed=bool(png), why=why)
             return self.send(200, png, 'image/png', mutual) if png else self.send(403, {'error': 'not allowed', 'why': why}, extra=mutual)
+        if u.path == '/search':                              # Explorer's search box, through the search connector
+            if not STATE['ready']:
+                return self.send(503, b'still loading', 'text/plain', mutual)
+            query = (q.get('q') or '').strip()[:500]
+            if query.strip('*. ') == '':                     # Explorer asks for "*" when the location opens: nothing to find
+                query = ''
+            try:
+                count = max(1, min(int(q.get('count') or 20), 50))
+                start = int(q.get('start') or 1)
+            except ValueError:
+                count, start = 20, 1
+            scope = scope_of(q['scope']) if q.get('scope') else None
+            base = f"http://{self.headers.get('Host') or CFG['server']}"
+            try:
+                # Explorer pages through the results (start = 1, then count + 1, ...). Everything that matches fits in
+                # the first page, so any later page is empty; otherwise Explorer shows the same file on every page.
+                hits = explorer_search(ident, query, count, scope) if start <= 1 else []
+            except Exception as ex:
+                log('error', user=ident.name, error=f'{type(ex).__name__}: {ex}', trace=traceback.format_exc()[-2000:])
+                return self.send(500, str(ex).encode('utf-8'), 'text/plain; charset=utf-8', mutual)
+            return self.send(200, rss(query, hits, base).encode('utf-8'), 'application/rss+xml; charset=utf-8', mutual)
         return self.send(404, {'error': 'not found'}, extra=mutual)
 
     def do_POST(self):
@@ -648,7 +751,12 @@ class Handler(BaseHTTPRequestHandler):
             model = req.get('model') if req.get('model') in [m['id'] for m in MODELS] else MODELS[0]['id']
             if not question:
                 return self.send(400, {'error': 'ask a question'}, extra=mutual)
-            out = ask(ident, question, model, signin, tr)
+            scope = None
+            if req.get('scope'):
+                scope = scope_of(str(req['scope'])[:1000])
+                if scope is None:
+                    return self.send(400, {'error': f"{req['scope']} is not on {CFG['server']}'s shares, so there is nothing to search there"}, extra=mutual)
+            out = ask(ident, question, model, signin, tr, scope)
             out['timings']['server_total_s'] = round(time.perf_counter() - t_req, 4)
             self.send(200, out, extra=mutual)
             if tr is not None:                               # after the reply: the trace costs the person nothing
