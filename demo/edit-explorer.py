@@ -71,11 +71,13 @@ class Steps:
         fr = gray(self.ts, t_type - 3.5, 7.0, '1000:60:110:255', size=(500, 30))      # the box's text line, letters kept
         dr = np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))
         tr = t_type - 3.5 + (np.arange(len(dr)) + 1) / 15.0
-        seen = dr > max(0.4, 0.2 * float(dr.max()))
-        if not seen.any():
+        # typing changes the box on nearly every frame for two seconds; a window appearing is one spike
+        seen = dr > 0.3
+        run = np.array([seen[i:i + 8].sum() >= 5 for i in range(len(seen))])
+        if not run.any():
             print(f'{self.role}: no typing seen in the question box; the log\'s clock is used as it is')
             return 0.0
-        fix = float(tr[np.argmax(seen)]) - 0.07 - t_type
+        fix = float(tr[np.argmax(run)]) - 0.07 - t_type
         print(f'{self.role}: recording runs {fix:+.2f} s against the step log')
         return fix
 
@@ -186,8 +188,8 @@ def plan(film):
     y_secs = y.server_s('Where is the drawing of the CCTV camera layout?')
     l_secs = l.server_s('Can I fly business class?')
     print(f'on the file server: Yousef {y_secs} s, Lina {l_secs} s')
-    y_ans = y.at('question', 'enter') + (y_secs or 2.5) + 0.3        # the answer on screen, about
-    l_ans = l.at('question', 'enter') + (l_secs or 2.5) + 0.3
+    y_ans = y.at('question', 'enter') + (y_secs or 2.5) + 1.5        # the answer on screen: the server's time, the trip and the drawing
+    l_ans = l.at('question', 'enter') + (l_secs or 2.5) + 1.5
     secs = lambda s: f'{s:.1f} seconds' if s else 'a couple of seconds'
     S = []                                             # (name, role, start, dur, speed, wide texts, square texts)
 
@@ -211,11 +213,11 @@ def plan(film):
         'One button, and Explorer opens the Scans folder with Scan_0042 selected. The answer is a file you can open.',
         'Show in folder: there it is.')
     t = y.at('connector', 'search')
-    seg('connector', 'CL', t - 0.6, 8.5, "Explorer's search box, by meaning",
+    seg('connector', 'CL', t - 0.4, 9.5, "Explorer's search box, by meaning",
         '"Ask Contoso" under Favourites is a Windows search connector. Type in Explorer’s own box; the matching files come back as files, icons and all.',
         'Or type in Explorer’s own search box.')
     t = l.at('connector', 'search')
-    seg('lina', 'CL3', t - 1.0, 7.5, 'Only what you may open',
+    seg('lina', 'CL3', t - 0.5, 9.0, 'Only what you may open',
         'Lina, an intern, searches for the same. Explorer’s own answer: "No items match your search." The drawing is not hers to see.',
         'The intern searches the same: nothing. Only the files you may open.')
     t = l.at('question', 'type')
@@ -300,7 +302,7 @@ def main():
 
     if a.only in ('', 'square'):
         sq = []
-        for n, dur in (('old-search', 4.5), ('right-click', 4.5), ('question', None), ('connector', 7.0), ('lina', 4.5)):
+        for n, dur in (('old-search', 4.5), ('right-click', 4.5), ('question', None), ('connector', 7.0), ('lina', 6.0)):
             s = dict(by[n])
             if dur:
                 s['dur'] = min(s['dur'], dur)

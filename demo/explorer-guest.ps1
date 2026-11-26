@@ -66,6 +66,7 @@ public static class Guest {
     public static void Chord(ushort hold, ushort vk) { Send(hold, 0, 0); Thread.Sleep(40); Send(vk, 0, 0); Send(vk, 0, KEYUP); Thread.Sleep(40); Send(hold, 0, KEYUP); }
     public static void Type(string s, int msPerChar, int msPerSpace) { foreach (char c in s) { Char(c); Thread.Sleep(c == ' ' ? msPerSpace : msPerChar); } }
     public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowText(h, sb, 512); return sb.ToString(); }
+    public static void Maximize(IntPtr h) { ShowWindow(h, 3); }
     public static IntPtr Front() { return GetForegroundWindow(); }
     // A tap of a key first: Windows lets a background process bring a window forward after a key event. Ctrl, not Alt:
     // a tap of Alt puts Explorer into its menu mode, and the next Shift+F10 opens the wrong menu.
@@ -141,6 +142,13 @@ foreach ($raw in $lines) {
         'warm'  {                                   # a whole question through the app, unfilmed: every model back on the card
             Get-Process AskContoso -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Process -FilePath 'C:\Program Files\Ask Contoso\AskContoso.exe' -ArgumentList '--ask', "`"$arg`""
+        }
+        'maximize' { [Guest]::Maximize([Guest]::Front()); Start-Sleep -Milliseconds 900 }   # Explorer's search box grows with the window
+        'close-all' {                               # a clean desktop: every Explorer window (asked to quit, one by one), the app, Edge
+            foreach ($w in Explorer-Windows) { try { $w.Quit() } catch {} }
+            Get-Process AskContoso, msedge -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep -Milliseconds 1200
+            Note 'closed' ('explorer windows left: ' + @(Explorer-Windows).Count)
         }
         'type'  { [Guest]::Type($arg, 30, 95) }
         'enter' { [Guest]::Key(0x0D) }

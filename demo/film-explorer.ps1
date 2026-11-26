@@ -45,9 +45,18 @@ Start-GuestSteps 'CL2' @('warm Where is the drawing of the CCTV camera layout?',
 
 Say 'Recorders and drivers into CLIENT1 and CLIENT3 ...' Cyan
 foreach ($r in $roles) { Install-Recorder $r "CONTOSO\$($who[$r])"; Install-GuestDriver $r "CONTOSO\$($who[$r])" }
-# clean desktops: no app, no Edge, no Explorer windows
-foreach ($r in $roles) { Invoke-Guest -Role $r -Credential (Get-LabAdmin -Local -Role $r) -ScriptBlock { Get-Process AskContoso, msedge -ErrorAction SilentlyContinue | Stop-Process -Force; Get-Process explorer | Where-Object MainWindowTitle | ForEach-Object { $_.CloseMainWindow() | Out-Null } } }
-Start-Sleep -Seconds 3
+# The first opening of the search connector in a brand-new profile has hung the driver's look at Explorer's windows
+# once; it is opened once here, off camera, a driver still stuck is cleared, and the desktop is cleaned from inside
+# the session (every Explorer window asked to quit: Explorer is one process, so closing "its main window" closes one).
+foreach ($r in $roles) {
+    Start-GuestSteps $r @('connector', 'wait 1000') 40 | Out-Null
+    Invoke-Guest -Role $r -Credential (Get-LabAdmin -Local -Role $r) -ArgumentList "CONTOSO\$($who[$r])" -ScriptBlock {
+        param($user)
+        Get-Process powershell -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -eq $user } | Stop-Process -Force
+    }
+    Start-GuestSteps $r @('close-all') 30 | Out-Null
+}
+Start-Sleep -Seconds 2
 Say 'Recording.' Green
 $rec = Start-Recorders $roles
 $t0 = Get-Date
@@ -71,7 +80,7 @@ try {
         'note scene show-in-folder',
         'tab 3', 'wait 300', 'space', 'wait 5000',
         'note scene connector',
-        'connector', 'wait 2000',
+        'connector', 'maximize', 'wait 2000',             # maximized: Explorer's search box is wide enough to show the whole question
         'search CCTV camera layout', 'wait 7000') 180
     Mark 'yousef' 'end'
     # 2. Lina: the same search in Explorer's box, then her own folder with the right-click
@@ -79,7 +88,7 @@ try {
     Mark 'lina' 'start'
     $logs['CL3-1'] = Start-GuestSteps 'CL3' @(
         'note scene connector',
-        'connector', 'wait 2000',
+        'connector', 'maximize', 'wait 2000',
         'search CCTV camera layout', 'wait 7000',
         'note scene right-click',
         'open \\fs1\Public\Policies', 'wait 2000',
