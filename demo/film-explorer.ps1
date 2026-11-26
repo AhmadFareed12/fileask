@@ -62,40 +62,32 @@ $rec = Start-Recorders $roles
 $t0 = Get-Date
 $logs = @{}
 try {
-    # 1. Yousef: Explorer's own search by name finds nothing; the right-click; the app answers in the folder; Show in folder
-    # (On the 8 GB card shared with a desktop, an idle model is moved out within a minute. A question on CLIENT2, unfilmed,
-    # runs meanwhile, so every model is on the card when Yousef presses Enter about 20 seconds in.)
+    # Everything through Explorer's own search box, in maximized windows (the box grows with the window, and the film
+    # zooms in on it while the words go in).
+    # 1. Yousef: the Drawings folder, the search by name finds nothing; the Ask Contoso location, the same words, the scan;
+    #    the scan opened. (On the 8 GB card shared with a desktop an idle model is moved out within a minute; an unfilmed
+    #    question on CLIENT2 runs meanwhile, so the models are on the card for the filmed search.)
     Start-GuestSteps 'CL2' @('warm Where is the drawing of the CCTV camera layout?') -NoWait | Out-Null
     Mark 'yousef' 'start'
     $logs['CL-1'] = Start-GuestSteps 'CL' @(
         'note scene old-search',
-        "open $drawings", 'wait 2500',
-        'search CCTV', 'wait 4500',
-        'note scene right-click',
-        "open $drawings", 'wait 2000',
-        'menu 1', 'wait 3500',
-        'app',
-        'note scene question',
-        'type Where is the drawing of the CCTV camera layout?', 'wait 400', 'enter', 'wait 9000',
-        'note scene show-in-folder',
-        'tab 3', 'wait 300', 'space', 'wait 5000',
+        "open $drawings", 'maximize', 'wait 2500',
+        'search CCTV camera layout', 'wait 5000',
         'note scene connector',
-        'connector', 'maximize', 'wait 2000',             # maximized: Explorer's search box is wide enough to show the whole question
-        'search CCTV camera layout', 'wait 7000') 180
+        'connector', 'maximize', 'wait 2500',
+        'search CCTV camera layout', 'wait 6000',
+        'note scene open',
+        'open-first', 'wait 6000') 150
     Mark 'yousef' 'end'
-    # 2. Lina: the same search in Explorer's box, then her own folder with the right-click
+    # 2. Lina: the same words, nothing; her own question, the travel policy
     Start-GuestSteps 'CL2' @('warm Can I fly business class?') -NoWait | Out-Null
     Mark 'lina' 'start'
     $logs['CL3-1'] = Start-GuestSteps 'CL3' @(
         'note scene connector',
-        'connector', 'maximize', 'wait 2000',
-        'search CCTV camera layout', 'wait 7000',
-        'note scene right-click',
-        'open \\fs1\Public\Policies', 'wait 2000',
-        'menu 1', 'wait 3500',
-        'app',
-        'note scene question',
-        'type Can I fly business class?', 'wait 400', 'enter', 'wait 9000') 150
+        'connector', 'maximize', 'wait 2500',
+        'search CCTV camera layout', 'wait 6000',
+        'note scene hers',
+        'search business class', 'wait 7000') 120
     Mark 'lina' 'end'
 } finally {
     Say 'Stopping the recorders, fetching the recordings ...' Cyan

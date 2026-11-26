@@ -120,7 +120,7 @@ foreach ($raw in $lines) {
                 if ($try -eq 2) { [Guest]::Chord(0x11, 0x45) } else { [Guest]::Key(0x72) }
                 Start-Sleep -Milliseconds 600
                 [Guest]::Chord(0x11, 0x41); Start-Sleep -Milliseconds 200
-                [Guest]::Type($arg, 35, 90); Start-Sleep -Milliseconds 400
+                [Guest]::Type($arg, 55, 110); Start-Sleep -Milliseconds 500        # a person's pace: the film shows the words going in
                 [Guest]::Key(0x0D)
                 Start-Sleep -Milliseconds 1500
                 if ([Guest]::Title($h) -like '*Search*') { break }
@@ -144,6 +144,15 @@ foreach ($raw in $lines) {
             Start-Process -FilePath 'C:\Program Files\Ask Contoso\AskContoso.exe' -ArgumentList '--ask', "`"$arg`""
         }
         'maximize' { [Guest]::Maximize([Guest]::Front()); Start-Sleep -Milliseconds 900 }   # Explorer's search box grows with the window
+        'open-first' {                              # the first result in the Explorer window in front, opened as a double-click would
+            $h = [int64][Guest]::Front()
+            $w = Explorer-Windows | Where-Object { try { [int64]$_.HWND -eq $h } catch { $false } } | Select-Object -First 1
+            if (-not $w) { Note 'open-first' 'no Explorer window in front' }
+            else {
+                $items = $w.Document.Folder.Items()
+                if ($items.Count -gt 0) { $items.Item(0).InvokeVerb(); Note 'opened' $items.Item(0).Name } else { Note 'open-first' 'no results' }
+            }
+        }
         'close-all' {                               # a clean desktop: every Explorer window (asked to quit, one by one), the app, Edge
             foreach ($w in Explorer-Windows) { try { $w.Quit() } catch {} }
             Get-Process AskContoso, msedge -ErrorAction SilentlyContinue | Stop-Process -Force
