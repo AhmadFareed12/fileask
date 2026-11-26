@@ -24,6 +24,25 @@ The video is `demo/media/ask-contoso-demo.mp4`, 5:01. Every caption is burned in
 | 17 | What is RAG?, animated (23 s) | Retrieval, Augmented, Generation | "This pattern has a name: RAG, retrieval-augmented generation. The librarian retrieves the right passages, only from files you may open. They are added to the model's prompt. And the reader generates the answer from them, and says where it came from. Without RAG, a model answers from memory and can make things up. With it, it answers from your files." |
 | 18 | Card | Ask Contoso | "Windows decides who sees what. Everything runs on one PC, no cloud. English, Hebrew and Arabic. A prototype, by Ahmad Fareed." |
 
+## The inside-Windows film (demo/edit-explorer.py)
+
+**`explorer-showcase.mp4`, 61 s, 16:9.** Filmed inside CLIENT1 and CLIENT3 on 2026-11-26; the answer times are the file server's own log.
+
+| Time | Shot | Voice-over |
+|---|---|---|
+| 0:00 | Title | "Ask Contoso, inside Windows. A file server you can ask in plain words, now from Explorer's own right-click menu and search box." |
+| 0:04 | Explorer's own search: nothing | "Yousef looks for the CCTV drawing by name, in the Drawings folder. The file is a scan called Scan_0042, so Windows finds nothing." |
+| 0:10 | Right-click the folder | "Ask Contoso about this folder sits in Explorer's own menu. The window opens already scoped to Drawings: nine files, all his." |
+| 0:16 | Ask in plain words | "Where is the drawing of the CCTV camera layout? The scanned drawing, found by what is drawn in it, in 1.7 seconds on the file server." |
+| 0:23 | Show in folder | "One button, and Explorer opens the Scans folder with Scan_0042 selected. The answer is a file you can open." |
+| 0:28 | Explorer's search box, by meaning | "Ask Contoso under Favourites is a Windows search connector. Type in Explorer's own box; the matching files come back as files, icons and all." |
+| 0:36 | Only what you may open | "Lina, an intern, searches for the same. Explorer's own answer: No items match your search. The drawing is not hers to see." |
+| 0:44 | In her own folders, answers | "Right-click on Policies, Can I fly business class?: the travel policy, the page, in 2.6 seconds." |
+| 0:52 | How | "A Windows program, 69 kilobytes, signed in with the person's own Windows ticket. The search runs on the file server, over the files Windows lets that person open. Small AI models on one graphics card read the scans and write the answer with the file and the page." |
+| 0:57 | End | "A prototype, by Ahmad Fareed." |
+
+**`linkedin-explorer-30s.mp4`, 33 s, square.** The same footage for the feed: "Searching the file server by name? CCTV: no items match." · "So I put it inside Windows." · "Right-click any folder: Ask Contoso." · "Ask in plain words. Found in 1.7 seconds." · "Or type in Explorer's own search box." · "The intern searches the same: nothing. Only the files you may open." · the end card.
+
 ## The journey films (demo/journey.py)
 
 **What they are.**

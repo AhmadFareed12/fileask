@@ -127,6 +127,19 @@ python .\demo\edit.py             # about 5 minutes: the cut, the clips, the sti
 - **Where it all goes:** `demo/media/`. The videos are not in git; run `edit.py` again to remake them.
 - **What to post:** `content/POST.md` is the LinkedIn post, `content/ARTICLE.md` the longer write-up, and `content/SCRIPT.md` the shot list with voice-over lines.
 
+## The inside-Windows film
+
+```powershell
+.\demo.ps1 -Start -NoConsole
+.\demo\film-explorer.ps1          # about 2 minutes: CLIENT1 and CLIENT3 film their own screens while a driver in each PC clicks and types
+python .\demo\edit-explorer.py    # explorer-showcase.mp4 (61 s, 1080p) and linkedin-explorer-30s.mp4 (33 s, square)
+```
+
+- **What is filmed:** Explorer's own search for "CCTV" finding nothing; the right-click entry; the app answering in the Drawings folder; Show in folder; the search box through the connector; Lina's search ending in "No items match your search"; Lina's own folder answering her.
+- **How:** `demo\explorer-guest.ps1` runs inside each PC in the person's session and follows a list of steps (open a folder, the right-click menu, type, search), logging each with the PC's own clock, so the editor finds every moment in that PC's recording. `demo\Recorder.psm1` holds the recorder and the driver's installation. A question on CLIENT2, unfilmed, runs just before each filmed one, so the shared graphics card has every model loaded.
+- **The times on screen** are the file server's own log for those questions, fetched at the end of the take, not read off the pictures.
+- **Found while filming:** a tap of Alt (the old trick to let a background process bring a window forward) puts Explorer in its menu mode, and the next Shift+F10 opens the wrong menu, so the driver taps Ctrl instead; the connector's window opens with nothing focused and drops F3 until something is; five taps of Shift across takes bring up Windows' Sticky Keys offer, which takes the focus, so the driver turns that shortcut off; and the full right-click menu reaches a brand-new profile only through an Active Setup entry, since the setting lives in the profile's Classes hive, which Windows creates at first sign-in.
+
 ## The journey films: one real question, step by step
 
 Diagrams of one question's trip from the PC to the models and back, drawn from a trace the file agent records:

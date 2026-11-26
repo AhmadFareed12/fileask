@@ -159,22 +159,34 @@ $install = {
         foreach ($h in Get-ChildItem Registry::HKEY_USERS | Where-Object { $_.PSChildName -match '^S-1-5-21-\d+-\d+-\d+-\d+$' }) {
             [Microsoft.Win32.Registry]::SetValue("HKEY_USERS\$($h.PSChildName)\$sub", '', ''); $done++
         }
+        # Profiles not signed in, and the Default profile every new profile is copied from: HKCU\Software\Classes is the
+        # profile's own Classes hive (AppData\Local\Microsoft\Windows\UsrClass.dat), not NTUSER.DAT, so that is the
+        # file to load and write.
         $loaded = @(Get-ChildItem Registry::HKEY_USERS | ForEach-Object { $_.PSChildName })
-        $hives = @(Get-Item 'C:\Users\Default\NTUSER.DAT') + @(Get-ChildItem C:\Users -Directory | Where-Object { $_.Name -notin 'Default', 'Public', 'Default User', 'All Users' } |
-            ForEach-Object { Get-Item (Join-Path $_.FullName 'NTUSER.DAT') -ErrorAction SilentlyContinue })
-        foreach ($f in $hives) {
-            if (-not $f) { continue }
+        $clsSub = $sub -replace '^Software\\Classes\\', ''
+        foreach ($prof in @('C:\Users\Default') + @(Get-ChildItem C:\Users -Directory | Where-Object { $_.Name -notin 'Default', 'Public', 'Default User', 'All Users' } | ForEach-Object FullName)) {
+            $f = Join-Path $prof 'AppData\Local\Microsoft\Windows\UsrClass.dat'
+            if (-not (Test-Path -LiteralPath $f)) { continue }
             $sid = $null
-            try { $sid = (New-Object Security.Principal.NTAccount((Split-Path -Leaf (Split-Path -Parent $f.FullName)))).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
+            try { $sid = (New-Object Security.Principal.NTAccount((Split-Path -Leaf $prof))).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
             if ($sid -and $loaded -contains $sid) { continue }      # signed in: done above
-            & reg.exe load HKU\AskContosoTmp $f.FullName *> $null
+            & reg.exe load HKU\AskContosoCls $f *> $null
             if ($LASTEXITCODE -eq 0) {
-                [Microsoft.Win32.Registry]::SetValue("HKEY_USERS\AskContosoTmp\$sub", '', '')
-                [GC]::Collect(); & reg.exe unload HKU\AskContosoTmp *> $null
+                [Microsoft.Win32.Registry]::SetValue("HKEY_USERS\AskContosoCls\$clsSub", '', '')
+                [GC]::Collect(); & reg.exe unload HKU\AskContosoCls *> $null
                 $done++
             }
         }
-        $menu = "the full menu for $done profiles"
+        # ... and for every profile created later, and every person at their next sign-in: an Active Setup component,
+        # which Windows runs once per user at logon, before Explorer starts (the usual way to seed a per-user setting).
+        $as = 'HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\{6a2c2d55-3b0e-4c7a-9f0e-5a1b2c3d4e01}'
+        New-Item -Path $as -Force | Out-Null
+        Set-ItemProperty -Path $as -Name '(default)' -Value 'Ask Contoso: the full right-click menu'
+        # (and Windows' Sticky Keys offer off, which five taps of Shift bring up in a demo driven by the keyboard)
+        Set-ItemProperty -Path $as -Name StubPath -Value "cmd.exe /c reg.exe add `"HKCU\$sub`" /ve /f & reg.exe add `"HKCU\Control Panel\Accessibility\StickyKeys`" /v Flags /t REG_SZ /d 506 /f" -Type String
+        Set-ItemProperty -Path $as -Name Version -Value '1,0,0,0' -Type String
+        Set-ItemProperty -Path $as -Name IsInstalled -Value 1 -Type DWord
+        $menu = "the full menu for $done profiles now, every profile at its next sign-in"
     } elseif ($newMenu) { $menu = "Windows 11's menu kept: the entry is under 'Show more options'" }
     [pscustomobject]@{ Exe = $exe; Build = [Environment]::OSVersion.Version.Build; Menu = $menu }
 }
