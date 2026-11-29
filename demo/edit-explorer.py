@@ -29,6 +29,7 @@ from explainer import ACCENT, BG, FF, GREEN, INK, MUTE, RED, SOFT, TEAL, ease, f
 from linkedin import Clip, gray  # noqa: E402
 from edit import srt_time  # noqa: E402
 from diagram import how_card  # noqa: E402
+from howsteps import step_items  # noqa: E402
 
 FPS = 30
 ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-movflags', '+faststart', '-an']
@@ -200,6 +201,7 @@ STORY_AREA = (0, 0, 1920, 1080)
 FULL16 = (0, 0, 1280, 720)
 BOX16 = (640, 0, 1280, 360)                            # the search box, three times
 PDF16 = (60, 150, 1020, 690)                           # the drawing, pushed in on
+LINA_CROP = (600, 30, 1275, 175)                       # her search box with the words, and Explorer's "No items match your search."
 TYPED_CROP = (955, 36, 1270, 76)                       # Explorer's search box with the words, maximized window
 FOUND_CROP = (205, 134, 705, 214)                      # the first result: its name, a line of its text, its path
 
@@ -505,6 +507,10 @@ def plan(film):
         f'"business class": the travel policy, from the files she may open, in {secs(s_hers)} on the server.',
         'She finds what’s hers.', zoom=l.enter('hers') + 0.3 - (t - 0.4), badge=f'{s_hers:.1f} s on the server' if s_hers else '',
         rings=[BOX], intro=('Now something she may open', 'She types "business class".'))
+    # the pieces the step-by-step "how it works" (demo/howsteps.py) is drawn from
+    lf = grab(film / 'raw' / 'CL3.ts', l.enter('connector') + 2.5)
+    S.append(dict(name='assets', role='CL3', kind='assets', typed=frame.crop(TYPED_CROP), found=frame.crop(FOUND_CROP), s_scan=s_scan,
+                  lina=lf.crop(LINA_CROP), lina_box=lf.crop((955, 36, 1270, 76)), lina_msg=lf.crop((628, 134, 812, 168))))
     return S
 
 
@@ -628,12 +634,10 @@ def main():
         items = [('card', 4.0, lambda tau: card_frame(WIDE, HOOK, 'Not really. Windows has had a door for this since Windows 7, a search '
                                                        'connector, and almost nobody uses it. I went through it.',
                                                        'A prototype. Contoso, its people and its files are made up.', tau, 76))]
-        holds = {'old-search': 1.9, 'connector': 2.1, 'lina': 1.9, 'hers': 1.5}
-        for n in ('old-search', 'connector', 'found', 'open', 'lina', 'hers'):
+        holds = {'old-search': 1.9, 'connector': 2.1}
+        for n in ('old-search', 'connector', 'found', 'open'):  # the second person lives in the "how", as the permissions proof
             s = dict(by[n])
             s.pop('intro', None)                   # the rings stay; the label's job is done by the story line
-            if n == 'lina':
-                items.append(('card', 3.0, lambda tau: person_card(WIDE, tau, 'CL3', 'Now the same words, from Lina’s PC. Windows decides what she gets.')))
             if s.get('kind') == 'callout':
                 items.append(('callout', 6.0, (s, lambda tau, s=s: story_callout(tau, s['frame'], s['role'], s['typed'], s['found']))))
                 continue
@@ -647,16 +651,12 @@ def main():
                 'connector': [(0.2, H + 1.8, 'So I put a search that understands the question where people already are: Explorer’s own search box.'),
                               (Z + 0.4, end, 'Same words. The scanned drawing comes back, as a file.')],
                 'open': [(0.8, 3.4, 'A real file. It opens.')],
-                'lina': [(0.2, H + 1.8, 'The intern types the same words, on her own PC.'),
-                         (Z + 0.4, end, 'Nothing. Only the files Windows lets her open.')],
-                'hers': [(0.2, H + 1.4, 'Now something she may open.'),
-                         (Z + 0.4, end, 'She finds what’s hers: the travel policy.')],
             }[n]
             if n == 'open':
                 fa, fb = s['open_stills'][0][0], s['open_stills'][1][0]
                 s['stills'] = [(fa, 0.5, (FULL16, FULL16)), (fb, 5.0, (FULL16, PDF16))]
             items.append(('clip', s, story_frame))
-        items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))
+        items += step_items(by['assets'])          # how it works, one phase at a time (demo/howsteps.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
         write('explorer-story', WIDE, items, 'story')
 
