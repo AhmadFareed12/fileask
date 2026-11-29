@@ -128,7 +128,8 @@ def pill(d, x, y, s, size, bg, fg, anchor='l'):
 def place(im, frame, area, border, box):
     x, y, w, h = area
     d = ImageDraw.Draw(im)
-    d.rectangle([x - 4, y - 4, x + w + 3, y + h + 3], fill=border)
+    if border is not None:
+        d.rectangle([x - 4, y - 4, x + w + 3, y + h + 3], fill=border)
     if frame is not None:
         x0, y0, x1, y1 = box
         part = frame.crop((int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))))
@@ -139,17 +140,18 @@ def box_at(seg, tau):
     """The crop to show at tau: the search box, then the pull-back to the whole window."""
     if seg.get('fixed_box'):                           # a held frame with its own push in (the scan opened)
         return seg['fixed_box']
+    full, box = seg.get('full', FULL), seg.get('box', BOX_ZOOM)
     z = seg.get('zoom')
     if z is None:
-        return FULL
+        return full
     t_pull = z
     if tau < 0:                                        # the hold before the scene: the whole window, then the zoom in to the box
         p = ease(tau, -PULL, PULL)
-        return tuple(FULL[i] + (BOX_ZOOM[i] - FULL[i]) * p for i in range(4))
+        return tuple(full[i] + (box[i] - full[i]) * p for i in range(4))
     if tau <= t_pull:
-        return BOX_ZOOM
+        return box
     p = ease(tau, t_pull, PULL)
-    return tuple(BOX_ZOOM[i] + (FULL[i] - BOX_ZOOM[i]) * p for i in range(4))
+    return tuple(box[i] + (full[i] - box[i]) * p for i in range(4))
 
 
 def wide_frame(frame, seg, tau):
@@ -193,6 +195,11 @@ def grab(ts, t):
 
 
 PDF_FOCUS = (100, 160, 880, 755)                       # the drawing itself in Edge's PDF viewer (1280:976 aspect), for the push in
+# the story cut: the screen fills a 16:9 frame, so its crops are 16:9 (the top 720 lines of the 976; the bottom is empty anyway)
+STORY_AREA = (0, 0, 1920, 1080)
+FULL16 = (0, 0, 1280, 720)
+BOX16 = (640, 0, 1280, 360)                            # the search box, three times
+PDF16 = (60, 150, 1020, 690)                           # the drawing, pushed in on
 TYPED_CROP = (955, 36, 1270, 76)                       # Explorer's search box with the words, maximized window
 FOUND_CROP = (205, 134, 705, 214)                      # the first result: its name, a line of its text, its path
 
@@ -246,6 +253,80 @@ def callout_frame(size, tau, frame, role, typed, found):
             d.text((50, ty), ln, font=font(54, 'bold'), fill=INK)
             ty += 66
         pill(d, SCREEN_SQ[0] + 20, SCREEN_SQ[1] + 20, name.split()[0] + ' · ' + role_s, 22, mix(col, 0.9, (15, 23, 42)), (255, 255, 255))
+    return im
+
+
+def story_band(im, s, a):
+    """One line of the story, big, on the picture: a dark band near the bottom, the film's accent at its edge."""
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f = font(58, 'bold')
+    rows = lines_of(d, s, f, 1500)
+    tw = max(d.textlength(r, font=f) for r in rows)
+    pw, ph = int(tw + 100), len(rows) * 74 + 44
+    x0, y0 = (WIDE[0] - pw) // 2, 1000 - ph
+    d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=18, fill=BG + (int(224 * a),))
+    d.rectangle([x0, y0 + 18, x0 + 8, y0 + ph - 18], fill=ACCENT + (int(255 * a),))
+    y = y0 + 22
+    for r in rows:
+        d.text((x0 + 50, y), r, font=f, fill=INK + (int(255 * a),))
+        y += 74
+    return Image.alpha_composite(im.convert('RGBA'), layer).convert('RGB')
+
+
+def who_tag(d, role):
+    name, role_s, col = PEOPLE[role]
+    pill(d, 40, WIDE[1] - 70, f"{name} · {role_s.split(' · ')[0]} · {ACCESS[role]['pc']}", 26, mix(col, 0.92, (15, 23, 42)), (255, 255, 255))
+
+
+def story_frame(frame, seg, tau):
+    """The story cut: the screen fills the frame, who is on it in a small tag, the story in big lines on the picture."""
+    im = Image.new('RGB', WIDE, BG)
+    place(im, frame, STORY_AREA, None, box_at(seg, tau))
+    d = ImageDraw.Draw(im)
+    who_tag(d, seg['role'])
+    z = seg.get('zoom')
+    if seg.get('badge') and z is not None and tau > z + PULL + 0.2:
+        pill(d, WIDE[0] - 40, WIDE[1] - 72, seg['badge'], 28, (15, 23, 42), (255, 255, 255), 'r')
+    u = tau + seg.get('hold', 0.0)
+    for t0, t1, s in seg.get('lines', ()):
+        a = min(ease(u, t0, 0.3), 1 - ease(u, t1 - 0.3, 0.3))
+        if a > 0:
+            im = story_band(im, s, a)
+    return im
+
+
+def story_callout(tau, frame, role, typed, found):
+    """The found beat for the story cut: the dimmed screen full frame, the two crops magnified, the point in one line."""
+    im = Image.new('RGB', WIDE, BG)
+    dim = Image.blend(frame, Image.new('RGB', frame.size, BG), 0.72)
+    place(im, dim, STORY_AREA, None, FULL16)
+    d = ImageDraw.Draw(im)
+    who_tag(d, role)
+    text(d, (WIDE[0] // 2, 110), 'Found by meaning, not by name', 46, 'bold', mix(INK, ease(tau, 0.1, 0.4)), 'mm')
+    w = 1100
+    x = (WIDE[0] - w) // 2
+    y = 170
+    rows = [('You typed', typed, TYPED_CROP, 0.5, INK), ('It found', found, FOUND_CROP, 1.6, TEAL)]
+    for k, (label, crop_im, crop, t0, lab_col) in enumerate(rows):
+        a = ease(tau, t0, 0.5)
+        if a <= 0:
+            continue
+        cw, ch = crop[2] - crop[0], crop[3] - crop[1]
+        h = int(w * ch / cw)
+        text(d, (x, y), label, 32, 'bold', mix(lab_col, a))
+        y += 48
+        inset = crop_im.resize((w, h), Image.LANCZOS)
+        im.paste(Image.blend(Image.new('RGB', (w, h), BG), inset, a), (x, y))
+        d.rectangle([x - 3, y - 3, x + w + 2, y + h + 2], outline=mix(ACCENT if k == 0 else TEAL, a), width=3)
+        y += h + 26
+        if k == 0:
+            b = ease(tau, 1.2, 0.4)
+            d.polygon([(x + w // 2 - 18, y - 10), (x + w // 2 + 18, y - 10), (x + w // 2, y + 12)], fill=mix(SOFT, b))
+            y += 30
+    c = ease(tau, 2.8, 0.5)
+    if c > 0:
+        im = story_band(im, 'Its name says nothing. What’s drawn inside it does.', c)
     return im
 
 
@@ -500,7 +581,7 @@ def render(path, size, items):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--film', default=str(CACHE / 'film-explorer'))
-    ap.add_argument('--only', default='', help='wide or square')
+    ap.add_argument('--only', default='', help='wide, story or square')
     a = ap.parse_args()
     film = Path(a.film)
     S = plan(film)
@@ -513,11 +594,12 @@ def main():
         old.unlink()
     by = {s['name']: s for s in S}
 
-    def write(name, size, items):
+    def write(name, size, items, tag=None):
         total, srt, stills = render(MEDIA / f'{name}.mp4', size, items)
         (MEDIA / f'{name}.srt').write_text(''.join(f'{i}\n{srt_time(x)} --> {srt_time(y)}\n{t}\n\n' for i, (x, y, t) in enumerate(srt, 1)), encoding='utf-8')
+        tag = tag or ('wide' if size == WIDE else 'square')
         for i, im in enumerate(stills):
-            im.save(chk / f'{"wide" if size == WIDE else "square"}-{i:02d}.png')
+            im.save(chk / f'{tag}-{i:02d}.png')
         print(f'{name}.mp4: {total:.1f} s')
 
     if a.only in ('', 'wide'):
@@ -541,6 +623,42 @@ def main():
         items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))          # the diagram, animated (demo/diagram.py)
         items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
         write('explorer-showcase', WIDE, items)
+
+    if a.only in ('', 'story'):                    # the story cut: the screen fills the frame, the story in big lines on the picture
+        items = [('card', 4.0, lambda tau: card_frame(WIDE, HOOK, 'Not really. Windows has had a door for this since Windows 7, a search '
+                                                       'connector, and almost nobody uses it. I went through it.',
+                                                       'A prototype. Contoso, its people and its files are made up.', tau, 76))]
+        holds = {'old-search': 1.9, 'connector': 2.1, 'lina': 1.9, 'hers': 1.5}
+        for n in ('old-search', 'connector', 'found', 'open', 'lina', 'hers'):
+            s = dict(by[n])
+            s.pop('intro', None)                   # the rings stay; the label's job is done by the story line
+            if n == 'lina':
+                items.append(('card', 3.0, lambda tau: person_card(WIDE, tau, 'CL3', 'Now the same words, from Lina’s PC. Windows decides what she gets.')))
+            if s.get('kind') == 'callout':
+                items.append(('callout', 6.0, (s, lambda tau, s=s: story_callout(tau, s['frame'], s['role'], s['typed'], s['found']))))
+                continue
+            H = holds.get(n, 0.0)
+            s['hold'], s['full'], s['box'] = H, FULL16, BOX16
+            end = H + s['dur']
+            Z = H + (s['zoom'] or 0.0) + PULL      # when the whole window is back after the search
+            s['lines'] = {
+                'old-search': [(0.2, H + 1.8, 'Every company has a file server. Finding anything on it is a hunt.'),
+                               (Z + 0.4, end, 'The drawing you need is called Scan_0042.pdf. Search by name: nothing.')],
+                'connector': [(0.2, H + 1.8, 'So I put a search that understands the question where people already are: Explorer’s own search box.'),
+                              (Z + 0.4, end, 'Same words. The scanned drawing comes back, as a file.')],
+                'open': [(0.8, 3.4, 'A real file. It opens.')],
+                'lina': [(0.2, H + 1.8, 'The intern types the same words, on her own PC.'),
+                         (Z + 0.4, end, 'Nothing. Only the files Windows lets her open.')],
+                'hers': [(0.2, H + 1.4, 'Now something she may open.'),
+                         (Z + 0.4, end, 'She finds what’s hers: the travel policy.')],
+            }[n]
+            if n == 'open':
+                fa, fb = s['open_stills'][0][0], s['open_stills'][1][0]
+                s['stills'] = [(fa, 0.5, (FULL16, FULL16)), (fb, 5.0, (FULL16, PDF16))]
+            items.append(('clip', s, story_frame))
+        items.append(('card', 16.0, lambda tau: how_card(WIDE, tau)))
+        items.append(('card', 4.0, lambda tau: card_frame(WIDE, 'Ask Contoso', 'A prototype by Ahmad Fareed.', '', tau)))
+        write('explorer-story', WIDE, items, 'story')
 
     if a.only in ('', 'square'):
         cut = {'old-search': 5.5, 'connector': 7.0, 'found': 5.0, 'open': 3.0, 'lina': 5.0, 'hers': 4.0}
