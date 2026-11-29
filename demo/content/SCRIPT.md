@@ -28,6 +28,24 @@ The video is `demo/media/ask-contoso-demo.mp4`, 5:01. Every caption is burned in
 
 Everything through Explorer's own search box; the app and the right-click entry do not appear (Ahmad's call: the search box is what people relate to). Explorer won't let anyone widen that box, so the film zooms in on it while the words go in, and pulls back when Enter is pressed. Filmed inside CLIENT1 and CLIENT3 on 2026-11-26 (evening take); the search times are the file server's own log.
 
+
+**`explorer-story.mp4`, 81 s, 16:9: the story cut (2026-11-29).** Ahmad's notes: nobody reads a side panel while the screen moves, and the "how" should be a real walk-through, one phase at a time. So the PC's screen fills the frame, the search box zooms to three times, the story runs as big lines on the picture timed to the action, and the second person is folded into the "how" as the permissions proof. The "how" is six cards (`demo/howsteps.py`), each a phase with its own picture and sentence, drawn from the film's own crops.
+
+| Time | Shot | On the picture |
+|---|---|---|
+| 0:00 | Card | Sorry, Microsoft, I hacked your search bar. Not really: a door since Windows 7, a search connector. |
+| 0:04 | Yousef's window held, rings on the address bar and the box; the zoom in; the words; nothing | "Every company has a file server. Finding anything on it is a hunt." → "The drawing you need is called Scan_0042.pdf. Search by name: nothing." |
+| 0:14 | The Ask Contoso location held, rings on its header and the box; the zoom in; the words; the scan | "So I put a search that understands the question where people already are: Explorer's own search box." → "Same words. The scanned drawing comes back, as a file." (0.7 s on the server) |
+| 0:25 | Found by meaning, not by name: the two crops magnified over the dimmed screen | "Its name says nothing. What's drawn inside it does." |
+| 0:31 | The result, then the drawn PDF, a push in to the drawing | "A real file. It opens." |
+| 0:36 | How 1 of 6: four files → passages → 1,024 numbers each → the index, + who may open each file | Every file is read once and cut into passages… scans described by a small vision model. |
+| 0:44 | How 2: the real search box with the words → the file server, signed in as you → 1,024 numbers | Your words become numbers the same way. |
+| 0:50 | How 3: two dot grids of the 503 files, 213 lit for Yousef (Projects in blue, where the Drawings are), 146 for Lina; her real box and "No items match your search." | Only the files Windows lets you open. |
+| 0:57 | How 4: the words as numbers, the passages by closeness, the best thirty re-read by a second model, the real result row as the winner | The closest passages, then a second look. |
+| 1:04 | How 5: Scan_0042.pdf opened as you by Windows (a check), then Explorer's own list; the server's own time | Windows is asked again, then Explorer shows the file. |
+| 1:11 | How 6: three PCs, the file server with one graphics card, the cloud struck out; English · Hebrew · Arabic | All of it in the building. |
+| 1:17 | End | Ask Contoso. A prototype by Ahmad Fareed. |
+
 **`explorer-showcase.mp4`, 82 s, 16:9.** The cut Ahmad chose. Every transition explains itself: a card before each person (who, on which PC, what they may open: a check or a cross for the Drawings, 213 or 146 of the 503 files), and before each search the window held still with rings around the address bar, the search box or the Ask Contoso header and a label on the picture saying where we are, then the zoom in to the box. Both people stay in the side panel throughout, the one on screen lit. The "How" part is an animated diagram (`demo/diagram.py`): the shape of the classic RAG diagram with this system's pieces, drawn piece by piece, a dot running the query's route.
 
 | Time | Shot | Voice-over |
