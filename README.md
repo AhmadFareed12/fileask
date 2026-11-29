@@ -1,6 +1,6 @@
 # fileask (working name)
 
-Ask your company's file server a question, get the answer with the exact file and page, **only from files you are already allowed to open.** Free and open source, built to be provably permission-correct: Windows itself is the referee.
+Ask your company's file server a question, get the answer with the exact file and page, **only from files you are already allowed to open.** Free and open source (MIT), built to be provably permission-correct: Windows itself is the referee.
 
 **The finish line, reached in the lab (2026-11-23).** *"Hey, where is that blueprint that was referring to speakers?"*
 - Yousef, Mike, Avi and Rachel are allowed to open the drawing. They get *"E-301 Public Address and Paging Layout - Rev A.pdf ... its legend defines ceiling loudspeakers and horn loudspeakers"*, with `\\FS1\Projects\PRJ-2052 Haifa Warehouse Fit-Out\Drawings\...`, page 1.
